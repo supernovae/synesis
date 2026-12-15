@@ -1,107 +1,39 @@
 # Synesis
 
-[![Build Images](https://github.com/supernovae/synesis/actions/workflows/build-images.yml/badge.svg)](https://github.com/supernovae/synesis/actions/workflows/build-images.yml)
-[![Lint](https://github.com/supernovae/synesis/actions/workflows/lint.yml/badge.svg)](https://github.com/supernovae/synesis/actions/workflows/lint.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+**A conversational planning engine and a portable knowledge system for AI you can run and inspect.**
 
-**Self-hosted chat, coding-agent integration, knowledge retrieval, and model operations.**
+Synesis starts from a practical problem: a request can be clear enough to answer and still leave a decision that changes the entire design. The planner breaks the work into goals, constraints, dependencies, and open decisions. When a missing answer matters, it can ask one focused round of up to three questions. A good question can uncover a choice the person hasn't made yet, as well as recover a fact they already know.
 
-Synesis connects chat clients and coding agents to shared model providers, indexed knowledge, tools, and operator controls. Run models on your own infrastructure or use hosted APIs, with routing, retrieval, session diagnostics, and review workflows in one platform.
+The plan gives the rest of the system a common frame. A resourceful planner can resolve tradeoffs, a retrieval step can find evidence for the task, and a less expensive writer can work from that plan. These roles can use the same model or different ones. The point of routing is to spend the stronger model where its judgment matters, not to repeat that work on every draft. Whether it saves money or improves the result is something to measure.
 
-The project is built for teams that want to operate and extend their AI stack. Start with a local evaluation; use the Helm chart to deploy on Kubernetes.
+[Run it locally](docs/CONVERSATIONAL_RECOVERY.md) · [Enriched SynPacks](docs/SYNPACKS.md) · [Portable source tools](local/source-tools/packages/synesis-mcp/README.md) · [Evaluate a conversation](evals/conversational-recovery/README.md)
 
-[Try locally](docs/LOCAL_COMPOSE.md) · [Deploy with Helm](docs/HELM_INSTALL.md) · [Connect a client](docs/clients/CLIENTS.md) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
+## Two parts, one workflow
 
-## What it provides
-
-| Surface | What you can use |
+| Part | What it does |
 | --- | --- |
-| **Chat** | A planner API for Open WebUI and OpenAI-compatible clients, with direct-answer, planning, retrieval, writing, and critic paths selected by workflow and configuration. |
-| **Coder** | Yarn, a runtime for OpenAI- and Claude-style coding traffic, with provider routing, context budgets, tool validation, session state, and an ACP bridge. |
-| **Knowledge** | NornicDB-backed vector and graph retrieval over indexed documents and code, with provenance, freshness, review metadata, and optional OpenFGA authorization checks. |
-| **MCP tools** | Knowledge search, SynPack context bundles, web search, and patch checks for external agents. Available tools depend on the deployment and enabled integrations. |
-| **Administration** | Model and provider configuration, credentials, review queues, usage, traces, feedback, and security events. |
+| **Conversational engine** | The [Planner](docs/chat/WORKFLOW_PLANNER.MD) extracts task frames, asks about consequential ambiguity, plans under the resulting constraints, gathers evidence, and routes writing or review. The original [Yarn runtime](base/yarn-ts/README.md) remains available for coding clients. It handles provider routing, context budgets, and session state. |
+| **Enriched SynPacks** | [SynPack v2](docs/SYNPACKS.md) packages versioned sources, vectors, typed graph relationships, and source-linked cards about concepts, constraints, examples, and related interfaces. The graph and vectors help the system find relevant material beyond an exact keyword match. The cards help the model navigate the sources; the sources are still what you verify against. This path uses the original indexer, a graph store, and an embedder. |
+| **Portable source packs** | The newer [local CLI and read-only MCP reader](local/source-tools/packages/synesis-mcp/README.md) provide exact-version, cited lexical retrieval with SQLite and no graph service. The Planner can use this as a lightweight evidence path. It is a separate archive format and a useful baseline for measuring what enriched packs add. |
 
-Shared TypeScript packages and service boundaries let you add tools, indexers, model adapters, and deployment integrations. Taxonomy and policy configuration provide additional ways to adapt behavior without editing prompts throughout the codebase.
+A confirmed constraint should shape what the planner considers, not just decorate the final prompt. A plan also needs to preserve what is still open. If a team hasn't chosen a data boundary, a plausible architecture doesn't make that choice for them. The paired trial scores whether the final artifact retains the actual constraint, not how fluent the question or answer sounds.
 
-For the single-user version without containers, see [Conversational Synesis](docs/CONVERSATIONAL_RECOVERY.md).
+## Start small
 
-## Try it locally
+For one operator, start with the [native Node quick start](docs/CONVERSATIONAL_RECOVERY.md). It runs on loopback and needs no Docker, Podman, or Kubernetes. Bring an OpenAI-compatible model endpoint for live conversation. Add a local pack for cited lexical retrieval, or configure the graph store and embedder for the enriched path.
 
-Install Podman with Compose support, or Docker Compose, then run from this repository:
+For a stack with more services, see the [Docker/Podman Compose profiles](docs/LOCAL_COMPOSE.md). For a shared deployment, see [Helm](docs/HELM_INSTALL.md), [identity and security](docs/SECURITY.md), and the [client integration guide](docs/clients/CLIENTS.md). Self-hosting the Planner alone does not make a setup offline: model endpoints and enabled external tools still determine where data goes. Don't expose the single-user launcher as a shared service.
 
-```bash
-cp .env.example .env
-podman compose -f podman-compose.yaml up -d
-```
+## What we can verify today
 
-For Docker, substitute `docker compose` for `podman compose`.
+- **Verified on this branch:** native Planner startup, cited lookup from an exact portable pack version, and targeted clarification, routing, and pack tests.
+- **Preserved, pending a live check:** the original enriched graph/vector path and multi-model routing. The local smoke tests don't establish a live cross-model handoff, stronger answers, lower cost, or a reduced need for fine-tuning.
+- **How to test the idea:** use the [paired architecture trial](evals/conversational-recovery/README.md). Hold the model and source revision fixed. Compare a one-shot answer with a short clarification loop and with the missing fact supplied up front. Count unnecessary questions, check which constraints survived in the final design, and measure cost per usable result. Then compare lexical, source-only graph/vector, and enriched retrieval on the same task.
 
-Open <http://localhost:3000> to create an Open WebUI account. **Model calls are disabled by default:** this first step starts the services for UI and health checks. Follow the [local setup guide](docs/LOCAL_COMPOSE.md#quick-start) to configure a model endpoint and enable chat.
+## More documentation
 
-The local stack uses published container images. RAG, ingestion, search, and MCP services are optional profiles. Admin browser login requires a configured OIDC provider; the Compose stack does not include a Keycloak realm import. Local defaults are intended for development and evaluation.
-
-## Deploy and connect
-
-For Kubernetes, choose and customize a [Helm values example](charts/synesis/examples/), then follow the [installation guide](docs/HELM_INSTALL.md). Configure identity, secrets, storage, networking, and model providers for your environment. The chart provides deployment configuration; operating and securing the installation remains your responsibility.
-
-Once a deployment is running:
-
-- [Bootstrap admin access](docs/admin/KEYCLOAK_BOOTSTRAP.md) through Keycloak.
-- [Connect MCP tools](docs/clients/MCP_QUICKSTART.md) using a PAT with `mcp:invoke` scope or the documented OIDC flow.
-- [Connect a coding client](docs/clients/CLIENTS.md) to the coder API or ACP bridge.
-- [Index your content](docs/INDEXERS.md) and configure [RAG](docs/RAG.md) or [SynPacks](docs/SYNPACKS.md).
-
-## How it fits together
-
-```mermaid
-flowchart LR
-    Chat[Chat clients] --> Planner[Planner API]
-    Agents[Coding clients] --> Yarn[Yarn coder API / ACP bridge]
-    MCP[MCP clients] --> Tools[Synesis MCP tools]
-    Planner --> Models[Configured model providers]
-    Yarn --> Models
-    Planner --> Knowledge[Knowledge retrieval / NornicDB]
-    Tools --> Knowledge
-    Admin[Admin] -. configuration .-> Planner
-    Admin -. configuration .-> Yarn
-    Admin -. review and ingestion .-> Knowledge
-```
-
-Planner and Yarn share contracts and infrastructure, but serve different workflows. An existing coding client continues to own its native tools, execution environment, and approval controls. Synesis supplies additional context and policy checks at the API boundary.
-
-## Compatibility and boundaries
-
-- **Client support is integration-specific.** The [harness compatibility guide](docs/clients/HARNESS_COMPATIBILITY.md) covers recognized clients, including Hermes Agent and DeepSeek Harness, metadata requirements, and tested contracts. Recognition is not certification of every client version or plugin.
-- **Model behavior and endpoint behavior are separate.** The [model compatibility guide](docs/model-compatibility.md) documents DeepSeek, Qwen, GLM, Kimi, MiniMax, and MiMo handling, including reasoning replay and current validation limits. Tool parsers and optional API features depend on the serving endpoint.
-- **Context reduction has tradeoffs.** Configured budgets, exact-output deduplication, and recoverable artifacts can reduce repeated input. Compaction can still remove useful detail; model names do not justify automatic context discounts or recall guarantees.
-- **Security controls have defined boundaries.** Schema validation, trust metadata, authorization checks, and tool policies provide defense in depth. They do not guarantee correct answers or replace the execution host's sandbox. See the [security model](docs/SECURITY.md).
-- **Self-hosted does not automatically mean offline.** Hosted models, web search, package downloads, and external connectors create network dependencies. A disconnected installation requires internally available models, images, dependencies, and data sources.
-
-Automated tests exercise contracts and regression cases. Live model quality, latency, cost, and compatibility depend on your configuration and workload. Use the [testing guide](docs/development/TESTING.md) and deployment canaries before relying on a new integration.
-
-## Explore the project
-
-- [Documentation index](docs/README.md): setup, users, operators, and development.
-- [Chat workflow](docs/chat/WORKFLOW_PLANNER.MD) and [coder runtime](base/yarn-ts/README.md).
-- [Knowledge retrieval](docs/RAG.md), [indexers](docs/INDEXERS.md), and [web search](docs/WEB_SEARCH.md).
-- [Observability](docs/OBSERVABILITY.md) and [security](docs/SECURITY.md).
-- [Design hypotheses](docs/DESIGN_THEORY.md) and [project fit](docs/COMPARISON.md).
-
-```text
-base/                 Runtime services
-packages/             Shared TypeScript packages and MCP tooling
-charts/synesis/       Helm chart and deployment examples
-docs/                 User, operator, design, and development documentation
-clients/              Client helpers and integration assets
-evals/                Evaluation fixtures and harness material
-scripts/              Build, validation, and maintenance tools
-```
-
-## Contributing
-
-Contributions to integrations, evals, documentation, tools, and deployment workflows are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [development guide](docs/development/README.md). For behavioral changes, include a reproducible example and relevant validation; distinguish measured results from intended improvements.
-
-## License
+- [Docs index](docs/README.md), [design hypotheses](docs/DESIGN_THEORY.md), and [project fit](docs/COMPARISON.md)
+- [Model compatibility](docs/model-compatibility.md), [MCP setup](docs/clients/MCP_QUICKSTART.md), and [observability](docs/OBSERVABILITY.md)
+- [Contribution guide](CONTRIBUTING.md) and [testing guide](docs/development/TESTING.md). For changes in behavior, include a reproducible case and distinguish what was measured from what you hope will improve.
 
 [Apache License 2.0](LICENSE).
