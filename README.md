@@ -24,6 +24,8 @@ The project is built for teams that want to operate and extend their AI stack. S
 
 Shared TypeScript packages and service boundaries let you add tools, indexers, model adapters, and deployment integrations. Taxonomy and policy configuration provide additional ways to adapt behavior without editing prompts throughout the codebase.
 
+For the single-user version without containers, see [Conversational Synesis](docs/CONVERSATIONAL_RECOVERY.md).
+
 ## Try it locally
 
 Install Podman with Compose support, or Docker Compose, then run from this repository:

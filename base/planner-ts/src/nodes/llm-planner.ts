@@ -64,7 +64,7 @@ export interface LlmPlannerResult {
 }
 
 const PLANNER_CAP_HARD_CEILING = 8192;
-const DEFAULT_CLARIFICATION_QUESTION_LIMIT = 3;
+const MAX_USER_CLARIFICATION_QUESTIONS = 3;
 const EXPANDED_CLARIFICATION_QUESTION_LIMIT = 5;
 const EXPLICIT_UNCERTAINTY_GAP_LIMIT = 12;
 const BROAD_SCOPING_UNCERTAINTY_THRESHOLD = 8;
@@ -424,11 +424,6 @@ function buildClarificationQuestion(
     ? materialAssumptions(plan).slice(0, EXPANDED_CLARIFICATION_QUESTION_LIMIT).map(questionForAssumption)
     : [];
   const explicitCount = explicitUncertaintyCount(state.task_description ?? "");
-  const materialGapCount = ambiguity?.material_gaps.length ?? 0;
-  const questionLimit =
-    explicitCount >= 4 || materialGapCount >= 4 || assumptionQuestions.length >= 4
-      ? EXPANDED_CLARIFICATION_QUESTION_LIMIT
-      : DEFAULT_CLARIFICATION_QUESTION_LIMIT;
   const shouldOfferScopingBrief = explicitCount >= BROAD_SCOPING_UNCERTAINTY_THRESHOLD;
 
   const parts: string[] = [
@@ -442,7 +437,7 @@ function buildClarificationQuestion(
     ...explicitQuestions,
     ...assumptionQuestions,
     ...suggestedByGap,
-  ]).slice(0, questionLimit);
+  ]).slice(0, MAX_USER_CLARIFICATION_QUESTIONS);
 
   if (allQuestions.length === 0 && (ambiguity?.material_gaps.length ?? 0) > 0) {
     allQuestions.push("Could you clarify the highest-priority constraints that should drive the approach?");

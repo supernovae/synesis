@@ -179,8 +179,8 @@ describe("runLlmPlanner parse fallback", () => {
     const numberedQuestions = (out.clarification?.question ?? "")
       .split("\n")
       .filter((line) => /^\d+\.\s/.test(line));
-    expect(numberedQuestions.length).toBeGreaterThan(3);
-    expect(numberedQuestions.length).toBeLessThanOrEqual(5);
+    expect(numberedQuestions).toHaveLength(3);
+    expect(out.clarification?.options).toHaveLength(4);
     expect(out.result.ambiguity_decision_reason).toBe("clarify:explicit-user-uncertainty");
     expect(out.result.ambiguity_assessment?.can_proceed_without_clarification).toBe(false);
     expect(out.result.ambiguity_assessment?.material_gaps.length).toBeGreaterThanOrEqual(8);
