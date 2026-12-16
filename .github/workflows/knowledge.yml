@@ -1,0 +1,73 @@
+name: Knowledge checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'local/source-tools/**'
+      - '.github/workflows/knowledge.yml'
+  pull_request:
+    paths:
+      - 'local/source-tools/**'
+      - '.github/workflows/knowledge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knowledge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  saved-html:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local/source-tools
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: local/source-tools/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v7
+      - run: npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
+      - run: npm run build
+      - name: Saved HTML contracts
+        run: uv run --isolated --python 3.12 --with-requirements tools/prepare-html/requirements.lock --with pytest --no-project python -m pytest tools/prepare-html/tests -q
+
+  local-reader:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local/source-tools
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: ['24', '26']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: local/source-tools/package-lock.json
+      - run: npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
+      - run: npm run build
+      - run: npm test
+      - name: Verify standalone package install
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pack" "$RUNNER_TEMP/install"
+          npm pack --workspace=@synesis/mcp --pack-destination "$RUNNER_TEMP/pack"
+          (cd "$RUNNER_TEMP/install" && npm install --ignore-scripts --omit=dev "$RUNNER_TEMP"/pack/synesis-mcp-*.tgz)
+          "$RUNNER_TEMP/install/node_modules/.bin/synesis" build examples/source-pack/pack.json --root examples/source-pack --output "$RUNNER_TEMP/example.synpack"
+          "$RUNNER_TEMP/install/node_modules/.bin/synesis" import "$RUNNER_TEMP/example.synpack" --library "$RUNNER_TEMP/knowledge"
+          "$RUNNER_TEMP/install/node_modules/.bin/synesis" search readPinnedSource --library "$RUNNER_TEMP/knowledge" --pack synesis-example --version 1.0

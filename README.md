@@ -18,6 +18,8 @@ The plan gives the rest of the system a common frame. A resourceful planner can 
 
 A confirmed constraint should shape what the planner considers, not just decorate the final prompt. A plan also needs to preserve what is still open. If a team hasn't chosen a data boundary, a plausible architecture doesn't make that choice for them. The paired trial scores whether the final artifact retains the actual constraint, not how fluent the question or answer sounds.
 
+For the portable path, see the [archive contract](local/source-tools/docs/SOURCE_PACKS.md) and [source-tool trial](local/source-tools/docs/TRIAL.md).
+
 ## Start small
 
 For one operator, start with the [native Node quick start](docs/CONVERSATIONAL_RECOVERY.md). It runs on loopback and needs no Docker, Podman, or Kubernetes. Bring an OpenAI-compatible model endpoint for live conversation. Add a local pack for cited lexical retrieval, or configure the graph store and embedder for the enriched path.
