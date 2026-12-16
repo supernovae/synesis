@@ -40,7 +40,7 @@ class AdminApiClient:
             headers["Authorization"] = f"Bearer {self.token}"
         req = urllib.request.Request(url, headers=headers, method="GET")  # noqa: S310 - URL scheme validated above.
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:  # noqa: S310 - URL scheme validated above.
+            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:  # noqa: S310  # nosec B310 - _url enforces HTTP(S).
                 raw = resp.read().decode("utf-8")
                 return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as exc:

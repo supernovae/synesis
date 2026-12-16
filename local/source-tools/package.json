@@ -11,16 +11,17 @@
     "packages/synesis-mcp"
   ],
   "overrides": {
-    "esbuild": "0.28.1",
-    "hono": "4.13.5",
-    "@hono/node-server": "2.0.12",
-    "brace-expansion": "5.0.9",
-    "zod": "4.4.3"
+    "esbuild": "0.28.2",
+    "hono": "4.13.27",
+    "@hono/node-server": "2.1.13",
+    "brace-expansion": "5.1.4",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.9.0",
     "globals": "^17.11.0",
     "typescript-eslint": "^8.67.0"
-  }
+  },
+  "packageManager": "npm@12.2.3"
 }
