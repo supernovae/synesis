@@ -3,7 +3,7 @@
  * to track P50/P95/P99 event loop latency for production observability.
  */
 
-import { monitorEventLoopDelay, type IntervalHistogram } from "node:perf_hooks";
+import { monitorEventLoopDelay } from "node:perf_hooks";
 
 export interface EventLoopStats {
   p50Ms: number;
@@ -14,7 +14,7 @@ export interface EventLoopStats {
 
 const NS_TO_MS = 1_000_000;
 
-let histogram: IntervalHistogram | null = null;
+let histogram: ReturnType<typeof monitorEventLoopDelay> | null = null;
 
 export function startEventLoopMonitor(resolutionMs = 20): void {
   if (histogram) return;

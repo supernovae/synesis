@@ -60,6 +60,8 @@ fi
 run python3 scripts/check-doc-reference-integrity.py
 
 if [ "$mode" = "--full" ]; then
+    run npm run build -w packages/synesis-auth-contracts
+    run npm run build -w packages/synesis-oidc-auth
     run npm run build -w packages/synesis-telemetry
     run npm run build -w packages/synesis-context-trust
     run npm run build -w packages/synesis-mcp-tools
