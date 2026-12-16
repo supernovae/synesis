@@ -68,7 +68,7 @@
     "@synesis/telemetry": "*",
     "@synesis/upper-harness": "*",
     "ai": "^7.0.85",
-    "fastify": "^5.12.1",
+    "fastify": "^5.12.10",
     "ioredis": "^6.0.0",
     "pg": "^8.23.0",
     "prom-client": "^15.1.3",
