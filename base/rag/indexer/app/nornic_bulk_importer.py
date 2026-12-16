@@ -166,6 +166,8 @@ def _with_manifest_defaults(
     out["pack_source_version"] = str(
         row.get("pack_source_version") or row.get("source_version") or manifest.get("source_version") or ""
     )
+    # Native search and the Planner's Bolt filters use the canonical source revision.
+    out["source_version"] = str(row.get("source_version") or out["pack_source_version"])
     out["pack_artifact_hash"] = str(row.get("pack_artifact_hash") or artifact_hash)
     out["domain"] = str(row.get("domain") or manifest.get("domain") or "")
     out["content_type"] = str(row.get("content_type") or manifest.get("content_type") or "developer")
@@ -375,6 +377,12 @@ def bulk_load_synpack(
         if int(quality_report.get("dangling_edge_count") or 0) > 0:
             raise SynPackError("bulk import requires a SynPack v2 graph without dangling edges")
 
+        logger.info("synpack_bulk_vectors_start", extra={"pack_id": pack_id})
+        vectors = _VectorSidecar(tmp)
+        if not vectors.available:
+            raise SynPackError("bulk import requires vectors/index.json and vectors/chunks.f32")
+        logger.info("synpack_bulk_vectors_ready", extra={"pack_id": pack_id})
+
         writer = NornicGraphWriter(uri=nornic_uri)
         logger.info("synpack_bulk_schema_start", extra={"pack_id": pack_id, "nornic_uri": nornic_uri})
         ensure_synesis_catalog(writer.client)
@@ -390,12 +398,6 @@ def bulk_load_synpack(
             writer.suspend_vector_index()
             vector_index_suspended = True
             logger.info("synpack_bulk_vector_index_suspend_complete", extra={"pack_id": pack_id})
-
-        logger.info("synpack_bulk_vectors_start", extra={"pack_id": pack_id})
-        vectors = _VectorSidecar(tmp)
-        if not vectors.available:
-            raise SynPackError("bulk import requires vectors/index.json and vectors/chunks.f32")
-        logger.info("synpack_bulk_vectors_ready", extra={"pack_id": pack_id})
 
         nodes = 0
         node_counts_by_kind: dict[str, int] = {}

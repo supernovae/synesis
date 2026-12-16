@@ -1,4 +1,4 @@
-# Load-test override for NornicDB v1.2.3.
+# Load-test override for NornicDB v1.5.5.
 #
 # Uses the current upstream release, a dedicated 32Gi-class node, and cold
 # search indexes during large SynPack replacement imports. Re-enable native
@@ -6,11 +6,11 @@
 workloads:
   nornicdb:
     annotations:
-      synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.2.3"
-      synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.2.3/docs/operations/docker.md"
+      synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.5.5"
+      synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/operations/docker.md"
     image:
       repository: docker.io/timothyswt/nornicdb-amd64-cpu
-      tag: v1.2.3
+      tag: v1.5.5
       pullPolicy: Always
     args:
       - --search-bm25-enabled=false
@@ -33,8 +33,6 @@ workloads:
         value: "12288"
       - name: NORNICDB_GC_PERCENT
         value: "50"
-      - name: NORNICDB_NO_AUTH
-        value: "false"
       - name: NORNICDB_SEARCH_BM25_ENABLED
         value: "false"
       - name: NORNICDB_SEARCH_VECTOR_ENABLED
@@ -66,7 +64,7 @@ jobs:
         - name: SYNESIS_CONTENT_PACK_IMPORT_BACKEND
           value: auto
         - name: SYNESIS_NORNIC_URI
-          value: bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
+          value: bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
         - name: SYNESIS_NORNIC_BULK_NODE_BATCH_SIZE
           value: "250"
         - name: SYNESIS_NORNIC_BULK_META_NODE_BATCH_SIZE

@@ -90,10 +90,17 @@ spec:
           envFrom:
             {{- toYaml $workload.envFrom | nindent 12 }}
           {{- end }}
-          {{- if $workload.env }}
+          {{- $nornicClient := and $.Values.workloads.nornicdb.enabled (or (eq $key "admin") (eq $key "plannerTs")) }}
+          {{- if or $workload.env (eq $key "admin") (eq $key "plannerTs") (eq $key "nornicdb") }}
           env:
-            {{- tpl (toYaml $workload.env) $ | nindent 12 }}
+            {{- with $workload.env }}
+            {{- tpl (toYaml .) $ | nindent 12 }}
+            {{- end }}
             {{- if or (eq $key "admin") (eq $key "plannerTs") }}
+            {{- if $nornicClient }}
+            - name: {{ ternary "NODE_EXTRA_CA_CERTS" "SSL_CERT_FILE" (eq $key "plannerTs") }}
+              value: /etc/nornicdb/ca.crt
+            {{- end }}
             - name: SYNESIS_NORNIC_USER
               valueFrom:
                 secretKeyRef:
@@ -105,35 +112,39 @@ spec:
                   name: {{ include "synesis.nornicAuthSecretName" $ }}
                   key: password
             {{- else if eq $key "nornicdb" }}
+            - name: NORNICDB_NO_AUTH
+              value: "false"
+            - name: NORNICDB_CORS_ENABLED
+              value: "false"
+            - name: NORNICDB_HTTPS_ENABLED
+              value: "true"
+            - name: NORNICDB_HTTP_TLS_CERT
+              value: "/tls/tls.crt"
+            - name: NORNICDB_HTTP_TLS_KEY
+              value: "/tls/tls.key"
+            - name: NORNICDB_BOLT_TLS_ENABLED
+              value: "true"
+            - name: NORNICDB_BOLT_TLS_REQUIRE
+              value: "true"
+            - name: NORNICDB_BOLT_TLS_CERT
+              value: "/tls/tls.crt"
+            - name: NORNICDB_BOLT_TLS_KEY
+              value: "/tls/tls.key"
             - name: NORNICDB_AUTH
               valueFrom:
                 secretKeyRef:
                   name: {{ include "synesis.nornicAuthSecretName" $ }}
                   key: auth
             {{- end }}
-          {{- else if or (eq $key "admin") (eq $key "plannerTs") }}
-          env:
-            - name: SYNESIS_NORNIC_USER
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "synesis.nornicAuthSecretName" $ }}
-                  key: username
-            - name: SYNESIS_NORNIC_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "synesis.nornicAuthSecretName" $ }}
-                  key: password
-          {{- else if eq $key "nornicdb" }}
-          env:
-            - name: NORNICDB_AUTH
-              valueFrom:
-                secretKeyRef:
-                  name: {{ include "synesis.nornicAuthSecretName" $ }}
-                  key: auth
           {{- end }}
-          {{- if $workload.volumeMounts }}
+          {{- if or $workload.volumeMounts $nornicClient }}
           volumeMounts:
-            {{- toYaml $workload.volumeMounts | nindent 12 }}
+            {{- if $nornicClient }}
+            {{- include "synesis.nornicMount" $ | nindent 12 }}
+            {{- end }}
+            {{- with $workload.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           {{- if $workload.resources }}
           resources:
@@ -180,9 +191,14 @@ spec:
             seccompProfile:
               type: RuntimeDefault
             {{- end }}
-      {{- if $workload.volumes }}
+      {{- if or $workload.volumes $nornicClient }}
       volumes:
-        {{- toYaml $workload.volumes | nindent 8 }}
+        {{- if $nornicClient }}
+        {{- include "synesis.nornicVolume" $ | nindent 8 }}
+        {{- end }}
+        {{- with $workload.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
 ---
 apiVersion: v1

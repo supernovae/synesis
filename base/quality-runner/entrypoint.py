@@ -17,7 +17,7 @@ import tempfile
 import httpx
 
 ADMIN_API_URL = os.getenv("SYNESIS_ADMIN_API_URL", "http://synesis-admin.synesis-admin.svc.cluster.local:8080")
-NORNIC_URI = os.getenv("SYNESIS_NORNIC_URI", "bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687")
+NORNIC_URI = os.getenv("SYNESIS_NORNIC_URI", "bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687")
 NORNIC_DATABASE = os.getenv("SYNESIS_NORNIC_DATABASE", "nornic")
 NORNIC_VECTOR_INDEX = os.getenv("SYNESIS_NORNIC_VECTOR_INDEX", "embeddings")
 LLM_URL = os.getenv("SYNESIS_LLM_URL", "")

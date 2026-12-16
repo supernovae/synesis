@@ -290,7 +290,7 @@ oc get deploy synesis-planner-ts -n synesis-planner -o jsonpath='{.spec.template
 
 The important defaults are:
 
-- `SYNESIS_NORNIC_URI=bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687`
+- `SYNESIS_NORNIC_URI=bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687`
 - `SYNESIS_NORNIC_DATABASE=nornic`
 - `SYNESIS_NORNIC_VECTOR_INDEX=embeddings`
 - `SYNESIS_EMBEDDER_URL=http://embedder.synesis-rag.svc.cluster.local:8080/v1`

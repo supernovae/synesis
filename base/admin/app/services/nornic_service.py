@@ -589,7 +589,6 @@ def safe_vector_search(
     is_platform_admin: bool = False,
 ) -> list[dict[str, Any]]:
     del collection
-    query = vector if isinstance(vector, str) else " ".join(str(x) for x in vector[:16])
     where_parts = _where_clause(
         alias="node",
         filter_expr=filter_expr,
@@ -601,7 +600,8 @@ def safe_vector_search(
         return []
     where, filter_params = where_parts
     params: dict[str, Any] = {
-        "query": query,
+        "index_name": os.getenv("SYNESIS_NORNIC_VECTOR_INDEX", "embeddings"),
+        "query_vector": vector,
         "limit": max(1, min(top_k, 50)),
     }
     params.update(filter_params)
@@ -615,7 +615,7 @@ def safe_vector_search(
         with driver.session(database=NORNIC_DATABASE) as session:
             rows = session.run(
                 f"""
-                CALL db.index.vector.queryNodes('embeddings', $limit, $query)
+                CALL db.index.vector.queryNodes($index_name, $limit, $query_vector)
                 YIELD node, score
                 {scope_filter}
                 RETURN node, score

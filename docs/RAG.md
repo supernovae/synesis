@@ -142,7 +142,7 @@ Primary environment variables:
 
 | Setting | Default |
 |---------|---------|
-| `SYNESIS_NORNIC_URI` | `bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687` |
+| `SYNESIS_NORNIC_URI` | `bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687` |
 | `SYNESIS_NORNIC_DATABASE` | `nornic` |
 | `SYNESIS_NORNIC_VECTOR_INDEX` | `embeddings` |
 | `SYNESIS_NORNIC_RUNTIME_PROFILE` | `cpu-bge` planner metadata; keep aligned with database pod `NORNICDB_RUNTIME_PROFILE` |

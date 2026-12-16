@@ -17,9 +17,11 @@ metadata:
     app.kubernetes.io/name: synesis-nornicdb
     app.kubernetes.io/component: graph-rag
   annotations:
-    synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.2.3"
-    synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.2.3/docs/operations/docker.md"
+    synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.5.5"
+    synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/operations/docker.md"
 spec:
+  strategy:
+    type: Recreate
   replicas: 1
   selector:
     matchLabels:
@@ -32,22 +34,40 @@ spec:
     spec:
       containers:
         - name: nornicdb
-          # Upstream v1.2.3 Docker docs list this Docker Hub namespace as the
+          # Upstream v1.5.5 Docker docs list this Docker Hub namespace as the
           # public AMD64 CPU production image. Override when upstream publishes
           # a GHCR/org image.
-          image: docker.io/timothyswt/nornicdb-amd64-cpu:v1.2.3
+          image: docker.io/timothyswt/nornicdb-amd64-cpu:v1.5.5
           imagePullPolicy: IfNotPresent
           ports:
             - name: bolt
               containerPort: 7687
-            - name: http
-              containerPort: 7474
+            - name: https
+              containerPort: 7473
           env:
             - name: NORNICDB_AUTH
               valueFrom:
                 secretKeyRef:
                   name: synesis-nornicdb-auth
                   key: auth
+            - name: NORNICDB_NO_AUTH
+              value: "false"
+            - name: NORNICDB_CORS_ENABLED
+              value: "false"
+            - name: NORNICDB_HTTPS_ENABLED
+              value: "true"
+            - name: NORNICDB_HTTP_TLS_CERT
+              value: "/tls/tls.crt"
+            - name: NORNICDB_HTTP_TLS_KEY
+              value: "/tls/tls.key"
+            - name: NORNICDB_BOLT_TLS_ENABLED
+              value: "true"
+            - name: NORNICDB_BOLT_TLS_REQUIRE
+              value: "true"
+            - name: NORNICDB_BOLT_TLS_CERT
+              value: "/tls/tls.crt"
+            - name: NORNICDB_BOLT_TLS_KEY
+              value: "/tls/tls.key"
             - name: NORNICDB_RUNTIME_PROFILE
               value: "cpu-bge"
             - name: NORNICDB_SEARCH_RERANK_ENABLED
@@ -59,6 +79,9 @@ spec:
             - name: NORNICDB_SEARCH_RERANK_MODEL
               value: "BAAI/bge-reranker-v2-m3"
           volumeMounts:
+            - name: nornic-tls
+              mountPath: /tls
+              readOnly: true
             - name: data
               mountPath: /data
           readinessProbe:
@@ -72,6 +95,9 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 20
       volumes:
+        - name: nornic-tls
+          secret:
+            secretName: synesis-nornicdb-tls
         - name: data
           persistentVolumeClaim:
             claimName: nornicdb-data
@@ -90,6 +116,6 @@ spec:
     - name: bolt
       port: 7687
       targetPort: bolt
-    - name: http
-      port: 7474
-      targetPort: http
+    - name: https
+      port: 7473
+      targetPort: https

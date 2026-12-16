@@ -150,6 +150,8 @@ def test_search_pack_embeds_query_and_avoids_neo4j_query_kwarg(monkeypatch: pyte
             return None
 
         def run(self, cypher, parameters=None, **kwargs):
+            assert "queryNodes($index_name," in cypher
+            assert parameters["index_name"] == "pack_vectors"
             assert "query_vector" in parameters
             assert parameters["query_vector"] == [0.25] * EMBEDDING_DIM
             assert parameters["pack_id"] == "go-latest"
@@ -185,6 +187,7 @@ def test_search_pack_embeds_query_and_avoids_neo4j_query_kwarg(monkeypatch: pyte
     monkeypatch.setattr(synpack, "EmbedClient", FakeEmbedClient)
     monkeypatch.setattr(synpack, "NornicGraphWriter", FakeWriter)
 
+    monkeypatch.setattr(synpack, "NORNIC_VECTOR_INDEX", "pack_vectors")
     results = synpack.search_pack(
         "net/http graceful shutdown",
         pack_id="go-latest",
@@ -706,6 +709,7 @@ def _write_minimal_v2_pack(
                     "embedding_dimensions": EMBEDDING_DIM,
                     "synesis_catalog_schema_version": 17,
                     "requires_bulk_import": True,
+                    "source_version": "go1.26",
                     "node_count": 3,
                     "edge_count": 2,
                 }
@@ -812,6 +816,7 @@ def test_bulk_load_synpack_imports_v2_typed_graph(tmp_path: Path, monkeypatch: p
     assert result["nodes"] == 3
     assert result["edges"] == 2
     assert result["deleted_existing_nodes"] == 3
+    assert all(node["source_version"] == "go1.26" for node in written_nodes)
     assert {node["kind"] for node in written_nodes} == {"Chunk", "Document", "PackCard"}
     card = next(node for node in written_nodes if node["kind"] == "PackCard")
     assert card["what_to_use"] == "fmt package formatting helpers"

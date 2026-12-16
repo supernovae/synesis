@@ -67,7 +67,7 @@ make bench-retrieval
 
 Retrieval tooling should target:
 
-- `SYNESIS_NORNIC_URI=bolt://localhost:7687`
+- `SYNESIS_NORNIC_URI=bolt+s://localhost:7687`
 - `SYNESIS_NORNIC_DATABASE=nornic`
 - `SYNESIS_NORNIC_VECTOR_INDEX=embeddings`
 - `SYNESIS_INTERNAL_SERVICE_TOKEN=...` for `make bench-retrieval`

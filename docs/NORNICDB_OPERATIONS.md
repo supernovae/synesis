@@ -8,8 +8,8 @@ is a single `synesis-nornicdb` pod with a durable PVC and Bolt service on
 
 Planner retrieval uses two coordinated NornicDB surfaces:
 
-- native HTTP search for query embedding, vector + BM25 retrieval, equal-weight
-  RRF fusion, long-query handling, and optional cross-encoder reranking;
+- native HTTPS search for BM25 and, with a configured query embedder, vector
+  retrieval, reciprocal rank fusion, and optional cross-encoder reranking;
 - parameterized Bolt queries for principal-derived scope/ACL/temporal checks and
   bounded graph expansion around the returned candidate IDs.
 
@@ -89,42 +89,93 @@ oc rollout status deployment/synesis-nornicdb -n synesis-rag
 oc get svc synesis-nornicdb -n synesis-rag
 ```
 
-## NornicDB 1.2.3 Upgrade Notes
+## NornicDB v1.5.5 upgrade
 
-Synesis pins NornicDB to upstream `v1.2.3` in both Helm and the raw Kustomize
-deployment:
+Compose, Helm and Kustomize pin `docker.io/timothyswt/nornicdb-amd64-cpu:v1.5.5`.
+The [upstream release](https://github.com/orneryd/NornicDB/releases/tag/v1.5.5)
+changes encryption defaults. A fresh store without a database key uses plaintext.
+For required encryption, set `NORNICDB_ENCRYPTION=aes-256` and provide
+`NORNICDB_ENCRYPTION_PASSWORD` through a secret before first startup. Retain
+the original cipher and key material for existing stores. Database credentials
+and encryption keys serve different purposes.
 
-- Helm default: `workloads.nornicdb.image.tag: v1.2.3`
-- Raw manifest: `docker.io/timothyswt/nornicdb-amd64-cpu:v1.2.3`
-- Release: `https://github.com/orneryd/NornicDB/releases/tag/v1.2.3`
-- Docker docs:
-  `https://github.com/orneryd/NornicDB/blob/v1.2.3/docs/operations/docker.md`
+### Existing stores
 
-The 1.2 line makes secure authentication the default, separates APOC
-import/export from general procedures, fixes relationship `MERGE` property
-identity, strengthens Cypher/Bolt transaction safety, and restores local and
-remote reranking. Version 1.2.3 also adds native BEIR/SciFact evaluation and
-uses equal weights for vector/BM25 RRF fusion. These changes are directly
-relevant to SynPack imports and native retrieval.
+1. Stop writers and shut down the old server cleanly. Back up the entire data
+   directory, including the WAL and snapshots, and verify the backup. Rehearse
+   against a copy with the same credentials and encryption material.
+2. Configure [TLS](#kubernetes-tls) or follow the [Compose guide](LOCAL_COMPOSE.md).
+   Check any pinned image overrides in `.env` or Helm values.
+3. A v1.2.3 store requires a **one-way storage migration**. On the copy,
+   authorize a single v1.5.5 startup with `--upgrade-storage` or
+   `NORNICDB_UPGRADE_STORAGE=true`. With Helm, add the flag to
+   `workloads.nornicdb.args` alongside any existing arguments. Allow disk space
+   and time for compaction and derived search index rebuilds. Remove the flag
+   for subsequent starts. [Storage compatibility](https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/operations/recovery-format-compatibility.md)
+4. Compare pack counts, typed relationships, and vector self-query results
+   with the old store. Confirm an authenticated Planner lookup returns the
+   expected source revision and citation. Repeat the checks after a restart.
+   Roll back by restoring the complete pre-upgrade backup with the original
+   image. Keep the upgraded copy separate.
 
-Synesis uses the published CPU image and keeps authentication enabled. The HTTP
-port is internal but is now a production search surface, not only a health
-probe. Do not switch to a headless image or disable HTTP without changing the
-planner. File import/export procedures remain disabled; SynPack ingestion uses
-parameterized Bolt batches instead.
+### Kubernetes TLS
 
-NornicDB calls the Synesis BGE reranker directly through its `http` rerank
-provider. The adapter accepts the NornicDB/Cohere `documents` request contract
-and fails open to RRF ordering if the model is unavailable.
+Provision these resources before installing the chart or raw manifests.
+Use your actual namespaces and service DNS name if customized.
 
-## Fresh Reset for Pack Reload Testing
+- In `synesis-rag`, create a TLS Secret named `synesis-nornicdb-tls` with
+  `tls.crt` (server chain) and `tls.key`. The certificate must cover
+  `synesis-nornicdb.synesis-rag.svc.cluster.local`.
+- In `synesis-admin`, `synesis-planner`, and `synesis-rag`, create a ConfigMap
+  named `synesis-nornicdb-ca` with key `ca.crt`. Include the normal system CA
+  bundle and the issuing CA. Python also uses this bundle for other HTTPS
+  requests. Keep the server private key exclusively in the server Secret.
+- Helm manages `synesis-nornicdb-auth`. With raw manifests, provision that
+  Secret in the client and database namespaces with matching `username`,
+  `password`, and `auth` (`username:password`) entries.
 
-For content-pack bug verification, a fresh PVC reset is often faster and
-cleaner than deleting graph content through Cypher.
+The image defaults to unauthenticated testing. Synesis explicitly enables
+authentication, disables wildcard CORS, and requires TLS for Bolt on 7687
+and HTTPS on 7473. [Upstream authenticated setup](https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/start.md)
 
-Use the 1.2.3 load-test override when you want cold BM25/vector indexes during
+### SynPack verification
+
+From the indexer environment, set `SYNESIS_NORNIC_URI` to the trusted
+`bolt+s://` endpoint, provide the user and password, and select an installed
+pack. A stored-vector probe needs no running model.
+
+```bash
+python -m app.cli --mode synpack --synpack-command diagnose --pack-id go-latest
+python -m app.cli --mode synpack --synpack-command diagnose-vector-index --pack-id go-latest
+```
+
+Check that the sample is a 1,024-dimensional chunk and that its own ID and
+pack appear among the nearest hits. Set `SYNESIS_NORNIC_VECTOR_INDEX`
+consistently across services before creating the index. Renaming an environment
+variable does not rename an existing index.
+
+### Retrieval experiments
+
+The Planner requests only the SynPack node ID property (`id`) from candidate nodes
+and loads the evidence through scoped Bolt queries. Native text search can
+return BM25 hits even when no query embedder is configured. Inspect vector
+and BM25 ranks before treating a run as hybrid. The CPU image alone does
+not provision a BGE-M3 model.
+
+Two follow-up trials can use the [native search API](https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/user-guides/hybrid-search.md).
+First, compare field-specific BM25 indexing against all properties on symbol
+and version queries. Then evaluate relationship search on questions about
+dependencies and callers. Check both endpoints against the caller’s scope
+before returning any edge. Track recall, citation accuracy, and latency on
+the same pack revision.
+
+## Fresh reset for disposable pack tests
+
+The commands below destroy test data. Use them only on an expendable test deployment.
+
+Use the 1.5.5 load-test override when you want cold BM25/vector indexes during
 bulk ingestion. Synesis pins
-`docker.io/timothyswt/nornicdb-amd64-cpu:v1.2.3` and annotates the workload with
+`docker.io/timothyswt/nornicdb-amd64-cpu:v1.5.5` and annotates the workload with
 the corresponding GitHub release URL. Override the repository only when using
 another upstream architecture/runtime image.
 
@@ -132,7 +183,7 @@ another upstream architecture/runtime image.
 helm upgrade synesis charts/synesis \
   --namespace default \
   --reuse-values \
-  -f charts/synesis/examples/values-aks-nornicdb-v1.2.3-load-test.yaml
+  -f charts/synesis/examples/values-aks-nornicdb-v1.5.5-load-test.yaml
 ```
 
 To reset the graph store before reloading a pack, scale NornicDB down, delete

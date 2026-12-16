@@ -102,7 +102,7 @@ def percentile(values: list[float], quantile: float) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="NornicDB native retrieval regression benchmark")
-    parser.add_argument("--nornic-url", default=os.getenv("SYNESIS_NORNIC_HTTP_URL", "http://localhost:7474"))
+    parser.add_argument("--nornic-url", default=os.getenv("SYNESIS_NORNIC_HTTP_URL", "https://localhost:7473"))
     parser.add_argument("--database", default=os.getenv("SYNESIS_NORNIC_DATABASE", "nornic"))
     parser.add_argument("--user", default=os.getenv("SYNESIS_NORNIC_USER", "neo4j"))
     parser.add_argument("--password", default=os.getenv("SYNESIS_NORNIC_PASSWORD", ""))

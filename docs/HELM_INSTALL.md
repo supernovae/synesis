@@ -5,6 +5,8 @@ This guide installs Synesis from the repo-local Helm chart at
 services or in-cluster operator-managed services. The shared chart supports
 OpenShift, AKS, EKS, GKE, and generic Kubernetes through provider values.
 
+With the bundled graph store enabled, provision the [NornicDB TLS Secret and client trust bundles](NORNICDB_OPERATIONS.md#kubernetes-tls) before install. Review [storage migration](NORNICDB_OPERATIONS.md#existing-stores) before upgrading a persistent database.
+
 ## Platform choices
 
 Set the provider explicitly for managed Kubernetes:

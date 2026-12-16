@@ -206,8 +206,8 @@ const EnvSchema = z.object({
   SYNESIS_GLINER_SERVICE_URL: z.string().default(""),
 
   // --- Retrieval / RAG ---
-  SYNESIS_NORNIC_URI: z.string().default("bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"),
-  SYNESIS_NORNIC_HTTP_URL: z.string().default("http://synesis-nornicdb.synesis-rag.svc.cluster.local:7474"),
+  SYNESIS_NORNIC_URI: z.string().default("bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"),
+  SYNESIS_NORNIC_HTTP_URL: z.string().default("https://synesis-nornicdb.synesis-rag.svc.cluster.local:7473"),
   SYNESIS_NORNIC_USER: z.string().default("neo4j"),
   SYNESIS_NORNIC_PASSWORD: z.string().default(""),
   SYNESIS_NORNIC_DATABASE: z.string().default("nornic"),

@@ -93,8 +93,9 @@ services:
       SYNESIS_KEYCLOAK_INTERNAL_ISSUER_URL: ${SYNESIS_KEYCLOAK_INTERNAL_ISSUER_URL:-}
       SYNESIS_KEYCLOAK_AUDIENCE: ${SYNESIS_KEYCLOAK_AUDIENCE:-}
       SYNESIS_KEYCLOAK_EXPECTED_AZP: ${SYNESIS_KEYCLOAK_EXPECTED_AZP:-synesis-admin}
-      SYNESIS_NORNIC_URI: ${SYNESIS_NORNIC_URI:-bolt://nornicdb:7687}
-      SYNESIS_NORNIC_HTTP_URL: ${SYNESIS_NORNIC_HTTP_URL:-http://nornicdb:7474}
+      SYNESIS_NORNIC_URI: ${SYNESIS_NORNIC_URI:-bolt+s://nornicdb:7687}
+      SYNESIS_NORNIC_HTTP_URL: ${SYNESIS_NORNIC_HTTP_URL:-https://nornicdb:7473}
+      SSL_CERT_FILE: ${SYNESIS_NORNIC_CA_BUNDLE:-/etc/pki/tls/certs/ca-bundle.crt}
       SYNESIS_NORNIC_USER: ${SYNESIS_NORNIC_USER:-neo4j}
       SYNESIS_NORNIC_PASSWORD: ${SYNESIS_NORNIC_PASSWORD:-nornic-local-password}
       SYNESIS_NORNIC_DATABASE: ${SYNESIS_NORNIC_DATABASE:-nornic}
@@ -106,6 +107,7 @@ services:
     ports:
       - "${SYNESIS_LOCAL_ADMIN_PORT:-8081}:8080"
     volumes:
+      - ./.work/nornicdb/client:/etc/nornicdb:ro
       - ./charts/synesis/files/admin/taxonomy_prompt_config.yaml:/etc/synesis/taxonomy_prompt_config.yaml:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v1/health')"]
@@ -150,8 +152,9 @@ services:
       SYNESIS_PLANNER_TS_OPENWEBUI_EVENTS_ENABLED: ${SYNESIS_PLANNER_TS_OPENWEBUI_EVENTS_ENABLED:-true}
       SYNESIS_PLANNER_TS_OPENWEBUI_BASE_URL: http://open-webui:8080
       SYNESIS_PLANNER_TS_OPENWEBUI_EVENT_TOKEN: ${SYNESIS_PLANNER_TS_OPENWEBUI_EVENT_TOKEN:-}
-      SYNESIS_NORNIC_URI: ${SYNESIS_NORNIC_URI:-bolt://nornicdb:7687}
-      SYNESIS_NORNIC_HTTP_URL: ${SYNESIS_NORNIC_HTTP_URL:-http://nornicdb:7474}
+      SYNESIS_NORNIC_URI: ${SYNESIS_NORNIC_URI:-bolt+s://nornicdb:7687}
+      SYNESIS_NORNIC_HTTP_URL: ${SYNESIS_NORNIC_HTTP_URL:-https://nornicdb:7473}
+      NODE_EXTRA_CA_CERTS: ${SYNESIS_NORNIC_CA_BUNDLE:-}
       SYNESIS_NORNIC_USER: ${SYNESIS_NORNIC_USER:-neo4j}
       SYNESIS_NORNIC_PASSWORD: ${SYNESIS_NORNIC_PASSWORD:-nornic-local-password}
       SYNESIS_NORNIC_DATABASE: ${SYNESIS_NORNIC_DATABASE:-nornic}
@@ -164,6 +167,8 @@ services:
       DEEPINFRA_API_KEY: ${DEEPINFRA_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    volumes:
+      - ./.work/nornicdb/client:/etc/nornicdb:ro
     ports:
       - "${SYNESIS_LOCAL_PLANNER_PORT:-8082}:8080"
     healthcheck:
@@ -337,24 +342,37 @@ services:
       - searxng-cache:/var/cache/searxng
 
   nornicdb:
-    image: docker.io/timothyswt/nornicdb-amd64-cpu:${SYNESIS_NORNICDB_IMAGE_TAG:-v1.2.3}
+    image: docker.io/timothyswt/nornicdb-amd64-cpu:${SYNESIS_NORNICDB_IMAGE_TAG:-v1.5.5}
     profiles: ["rag"]
     restart: unless-stopped
     depends_on:
       bge-reranker:
         condition: service_started
     environment:
-      NORNICDB_AUTH: neo4j/${SYNESIS_NORNIC_PASSWORD:-nornic-local-password}
+      NORNICDB_AUTH: "${SYNESIS_NORNIC_USER:-neo4j}:${SYNESIS_NORNIC_PASSWORD:-nornic-local-password}"
+      NORNICDB_NO_AUTH: "false"
+      NORNICDB_CORS_ENABLED: "false"
+      NORNICDB_HTTPS_ENABLED: "true"
+      NORNICDB_HTTP_TLS_CERT: /tls/tls.crt
+      NORNICDB_HTTP_TLS_KEY: /tls/tls.key
+      NORNICDB_BOLT_TLS_ENABLED: "true"
+      NORNICDB_BOLT_TLS_REQUIRE: "true"
+      NORNICDB_BOLT_TLS_CERT: /tls/tls.crt
+      NORNICDB_BOLT_TLS_KEY: /tls/tls.key
+      NORNICDB_ENCRYPTION: ${NORNICDB_ENCRYPTION:-default}
+      NORNICDB_ENCRYPTION_PASSWORD: ${NORNICDB_ENCRYPTION_PASSWORD:-}
+      NORNICDB_UPGRADE_STORAGE: ${NORNICDB_UPGRADE_STORAGE:-false}
       NORNICDB_RUNTIME_PROFILE: ${SYNESIS_NORNIC_RUNTIME_PROFILE:-cpu-bge}
       NORNICDB_SEARCH_RERANK_ENABLED: "true"
       NORNICDB_SEARCH_RERANK_PROVIDER: http
       NORNICDB_SEARCH_RERANK_API_URL: http://bge-reranker:8000/rerank
       NORNICDB_SEARCH_RERANK_MODEL: BAAI/bge-reranker-v2-m3
     ports:
-      - "${SYNESIS_LOCAL_NORNIC_BOLT_PORT:-7687}:7687"
-      - "${SYNESIS_LOCAL_NORNIC_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${SYNESIS_LOCAL_NORNIC_BOLT_PORT:-7687}:7687"
+      - "127.0.0.1:${SYNESIS_LOCAL_NORNIC_HTTP_PORT:-7473}:7473"
     volumes:
       - nornicdb-data:/data
+      - ./.work/nornicdb/server:/tls:ro
 
   keyword-service:
     image: ghcr.io/supernovae/synesis/keyword-service:${SYNESIS_IMAGE_TAG:-latest}
@@ -405,7 +423,8 @@ services:
     environment:
       SYNESIS_ADMIN_URL: http://admin:8080
       SYNESIS_ADMIN_SERVICE_TOKEN: ${SYNESIS_INTERNAL_SERVICE_TOKEN:-local-dev-internal-token}
-      SYNESIS_NORNIC_URI: bolt://nornicdb:7687
+      SYNESIS_NORNIC_URI: ${SYNESIS_NORNIC_URI:-bolt+s://nornicdb:7687}
+      SSL_CERT_FILE: /etc/nornicdb/ca.crt
       SYNESIS_NORNIC_USER: ${SYNESIS_NORNIC_USER:-neo4j}
       SYNESIS_NORNIC_PASSWORD: ${SYNESIS_NORNIC_PASSWORD:-nornic-local-password}
       SYNESIS_NORNIC_DATABASE: ${SYNESIS_NORNIC_DATABASE:-nornic}
@@ -419,6 +438,7 @@ services:
       - --admin-url
       - http://admin:8080
     volumes:
+      - ./.work/nornicdb/client:/etc/nornicdb:ro
       - ./bootstrap:/data/bootstrap:ro
       - indexer-work:/data/work
 

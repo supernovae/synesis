@@ -18,7 +18,7 @@ from .schema import EMBEDDING_DIM, GRAPH_EDGE_TYPES, SCHEMA_VERSION, SYNESIS_CAT
 
 logger = get_logger("synesis.indexer.nornic")
 
-NORNIC_URI = os.getenv("SYNESIS_NORNIC_URI", "bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687")
+NORNIC_URI = os.getenv("SYNESIS_NORNIC_URI", "bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687")
 NORNIC_USER = os.getenv("SYNESIS_NORNIC_USER", "neo4j")
 NORNIC_PASSWORD = os.getenv("SYNESIS_NORNIC_PASSWORD", "")
 NORNIC_DATABASE = os.getenv("SYNESIS_NORNIC_DATABASE", "nornic")
@@ -146,7 +146,7 @@ class NornicGraphWriter:
         """
         with self.driver.session(database=self.database) as session:
             session.run("DROP CONSTRAINT content_node_id IF EXISTS")
-            session.run("DROP INDEX embeddings IF EXISTS")
+            session.run(f"DROP INDEX {NORNIC_VECTOR_INDEX} IF EXISTS")
             for name in self._SCALAR_INDEX_NAMES:
                 session.run(f"DROP INDEX {name} IF EXISTS")
         logger.info("nornic_write_indexes_suspended")
@@ -637,8 +637,9 @@ class NornicGraphWriter:
                 kind = str(row.get("kind") or "Unknown")
                 count = int(row.get("count") or 0)
                 node_count += count
-                chunk_count += int(row.get("chunks") or 0)
-                embedding_count += int(row.get("embeddings") or 0)
+                if kind == "Chunk":
+                    chunk_count += int(row.get("chunks") or 0)
+                    embedding_count += int(row.get("embeddings") or 0)
                 counts_by_kind[kind] = counts_by_kind.get(kind, 0) + count
             edge_row = session.run(
                 """
