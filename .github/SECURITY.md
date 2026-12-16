@@ -18,16 +18,16 @@ The package artifact workflow builds a local tarball; it does not publish an npm
 
 ## Dependency handling
 
-The root npm lockfile covers the sole TypeScript workspace and development tools. CI installs with `npm ci --ignore-scripts`, without an install fallback. A separate package-install check verifies that the packed reader works without root overrides or unrelated workspaces.
+CI audits four npm lockfiles covering the root workspaces, admin frontend, vision worker, and portable source tools. CI installs with `npm ci --ignore-scripts`, without an install fallback. A separate package-install check verifies that the packed reader works without root overrides or unrelated workspaces.
 
-The saved-HTML script declares its dependencies inline. Its generated requirements lockfile records selected versions and SHA-256 hashes for Python 3.12/Linux CI. The Node reader does not require Python.
+The [saved-HTML script](../local/source-tools/tools/prepare-html/extract.py) declares its dependencies inline. Its generated requirements lockfile records selected versions and SHA-256 hashes for Python 3.12/Linux CI. The Node reader does not require Python.
 
 ```bash
-./scripts/lock-deps.sh          # intentionally resolve available versions
-./scripts/lock-deps.sh --check  # validate declared requirements at existing pins
+./scripts/lock-deps.sh --check                     # service dependencies
+./local/source-tools/scripts/lock-deps.sh --check  # saved HTML dependencies
 ```
 
-The check seeds the resolver with the committed pins. New available releases alone do not invalidate the lock; changed or removed requirements do. A local-wheel regression test verifies this behavior. Vulnerability scans and intentional version updates remain separate responsibilities.
+Run the relevant script without `--check` to refresh its locks. Each check seeds the resolver with the committed pins. New available releases alone do not invalidate the lock; changed or removed requirements do. A local-wheel regression test verifies this behavior. Vulnerability scans and intentional version updates remain separate responsibilities.
 
 The trial helper validates matching source snapshots and the known local MCP executable. It does not execute commands supplied by trial metadata. These checks verify setup and evidence consistency, not the behavior of a model or the client's other tools.
 

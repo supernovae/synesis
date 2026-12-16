@@ -1,4 +1,6 @@
-# Synesis Content Packs
+# Enriched SynPacks v2
+
+This guide covers the graph indexer. For SQLite search and the read-only MCP reader, use the [portable source pack format](../local/source-tools/docs/SOURCE_PACKS.md). The two importers expect different archives.
 
 Synesis packs are portable graph-aware knowledge bundles for NornicDB-backed
 RAG. They are useful to humans because they keep source inventory, versioning,
@@ -19,7 +21,7 @@ A pack is a ZIP archive containing:
 - `enrichment/enrichment.jsonl` — source-grounded enrichment payloads.
 - `quality/report.json` — pack validation and utility metrics.
 
-SynPack v2 is the only supported content-pack format. Importers reject legacy
+The graph indexer accepts SynPack v2 and rejects legacy
 flat packs that do not include `nodes/chunks.jsonl` and vector sidecars.
 
 Required node fields:

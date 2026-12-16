@@ -4,14 +4,14 @@ These pages support **contributors and operators** who work from the repository:
 
 ## Testing & CI (start here)
 
-**[TESTING.md](./TESTING.md)** is the **inventory** of what runs on every PR vs cluster-only vs manual-only: GitHub Actions matrix, planner-ts / yarn-ts / admin / Python gates, optional probes, and local commands.
+See [Testing Synesis](TESTING.md) for the four current workflows, coverage gaps after the service restore, local service suites, and optional live probes.
 
 From the same directory:
 
 | Document | Purpose |
 |----------|---------|
 | [DEVELOPMENT_CHECKS.md](./DEVELOPMENT_CHECKS.md) | Post-deploy checks, Makefile targets, live intent validation |
-| [CI_GITHUB_VALIDATION.md](./CI_GITHUB_VALIDATION.md) | GitHub Actions variables/secrets for evaluation jobs |
+| [CI_GITHUB_VALIDATION.md](./CI_GITHUB_VALIDATION.md) | Live evaluation settings and historical workflow mappings |
 | [TESTING.md#97-harness-trust-kpi-lane-coder-reliability](./TESTING.md#97-harness-trust-kpi-lane-coder-reliability) | Governor trust KPIs, canaries, scorecards, and rollout hold policy |
 
 ## Tooling & trackers

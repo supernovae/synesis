@@ -1,14 +1,10 @@
-# Run Conversational Synesis locally
+# Run the Synesis Planner locally
 
-This recovery starts at `bf1b833bbae63b7db3e0fb5182d7b397ada6da22`,
-before the source-pack cutover. The original Planner, Yarn, graph and vector
-retrieval, SynPack v2 indexer/enrichment, and deployment files remain in place.
-Docker/Podman and Kubernetes are optional, not part of the quick start.
-No model needs to be trained to try this approach.
+The single-user launcher binds to `127.0.0.1`. You can check startup and test the portable reader without containers, a model endpoint, or an OpenFGA server. Live chat requires [authorization and a model](#enable-live-chat).
 
-## 1. Start the original Planner on loopback
+## Build and start the Planner
 
-Use Node.js 24.14+ and npm. From the recovery branch root:
+Use Node.js 24.15 or newer on the 24.x line, or Node.js 26, with npm 12.2.3. Run these commands from the repository root in a POSIX shell. If you just finished the [README example](../README.md#quick-start), keep that shell open so you can reuse `$work`.
 
 ```sh
 npm ci --ignore-scripts --workspace=base/planner-ts --include-workspace-root=false
@@ -19,62 +15,53 @@ npm run build --workspace=base/planner-ts
 node scripts/run-local-planner.mjs
 ```
 
-Check `http://127.0.0.1:8080/health`. This is a single-user launcher,
-not a multi-tenant or remotely bindable deployment. It does not provision a
-model. To use the conversational path, set
-`SYNESIS_PLANNER_TS_LLM_ENABLED=true`,
-`SYNESIS_PLANNER_TS_LLM_BASE_URL` to your own OpenAI-compatible endpoint, and
-`SYNESIS_PLANNER_TS_PLANNER_MODEL`, `SYNESIS_PLANNER_TS_WRITER_MODEL`,
-`SYNESIS_PLANNER_TS_CRITIC_MODEL`, and
-`SYNESIS_PLANNER_TS_AMBIGUITY_SCORER_MODEL` to served model names. Keep keys
-out of Git and use a local endpoint for private inputs if needed. Use the
-same model for all roles when testing Qwen 27B without conflating model choice
-with the effect of clarification. The planner presents at most three
-clarifying prompts before proceeding on the reply; earlier explicit
-constraints still apply.
-
-## 2. Choose an evidence path
-
-- **Local lexical baseline:** `local/source-tools/` preserves the newer CLI,
-  SQLite index, read-only MCP tool, trial kit and offline HTML utility from
-  `7ca234d6ed51c5fb03dd818e56383bd777b22997`, with their own lockfile to avoid
-  colliding with the legacy MCP package's name. No service is needed for the
-  local pack library.
-- **Enriched graph/vector path:** the original [SynPack v2](SYNPACKS.md)
-  path keeps PackCards, evidence spans, version scope, vectors and typed
-  edges. Use the original indexer and a configured NornicDB and embedder
-  (`SYNESIS_NORNIC_URI`, `SYNESIS_NORNIC_HTTP_URL`, `SYNESIS_EMBEDDER_URL`).
-  Run them separately or via the existing [Compose profiles](LOCAL_COMPOSE.md);
-  there is no Kubernetes requirement for the Planner. The two archive
-  formats are **not interchangeable**. Do not convert graph packs into
-  plain chunks and call that a like-for-like recovery.
-
-To try an exact portable pack version in the Planner, use a new private path:
+In another terminal, check the default port.
 
 ```sh
-repo="$PWD"
-work="$(mktemp -d)"
-cd local/source-tools
-npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
-npm run build
-npm run synesis -- build examples/source-pack/pack.json --root examples/source-pack --output "$work/example.synpack"
-npm run synesis -- import "$work/example.synpack" --library "$work/library"
-cd "$repo"
+curl -fsS http://127.0.0.1:8080/health
 ```
 
-Read the pack `id` and `version` from
-`local/source-tools/examples/source-pack/pack.json` and set
-`SYNESIS_LOCAL_PACK_ID`, `SYNESIS_LOCAL_PACK_VERSION`, and
-`SYNESIS_LOCAL_PACK_LIBRARY="$work/library"` for the local launcher.
-Keep external retrieval unset in this mode. The adapter passes cited excerpts,
-not trusted instructions; the original file revision and hash survive the
-boundary. Like the source-pack reader, it expects the selected local library
-to be visible to whoever can use this local process. Don't expose it to other
-users. The local adapter is a baseline, not a SQLite reimplementation of graph
-or vector retrieval.
+Expect `{"status":"ok","service":"planner-ts"}`. This confirms that the HTTP server started. Check `GET /v1/models` for the client-facing model names. Stop the launcher with Ctrl+C before changing its environment and restarting it.
 
-## 3. Evaluate the conversation, not just its first reply
+## Attach a portable source pack
 
-See [the paired architecture evaluation](../evals/conversational-recovery/README.md).
-A planner/reader smoke test does not establish Qwen accuracy gains, graph
-utility, or a reduced need to fine-tune.
+The [quick start](../README.md#quick-start) creates a private library and imports the [example manifest](../local/source-tools/examples/source-pack/pack.json). From the repository root in that same shell, run the adapter test and start the Planner with the example selected.
+
+```sh
+node scripts/test-local-pack-retrieval.mjs
+export SYNESIS_LOCAL_PACK_LIBRARY="${work:?Run the README quick start first}/library"
+export SYNESIS_LOCAL_PACK_ID=synesis-example
+export SYNESIS_LOCAL_PACK_VERSION=1.0
+node scripts/run-local-planner.mjs
+```
+
+The test builds a temporary fixture and checks the exact version, citation, hash, trust flag, and missing evidence. The launcher uses the library you selected. For another pack, take the ID and version from its manifest.
+
+Set all three pack variables together. Leave `SYNESIS_EMBEDDER_URL`, `SYNESIS_WEB_SEARCH_URL`, `SYNESIS_NORNIC_URI`, and `SYNESIS_NORNIC_HTTP_URL` empty in this mode. Anyone who can read the library can access its sources. Treat retrieved text as untrusted evidence.
+
+## Enable live chat
+
+A fresh launcher can return **HTTP 403** on `POST /v1/chat/completions` while `/health` succeeds. The [chat policy](../base/planner-ts/src/auth/policy-engine.ts) checks the caller’s `model` scope and asks OpenFGA whether the user has `can_invoke` on `planner_endpoint:chat_completions`. An unconfigured OpenFGA client denies that request.
+
+1. Configure the [Synesis authorization model](../authz/openfga/README.md) and grant the intended principal access. Set `SYNESIS_OPENFGA_API_URL` and `SYNESIS_OPENFGA_STORE_ID`, plus `SYNESIS_OPENFGA_MODEL_ID` and `SYNESIS_OPENFGA_AUTH_TOKEN` as required by your store.
+2. Point the Planner at an OpenAI-compatible model server. Replace the example endpoint and model ID below. Supply `SYNESIS_PLANNER_TS_LLM_API_KEY` through your environment if the provider requires it.
+3. Restart the launcher and connect an [OpenAI-compatible client](chat/PLANNER_OPENAI_COMPATIBILITY.md) to `http://127.0.0.1:8080/v1` with an authorized identity.
+
+```sh
+export SYNESIS_PLANNER_TS_LLM_ENABLED=true
+export SYNESIS_PLANNER_TS_LLM_BASE_URL=http://127.0.0.1:8000/v1
+model='your-served-model-id'
+export SYNESIS_PLANNER_TS_PLANNER_MODEL="$model"
+export SYNESIS_PLANNER_TS_WRITER_MODEL="$model"
+export SYNESIS_PLANNER_TS_CRITIC_MODEL="$model"
+export SYNESIS_PLANNER_TS_AMBIGUITY_SCORER_MODEL="$model"
+node scripts/run-local-planner.mjs
+```
+
+Keep the launcher on loopback. For a shared deployment, review the [security controls](SECURITY.md) and [Helm guide](HELM_INSTALL.md). A remote model endpoint receives the input you send it.
+
+## Try enriched retrieval
+
+In a fresh shell, leave the three local pack variables unset. Use the [SynPack v2 indexer](SYNPACKS.md) with NornicDB and an embedder. Configure `SYNESIS_NORNIC_URI`, `SYNESIS_NORNIC_HTTP_URL`, and `SYNESIS_EMBEDDER_URL`. See the [Compose profiles](LOCAL_COMPOSE.md) for service setup.
+
+The portable reader and graph indexer use different archive formats. To compare them, hold the model and source revision fixed and follow the [paired architecture trial](../evals/conversational-recovery/README.md).

@@ -20,6 +20,8 @@ requesting review and report any checks you could not run.
 
 ## Development Setup
 
+Use Node.js 24.15+ on the 24.x line or Node.js 26 with npm 12.2.3. Run `npm ci --ignore-scripts` at the repository root for linting. The [local test commands](docs/development/TESTING.md#7-quick-local-commands-summary) cover the shared build order and standalone installs. For the [portable reader](local/source-tools/packages/synesis-mcp/README.md), work from `local/source-tools/` with its own lockfile.
+
 ```bash
 # Install uv (recommended — used in CI and containers)
 # macOS
@@ -50,7 +52,7 @@ The repository includes tracked Git hooks under `.githooks/`.
 
 ```bash
 make quality       # quick local parity with lint/doc CI checks
-make quality-full  # quick checks plus TypeScript/frontend build and tests
+make quality-full  # quick checks plus service and frontend suites
 npm run lint       # ESLint for TypeScript/JavaScript workspaces and services
 ```
 

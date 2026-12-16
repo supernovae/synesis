@@ -1,8 +1,8 @@
-# GitHub Actions: validation URLs and tokens
+# Live validation URLs and tokens
 
-Single reference for repository **Variables** and **Secrets** used by optional live workflows. These names are standardized across workflows; local scripts may accept the same names or older aliases (see each tool’s header comment).
+The [current GitHub workflows](TESTING.md#1-continuous-integration-github-actions) run without live model or cluster credentials. For manual checks, set the [local equivalents](#local-equivalents) in your shell. The GitHub environment and workflow tables below document the former automation for maintainers reviewing restoration.
 
-## Two secrets (do not conflate)
+## Credential types
 
 | Name | Type | Value | Used for |
 |------|------|--------|----------|
@@ -39,7 +39,7 @@ Older docs referred to `SYNESIS_VALIDATION_API_URL` and `SYNESIS_VALIDATION_API_
 
 Yarn live scripts in `base/yarn-ts/scripts/` resolve PAT as **`SYNESIS_TEST_PAT_TOKEN`** → `SYNESIS_TEST_AUTH` → `SYNESIS_TEST_TOKEN` (not the internal service token).
 
-## Related workflows
+## Historical workflow mappings
 
 | Workflow file | URL variable(s) | Secret |
 |---------------|-----------------|--------|

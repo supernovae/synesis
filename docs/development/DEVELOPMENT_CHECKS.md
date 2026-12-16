@@ -16,7 +16,7 @@ From project root:
 | `make online-tests` | Hit live planner via `oc port-forward`. Requires tunnel running. |
 | `make tests` | Alias for `mock-tests` |
 
-Prerequisites for mock-tests: repo-root `npm ci` (see `Makefile` and `lint.yml` — matches planner-ts CI).
+Prerequisites for mock-tests: install dependencies and build the [shared workspaces](TESTING.md#7-quick-local-commands-summary) first.
 
 ---
 
@@ -35,7 +35,7 @@ Planner-ts unit tests are deterministic. Run anytime without deployment:
 ```bash
 make mock-tests
 # Or manually:
-npm ci && npm test -w synesis-planner-ts
+npm test -w base/planner-ts
 ```
 
 Routing and graph behavior are covered by Vitest under `base/planner-ts/tests/`. Prompt fixtures for live checks live under `tests/prompts/`.
@@ -116,7 +116,7 @@ All checks passed.
 
 ## 4. Customizing Prompts
 
-- **Live / regression prompts:** Edit `tests/prompts/test_prompts.yaml` (used by `validate-intent-live.py` and prompt regression workflows).
+- **Live / regression prompts:** Edit `tests/prompts/test_prompts.yaml` (used by `validate-intent-live.py` and the prompt regression suite).
 - **Ontology + taxonomy YAML:** Under `base/planner-ts/config/` (`intent_weights.yaml`, `taxonomy_prompt_config.yaml`, `plugins/weights/`). Invalid YAML fails fast when planner-ts loads config.
 
 ---
@@ -127,20 +127,16 @@ planner-ts loads merged ontology + taxonomy from `base/planner-ts/config/` at ru
 
 ---
 
-## 6. Security Scanning (Checkov + Grype)
+## 6. Security scanning
 
-Trivy was removed after the Aqua Security supply-chain compromise
-([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)).
-**Checkov** handles IaC/Dockerfile misconfiguration scanning; **Grype**
-handles vulnerability scanning. **Syft** generates CycloneDX SBOMs at
-image build time (CI only).
+[Security Scan](../../.github/workflows/security.yml) runs Grype against the repository filesystem at the high severity threshold. Checkov and Syft are optional local tools.
 
 ```bash
 # IaC misconfiguration scan (K8s manifests, Dockerfiles, Kustomize, Helm)
 checkov -d base/ --config-file .checkov.yml
 
 # Filesystem vulnerability scan
-grype dir:. --only-fixed --fail-on high
+grype dir:. --fail-on high
 
 # Generate SBOM for a local image and scan it
 syft localhost/synesis-base-api:test -o cyclonedx-json > sbom.json
@@ -154,15 +150,6 @@ Install locally: `brew install checkov grype syft` (macOS) or see
 Suppressed checks are documented in `.checkov.yml` (see comments for rationale).
 All first-party Dockerfiles use non-root `USER 1001` at runtime.
 
-## 7. Supply-Chain Guardrails
+## 7. Supply-chain coverage
 
-CI runs a `supply-chain-guard` job that fails on compromised dependency
-indicators, mutable image tags, and unpinned CI action refs. To run the same
-checks locally:
-
-```bash
-# Check for residual Trivy references (should return nothing)
-grep -rn 'aquasecurity/trivy' .github/workflows/
-```
-
-All commands should return no matches.
+The earlier `supply-chain-guard` job checked dependency indicators, image tags, and action references. See the [coverage review](TESTING.md#coverage-after-the-service-restore) for the previous definitions and current gaps.

@@ -1,6 +1,15 @@
 # Synesis documentation
 
-This tree is organized by **audience** and **product surface**. Implementation code lives under `base/`; these pages describe how to deploy, operate, extend, and use Synesis.
+## Start here
+
+| I want to… | Guide |
+| --- | --- |
+| See a citation from a real file | [Build and search the example pack](../README.md#quick-start) |
+| Start the Planner and configure chat | [Local setup, model roles, and authorization](CONVERSATIONAL_RECOVERY.md) |
+| Choose a retrieval backend | [Portable source packs](../local/source-tools/docs/SOURCE_PACKS.md) · [Enriched SynPacks v2](SYNPACKS.md) |
+| Connect a local MCP client | [Read-only reader](../local/source-tools/packages/synesis-mcp/README.md) |
+| Measure the effect of asking a question | [Paired conversation trial](../evals/conversational-recovery/README.md) |
+| Check what runs on a pull request | [Current CI and coverage gaps](development/TESTING.md#1-continuous-integration-github-actions) |
 
 ## How to read this repo
 
@@ -17,7 +26,7 @@ This tree is organized by **audience** and **product surface**. Implementation c
 
 ## Quick links
 
-- **New operators:** [README](../README.md) (repository overview) → [Local Compose](LOCAL_COMPOSE.md) or [Helm install](HELM_INSTALL.md).
+- **Multi-service deployments:** [README](../README.md) (repository overview) → [Local Compose](LOCAL_COMPOSE.md) or [Helm install](HELM_INSTALL.md).
 - **Chat pipeline:** [Workflow](chat/WORKFLOW_PLANNER.MD) · [Open WebUI](chat/OPENWEBUI.md) · [OpenAI compatibility](chat/PLANNER_OPENAI_COMPATIBILITY.md).
 - **Coder runtime:** [`base/yarn-ts/README.md`](../base/yarn-ts/README.md) · [Coder doc index](coder/README.md).
 - **Connect a client:** [Client overview](clients/CLIENTS.md) · [Claude Code → coder](clients/CLAUDECODE.md).

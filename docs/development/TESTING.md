@@ -1,38 +1,41 @@
-# Synesis test suite — CI, local, and manual
+# Testing Synesis
 
-This document is the **inventory** of how we validate Synesis: what runs automatically, what needs secrets or live APIs, and where to extend coverage. Use it when adding features or tuning CI.
-
-**Related:** [DEVELOPMENT_CHECKS.md](./DEVELOPMENT_CHECKS.md) (post-deploy intent validation, Makefile targets), [CI_GITHUB_VALIDATION.md](./CI_GITHUB_VALIDATION.md) (GitHub variables and secrets for validation jobs).
-
----
+Use this guide to distinguish GitHub checks from local tests and live evaluations. See [development checks](DEVELOPMENT_CHECKS.md) for deployment validation and [validation settings](CI_GITHUB_VALIDATION.md) for live credentials.
 
 ## 1. Continuous integration (GitHub Actions)
 
-| Workflow | What it runs | Blocking on PR? |
-|----------|----------------|-----------------|
-| [`.github/workflows/lint.yml`](../../.github/workflows/lint.yml) | ShellCheck; **Ruff** (`base/`); yamllint; kustomize build (overlay matrix); Hadolint; **admin** pytest; **yarn-ts** `tsc` + Vitest; **synesis-mcp** + **admin-mcp-ts** Vitest; **planner-ts** Vitest; **synesis-context-trust** package tests | Yes (required jobs) |
-| [`.github/workflows/security.yml`](../../.github/workflows/security.yml) | CodeQL, Checkov, Grype, Bandit, Semgrep, pip-audit, npm audit | Yes (per workflow config) |
-| [`.github/workflows/openai-compat-probe.yml`](../../.github/workflows/openai-compat-probe.yml) | Optional `scripts/synesis_openai_capability_probe.py` when secrets are set; **`continue-on-error: true`** | **No** (never blocks merge) |
-| [`.github/workflows/quality-pipeline.yml`](../../.github/workflows/quality-pipeline.yml) | NornicDB corpus audit and optional curator | No; scheduled/manual |
-| [`.github/workflows/rag-retrieval-eval.yml`](../../.github/workflows/rag-retrieval-eval.yml) | Source-anchored retrieval suite through planner → NornicDB | Relevant PRs when validation is enabled; manual/release otherwise |
+| Workflow | Trigger | What runs |
+| --- | --- | --- |
+| [Lint](../../.github/workflows/lint.yml) | PRs targeting main and pushes to main | Quick quality checks including Ruff, ESLint, ShellCheck, YAML lint, authorization coverage, schema parity, and documentation checks |
+| [Security Scan](../../.github/workflows/security.yml) | PRs targeting main, pushes to main, and weekly | CodeQL, Grype, Bandit, Semgrep, four npm audits, saved-HTML pip-audit, and Python lockfile checks |
+| [Knowledge checks](../../.github/workflows/knowledge.yml) | PRs and main pushes touching `local/source-tools/**` or the workflow, plus manual runs | Saved HTML contracts, reader builds and tests on Node 24 and 26, and a standalone package install with cited lookup |
+| [Build local package artifact](../../.github/workflows/release.yml) | Manual | Build, test, and upload the reader tarball to Actions |
 
-**Note:** planner ontology + taxonomy YAML now lives in `base/planner-ts/config/` and is exercised by planner-ts tests.
+### Coverage after the service restore
 
----
+[The platform retirement](https://github.com/supernovae/synesis/commit/4f33563a) removed ten workflows. [The service restore](https://github.com/supernovae/synesis/pull/339) brought the Planner, Yarn, and enriched retrieval code back. Use the [earlier definitions](https://github.com/supernovae/synesis/tree/bf1b833bbae63b7db3e0fb5182d7b397ada6da22/.github/workflows) when reviewing these gaps.
+
+| Area | Earlier coverage absent from current Actions |
+| --- | --- |
+| Service tests and packaging | `lint.yml` previously ran service and frontend suites, Kustomize builds, and Hadolint. Run the [local checks](#7-quick-local-commands-summary) for service changes. |
+| Security | `guardrails-tests.yml` and the Checkov and supply-chain guard jobs. Semgrep, Bandit, and pip-audit now cover narrower paths. |
+| Client contracts | `openai-compat-probe.yml`, `yarn-openai-conformance.yml`, `yarn-governor-eval-tiers.yml`, `yarn-live-verify.yml` |
+| Model and retrieval evaluation | `prompt-regression.yml`, `rag-retrieval-eval.yml`, `quality-pipeline.yml` |
+| Image lifecycle | `build-images.yml`, `cleanup-ghcr.yml`, and the former image publishing jobs in `release.yml` |
 
 ## 2. Planner-ts (`base/planner-ts`)
 
-### 2.1 Automated unit tests (CI + local)
+### 2.1 Local unit tests
 
-- **Command:** `npm ci && npm test -w synesis-planner-ts` from repo root (Vitest).
+- Follow the [workspace build order](#7-quick-local-commands-summary), then run `npm test -w base/planner-ts`.
 - **Scope:** TypeScript tests under `base/planner-ts/tests/` (graph, retrieval, router governance, etc.).
-- **Shared:** `npm run test -w @synesis/context-trust` runs from root in CI after planner-ts Vitest.
+- **Shared:** `npm run test -w @synesis/context-trust` runs the shared tests from the repository root.
 
 ### 2.2 Manual / optional live HTTP (deployed planner-ts)
 
 Use `scripts/validate-intent-live.py` (defaults to `http://localhost:8080`) after `oc port-forward svc/synesis-planner-ts 8080:8080 -n synesis-planner`. See [DEVELOPMENT_CHECKS.md](./DEVELOPMENT_CHECKS.md).
 
-### 2.3 OpenAI-compat probe (manual / optional workflow)
+### 2.3 OpenAI-compat probe (manual)
 
 ```bash
 export SYNESIS_PROBE_PLANNER_URL=http://127.0.0.1:8080
@@ -49,11 +52,6 @@ export SYNESIS_PROBE_YARN_URL=https://<coder-host>
 python3 scripts/synesis_openai_capability_probe.py
 ```
 
-In CI, `.github/workflows/openai-compat-probe.yml` maps repository variables
-`SYNESIS_PLANNER_EVAL_URL` / `SYNESIS_YARN_EVAL_URL` and secret
-`SYNESIS_TEST_PAT_TOKEN` into the same probe. The workflow is optional and
-`continue-on-error: true`; it is not a merge gate.
-
 The probe validates:
 
 - `GET /v1/models` returns OpenAI-style model objects with `id`, `object`, `created`, and `owned_by`.
@@ -68,8 +66,7 @@ Planner follows that behavior.
 
 ## 3. Yarn-ts (`base/yarn-ts`)
 
-- **Command:** `cd base/yarn-ts && npm ci && npx vitest run` (see `lint.yml` `yarn-ts-tests` for root `npm ci` + workspace build ordering).
-- **CI:** `yarn-ts-tests` job in `lint.yml`.
+After the [workspace builds](#7-quick-local-commands-summary), run `npm run typecheck -w base/yarn-ts` and `npm test -w base/yarn-ts` from the repository root.
 
 ---
 
@@ -151,20 +148,33 @@ them for ecosystem awareness, not as a Synesis CI gate.
 
 ## 7. Quick local commands (summary)
 
+From the repository root with npm 12.2.3, run the same quick checks as Lint and build the shared packages for local service tests.
+
 ```bash
-# Planner-ts (matches CI intent)
-npm ci && npm test -w synesis-planner-ts
-
-# Yarn-ts
-cd base/yarn-ts && npm ci && npx vitest run
-
-# Repo-wide ruff (matches CI)
-uvx ruff check base/
+npm ci --ignore-scripts
+make quality
+for name in auth-contracts oidc-auth telemetry context-trust mcp-tools upper-harness; do
+  npm run build --workspace="@synesis/$name"
+done
+npm run typecheck -w base/yarn-ts
+npm test -w base/yarn-ts -w base/planner-ts -w base/synesis-mcp -w base/admin-mcp-ts
 ```
 
----
+Two checks from the earlier workflows are also available locally. The conformance suite selects a subset of the Yarn tests above. The guardrails tests use an isolated Python environment.
+
+```bash
+npm run test:openai-conformance -w base/yarn-ts
+(cd base/security && uv run --isolated --no-project --with . --with pytest python -m pytest tests/ -q)
+```
+
+For the broader `make quality-full` suite, first install the two standalone service projects with `npm ci --ignore-scripts --prefix base/admin/frontend` and `npm ci --ignore-scripts --prefix base/vision-worker`. See the [quality script](../../scripts/quality-check.sh) for the Python environments and coverage threshold.
 
 ## 8. Validation Ring (CI-to-Cluster Security)
+
+> **Historical configuration.** Sections 8 and 9.1–9.4 record the former cluster workflows for recovery. The workflow dispatch commands, schedules, and merge gates described there are inactive. See [current coverage](#1-continuous-integration-github-actions).
+
+<details>
+<summary>Earlier validation ring and regression workflows</summary>
 
 ### Architecture
 
@@ -316,6 +326,8 @@ The `validation` GitHub **Environment** provides branch protections and reviewer
 
 **Deprecated:** `SYNESIS_VALIDATION_API_URL` / `SYNESIS_VALIDATION_API_KEY` — use `SYNESIS_PLANNER_EVAL_URL` plus **`SYNESIS_INTERNAL_SERVICE_TOKEN`** (RAG) and **`SYNESIS_TEST_PAT_TOKEN`** (live chat suites).
 
+</details>
+
 ### 9.5 Lane B: Testing Labs (Admin-Facing)
 
 Admin UI under **RAG Pipeline > Testing Labs** for customer validation:
@@ -328,8 +340,8 @@ Admin UI under **RAG Pipeline > Testing Labs** for customer validation:
 
 ### 9.6 Retrieval Golden Management
 
-The active gate is the source-anchored suite in
-`tests/prompts/go_retrieval_eval.yaml`, executed through the production planner
+The source-anchored retrieval suite lives in
+`tests/prompts/go_retrieval_eval.yaml`. Run it through the production planner
 knowledge-search endpoint. The retired score baseline was removed: it
 contained zero queries and could not detect regressions. Add or update golden
 cases in review whenever the graph schema, embedding profile, pack contents,
@@ -357,7 +369,7 @@ Primary implementation surfaces:
 - Power-user canaries: `base/yarn-ts/src/eval/scenarios/power-user-canary.ts`
 - Scorecard builder: `base/yarn-ts/scripts/eval-harness-scorecard.ts`
 - Rollback evaluator: `base/yarn-ts/scripts/eval-rollback-policy.ts`
-- CI lanes: `.github/workflows/yarn-governor-eval-tiers.yml`
+- Historical workflow reference in the [coverage table](#coverage-after-the-service-restore)
 
 Budgeted KPIs:
 
@@ -417,14 +429,14 @@ npm run eval:rollback -- \
   --breach-threshold 2
 ```
 
-Workflow automation (`.github/workflows/yarn-governor-eval-tiers.yml`):
+The former `yarn-governor-eval-tiers.yml` workflow used these jobs. Today the commands above run locally.
 
 - `governor-pr-fast`: PR gate for API contract hardening plus governor unit/smoke tests.
 - `governor-nightly`: generates canary scorecard + rollback decision in advisory mode (no enforced hold).
 - `governor-main`: enforces hold policy when red-line breaches persist for the configured streak threshold.
 - `governor-prerelease`: enforces hold policy on release lane before promotion.
 
-Published artifacts include:
+The former workflow published these artifacts.
 
 - `eval-governor-regression.json`
 - `eval-governor-budget.json`
@@ -441,7 +453,7 @@ Published artifacts include:
 ```bash
 cd base/yarn-ts
 
-# CI-style: SYNESIS_YARN_EVAL_URL + SYNESIS_TEST_PAT_TOKEN (see CI_GITHUB_VALIDATION.md)
+# Live environment variables: SYNESIS_YARN_EVAL_URL + SYNESIS_TEST_PAT_TOKEN (see CI_GITHUB_VALIDATION.md)
 SYNESIS_YARN_EVAL_URL=https://coder.kybern.dev SYNESIS_TEST_PAT_TOKEN=syn-… npm run verify:live
 
 # Full mode (adds Claude API path)
