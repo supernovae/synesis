@@ -7,6 +7,8 @@ RAG. They are useful to humans because they keep source inventory, versioning,
 and summaries together; they are useful to agents because they include graph
 nodes, relationships, embeddings, temporal metadata, and enrichment hints.
 
+For NornicDB v1.5.5, see [TLS and storage migration](NORNICDB_OPERATIONS.md#nornicdb-v155-upgrade) and the [stored-vector probe](NORNICDB_OPERATIONS.md#synpack-verification). The v2 archive stays compatible. The importer fills missing node source versions from pack metadata, and verification counts text and embeddings on Chunk nodes separately from PackCards.
+
 ## Pack Format
 
 A pack is a ZIP archive containing:
@@ -542,17 +544,17 @@ Useful platform-pack searches after loading:
 python -m app.cli --mode synpack --synpack-command search \
   --query "OpenShift route TLS passthrough" \
   --pack-id openshift-latest \
-  --nornic-uri bolt://localhost:7687
+  --nornic-uri bolt+s://localhost:7687
 
 python -m app.cli --mode synpack --synpack-command search \
   --query "why is my deployment selector immutable" \
   --pack-id openshift-latest \
-  --nornic-uri bolt://localhost:7687
+  --nornic-uri bolt+s://localhost:7687
 
 python -m app.cli --mode synpack --synpack-command search \
   --query "service account can-i create pods" \
   --pack-id openshift-latest \
-  --nornic-uri bolt://localhost:7687
+  --nornic-uri bolt+s://localhost:7687
 ```
 
 ```bash
@@ -587,10 +589,10 @@ python -m app.cli --mode synpack --synpack-command enrich-language \
 ```bash
 python -m app.cli --mode synpack --synpack-command load \
   --synpack dist/synpacks/go-latest.synpack \
-  --nornic-uri bolt://localhost:7687
+  --nornic-uri bolt+s://localhost:7687
 
 python -m app.cli --mode synpack --synpack-command search \
   --query "http server timeout" \
   --pack-id go-latest \
-  --nornic-uri bolt://localhost:7687
+  --nornic-uri bolt+s://localhost:7687
 ```

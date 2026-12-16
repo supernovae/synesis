@@ -20,7 +20,7 @@ Use a GitHub **Environment** named `validation` with branch protection / optiona
 | `SYNESIS_PLANNER_EVAL_URL` | `https://api.kybern.dev` | RAG retrieval eval (URL only; token is internal), prompt regression (live), OpenAI probe (planner) |
 | `SYNESIS_YARN_EVAL_URL` | `https://coder.kybern.dev` | OpenAI compat probe (Yarn), Yarn live verify |
 | `SYNESIS_VALIDATION_ENABLED` | `true` / `false` | Workflows that gate on “validation enabled” (see individual workflow headers) |
-| `SYNESIS_NORNIC_URI` | `bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687` | Corpus-quality audit |
+| `SYNESIS_NORNIC_URI` | `bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687` | Corpus-quality audit |
 | `SYNESIS_NORNIC_DATABASE` | `nornic` | Corpus-quality audit |
 | `SYNESIS_NORNIC_VECTOR_INDEX` | `embeddings` | Corpus-quality audit |
 

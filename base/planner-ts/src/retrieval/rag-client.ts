@@ -249,6 +249,7 @@ async function nativeHybridCandidates(
       database: config.nornicDatabase,
       query,
       labels: ["ContentNode"],
+      include_properties: ["id"],
       limit,
       filters,
     }),
@@ -496,7 +497,7 @@ LIMIT $result_limit
         return await session.run(nativeCypher, {
           ...params,
           candidates,
-          result_limit: options.topK,
+          result_limit: neo4j.int(options.topK),
         }, { timeout: config.timeoutMs ?? 15000 });
       } finally {
         await session.close();
@@ -533,7 +534,8 @@ CALL db.index.vector.queryNodes($index_name, $limit, $query)
 YIELD node, score
 ${where}
 ${expansion}
-RETURN node, score, neighbors, edge_list
+RETURN node, score, neighbors, edge_list,
+       0 AS rrf_score, 0 AS vector_rank, 0 AS bm25_rank, 'vector' AS search_method
 ORDER BY score DESC
 LIMIT $result_limit
 `;
@@ -544,8 +546,8 @@ LIMIT $result_limit
       ...params,
       index_name: config.nornicVectorIndex,
       query: vectorQuery,
-      limit,
-      result_limit: options.topK,
+      limit: neo4j.int(limit),
+      result_limit: neo4j.int(options.topK),
     }, { timeout: config.timeoutMs ?? 15000 });
   } finally {
     await session.close();
@@ -569,9 +571,7 @@ function ragResultFromProps(
   graphContext = "{}",
   scoring: {
     source?: "vector" | "bm25" | "hybrid";
-    similarity?: number;
     rrfScore?: number;
-    vectorRank?: number;
     bm25Rank?: number;
   } = {},
 ): RagResult {
@@ -587,11 +587,7 @@ function ragResultFromProps(
     source: asString(row.source ?? row.path ?? "nornicdb"),
     collection: "content_graph",
     retrieval_source: scoring.source ?? "hybrid",
-    vector_score: scoring.source === "vector"
-      ? (scoring.similarity ?? score)
-      : scoring.vectorRank
-      ? (scoring.similarity ?? 0)
-      : 0,
+    vector_score: scoring.source === "vector" ? score : 0,
     bm25_score: (scoring.bm25Rank || scoring.source === "bm25") ? score : 0,
     rrf_score: scoring.rrfScore ?? score,
     rerank_score: score,
@@ -692,13 +688,12 @@ function toRagResult(
   fallbackScore: number,
   fallbackSource: "vector" | "bm25" | "hybrid" = "vector",
 ): RagResult {
-  const rawSimilarity = record.get("similarity");
   const vectorRank = asNumber(record.get("vector_rank"), 0);
   const bm25Rank = asNumber(record.get("bm25_rank"), 0);
   const searchMethod = asString(record.get("search_method"));
   const source = vectorRank > 0 && bm25Rank > 0
     ? "hybrid"
-    : vectorRank > 0
+    : vectorRank > 0 || searchMethod === "vector"
     ? "vector"
     : bm25Rank > 0
     ? "bm25"
@@ -711,9 +706,7 @@ function toRagResult(
     graphTrace(record),
     {
       source,
-      similarity: rawSimilarity == null ? undefined : asNumber(rawSimilarity, 0),
       rrfScore: asNumber(record.get("rrf_score"), 0),
-      vectorRank,
       bm25Rank,
     },
   );
@@ -855,7 +848,7 @@ export async function resolvePacks(
   ];
   const params: Record<string, unknown> = {
     terms,
-    limit: Math.min(Math.max(Math.trunc(request.top_k ?? 5), 1), 20),
+    limit: neo4j.int(Math.min(Math.max(Math.trunc(request.top_k ?? 5), 1), 20)),
     symbol: asString(request.symbol).trim(),
   };
   addScopeParams(scopeFilter, params);
@@ -993,7 +986,7 @@ async function findTypedNodes(
   const params: Record<string, unknown> = {
     kinds: input.kinds,
     terms,
-    limit: Math.min(Math.max(Math.trunc(input.limit ?? 6), 1), 25),
+    limit: neo4j.int(Math.min(Math.max(Math.trunc(input.limit ?? 6), 1), 25)),
     symbol: asString(input.symbol).trim(),
   };
   addScopeParams(scopeFilter, params);

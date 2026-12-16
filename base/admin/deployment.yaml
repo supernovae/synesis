@@ -29,10 +29,12 @@ spec:
             - containerPort: 8080
               protocol: TCP
           env:
+            - name: SSL_CERT_FILE
+              value: /etc/nornicdb/ca.crt
             - name: SYNESIS_LOG_LEVEL
               value: "info"
             - name: SYNESIS_NORNIC_URI
-              value: "bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"
+              value: "bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"
             - name: SYNESIS_NORNIC_USER
               valueFrom:
                 secretKeyRef:
@@ -152,6 +154,9 @@ spec:
             - name: SYNESIS_ENABLE_OPENAPI
               value: "false"
           volumeMounts:
+            - name: nornic-ca
+              mountPath: /etc/nornicdb
+              readOnly: true
             - name: quality-data
               mountPath: /data/quality
               readOnly: true
@@ -192,6 +197,9 @@ spec:
             initialDelaySeconds: 10
             periodSeconds: 30
       volumes:
+        - name: nornic-ca
+          configMap:
+            name: synesis-nornicdb-ca
         - name: quality-data
           configMap:
             name: quality-report

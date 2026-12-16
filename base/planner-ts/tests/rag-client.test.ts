@@ -9,6 +9,7 @@ vi.mock("neo4j-driver", () => ({
   default: {
     driver: driverMock,
     auth: { basic: vi.fn((user: string, password: string) => ({ user, password })) },
+    int: (value: number) => BigInt(value),
     isInt: vi.fn(() => false),
   },
 }));
@@ -72,7 +73,7 @@ describe("retrieveContext", () => {
           if (key === "bm25_rank") return 1;
           if (key === "search_method") return "rrf_hybrid+rerank";
           if (key === "neighbors" || key === "edge_list") return [];
-          return undefined;
+          throw new Error(`Unexpected Bolt column: ${key}`);
         },
       }],
     });
@@ -89,11 +90,13 @@ describe("retrieveContext", () => {
       database: "nornic",
       query: "graceful Go shutdown",
       labels: ["ContentNode"],
+      include_properties: ["id"],
       filters: { kind: ["Chunk"], pack: ["go-latest"] },
     });
     const [cypher, params] = runMock.mock.calls[0];
     expect(cypher).toContain("UNWIND $candidates AS candidate");
     expect(cypher).not.toContain("db.index.vector.queryNodes");
+    expect(params.result_limit).toBe(5n);
     expect(params.candidates[0]).toMatchObject({ id: "chunk-native-1", vector_rank: 2, bm25_rank: 1 });
     expect(results[0]).toMatchObject({
       retrieval_source: "hybrid",

@@ -362,3 +362,22 @@ disable
 {{- .Values.kv.redkey.url -}}
 {{- end -}}
 {{- end -}}
+
+{{- define "synesis.nornicVolume" -}}
+- name: nornic-ca
+  configMap:
+    name: synesis-nornicdb-ca
+{{- end -}}
+
+{{- define "synesis.nornicMount" -}}
+- name: nornic-ca
+  mountPath: /etc/nornicdb
+  readOnly: true
+{{- end -}}
+
+{{- define "synesis.nornicTrustEnv" -}}
+{{- if .Values.workloads.nornicdb.enabled }}
+- name: SSL_CERT_FILE
+  value: /etc/nornicdb/ca.crt
+{{- end }}
+{{- end -}}

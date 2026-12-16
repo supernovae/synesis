@@ -53,7 +53,7 @@ export SYNESIS_NORNIC_USER=neo4j
 export SYNESIS_NORNIC_PASSWORD=...
 
 python benchmarks/corpus/audit_corpus.py \
-  --nornic-uri bolt://localhost:7687 \
+  --nornic-uri bolt+s://localhost:7687 \
   --nornic-database nornic \
   --nornic-vector-index embeddings \
   --output benchmarks/corpus/corpus_audit_report.json

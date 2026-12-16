@@ -1278,7 +1278,7 @@ def search_pack(
     with writer.driver.session(database=writer.database) as session:
         vector_rows = session.run(
             """
-            CALL db.index.vector.queryNodes('embeddings', $candidate_limit, $query_vector)
+            CALL db.index.vector.queryNodes($index_name, $candidate_limit, $query_vector)
             YIELD node, score
             WHERE node.pack = $pack_id
             RETURN node, score
@@ -1286,6 +1286,7 @@ def search_pack(
             LIMIT $limit
             """,
             {
+                "index_name": NORNIC_VECTOR_INDEX,
                 "query_vector": query_vector,
                 "pack_id": _sanitize_pack_id(pack_id),
                 "limit": limit,
@@ -1426,7 +1427,7 @@ def diagnose_pack_vector_search(
             dict(row)
             for row in session.run(
                 """
-                CALL db.index.vector.queryNodes('embeddings', $candidate_limit, $query_vector)
+                CALL db.index.vector.queryNodes($index_name, $candidate_limit, $query_vector)
                 YIELD node, score
                 RETURN node.id AS id,
                        node.pack AS pack,
@@ -1440,6 +1441,7 @@ def diagnose_pack_vector_search(
                 LIMIT $limit
                 """,
                 {
+                    "index_name": NORNIC_VECTOR_INDEX,
                     "query_vector": query_vector,
                     "candidate_limit": candidate_limit,
                     "limit": limit,
@@ -1450,7 +1452,7 @@ def diagnose_pack_vector_search(
             dict(row)
             for row in session.run(
                 """
-                CALL db.index.vector.queryNodes('embeddings', $candidate_limit, $query_vector)
+                CALL db.index.vector.queryNodes($index_name, $candidate_limit, $query_vector)
                 YIELD node, score
                 WHERE node.pack = $pack_id
                 RETURN node.id AS id,
@@ -1465,6 +1467,7 @@ def diagnose_pack_vector_search(
                 LIMIT $limit
                 """,
                 {
+                    "index_name": NORNIC_VECTOR_INDEX,
                     "query_vector": query_vector,
                     "pack_id": sanitized_pack_id,
                     "candidate_limit": candidate_limit,
@@ -1524,8 +1527,8 @@ def diagnose_pack_vector_index(
             [
                 dict(row)
                 for row in session.run(
-                    f"""
-                CALL db.index.vector.queryNodes('{NORNIC_VECTOR_INDEX}', $limit, $query_vector)
+                    """
+                CALL db.index.vector.queryNodes($index_name, $limit, $query_vector)
                 YIELD node, score
                 RETURN node.id AS id,
                        node.pack AS pack,
@@ -1537,7 +1540,7 @@ def diagnose_pack_vector_index(
                 ORDER BY score DESC
                 LIMIT $limit
                 """,
-                    {"query_vector": embedding_list, "limit": limit},
+                    {"index_name": NORNIC_VECTOR_INDEX, "query_vector": embedding_list, "limit": limit},
                 )
             ]
             if embedding_list

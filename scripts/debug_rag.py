@@ -9,7 +9,7 @@ from contextlib import suppress
 
 
 def main() -> int:
-    uri = os.environ.get("SYNESIS_NORNIC_URI", "bolt://localhost:7687")
+    uri = os.environ.get("SYNESIS_NORNIC_URI", "bolt+s://localhost:7687")
     user = os.environ.get("SYNESIS_NORNIC_USER", "neo4j")
     password = os.environ.get("SYNESIS_NORNIC_PASSWORD", "")
     database = os.environ.get("SYNESIS_NORNIC_DATABASE", "nornic")
@@ -49,12 +49,13 @@ def main() -> int:
             try:
                 for row in session.run(
                     """
-                    CALL db.index.vector.queryNodes('embeddings', 5, $search_query)
+                    CALL db.index.vector.queryNodes($index_name, 5, $search_query)
                     YIELD node, score
                     RETURN node.id AS id, node.pack AS pack, node.document_name AS document, score
                     ORDER BY score DESC
                     LIMIT 5
                     """,
+                    index_name=os.environ.get("SYNESIS_NORNIC_VECTOR_INDEX", "embeddings"),
                     search_query=query,
                 ):
                     print(f"  score={row['score']} id={row['id']} pack={row['pack']} doc={row['document']}")

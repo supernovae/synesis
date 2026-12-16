@@ -116,14 +116,24 @@ SYNESIS_WEB_SEARCH_URL=http://searxng:8080 \
 podman compose -f podman-compose.yaml --profile search up -d
 ```
 
-Add NornicDB and lightweight RAG helper services:
+For an existing NornicDB volume, follow the [storage upgrade steps](NORNICDB_OPERATIONS.md#existing-stores) first.
+For a new local RAG stack, set a private `SYNESIS_NORNIC_PASSWORD` in `.env`.
+Generate the local TLS files once from the repository root with OpenSSL.
+The helper uses the system CA bundle at `/etc/ssl/certs/ca-certificates.crt`
+or the path in `SSL_CERT_FILE`. Add `SYNESIS_NORNIC_CA_BUNDLE=/etc/nornicdb/ca.crt`
+to `.env` for the container clients.
 
 ```bash
+./scripts/setup-local-nornic-tls.sh
 podman compose -f podman-compose.yaml --profile rag up -d
+curl --fail --cacert .work/nornicdb/client/ca.crt https://localhost:7473/health
 ```
 
 Planner and Admin already default `SYNESIS_NORNIC_URI` to
-`bolt://nornicdb:7687` for compose. Optional helpers are only used when their
+`bolt+s://nornicdb:7687` for Compose. For host-side indexer commands, export
+`SSL_CERT_FILE="$PWD/.work/nornicdb/client/ca.crt"` from the repository root,
+set `SYNESIS_NORNIC_URI=bolt+s://localhost:7687`, and supply the matching
+credentials. The local certificate expires after one year. Optional helpers are only used when their
 URLs are set. For example:
 
 ```dotenv

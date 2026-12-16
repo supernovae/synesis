@@ -20,13 +20,23 @@ spec:
             app.kubernetes.io/name: quality-runner
         spec:
           restartPolicy: Never
+          volumes:
+            - name: nornic-ca
+              configMap:
+                name: synesis-nornicdb-ca
           containers:
             - name: runner
               image: quality-runner:latest
               command: ["python", "entrypoint.py"]
+              volumeMounts:
+                - name: nornic-ca
+                  mountPath: /etc/nornicdb
+                  readOnly: true
               env:
+                - name: SSL_CERT_FILE
+                  value: /etc/nornicdb/ca.crt
                 - name: SYNESIS_NORNIC_URI
-                  value: "bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"
+                  value: "bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687"
                 - name: SYNESIS_NORNIC_USER
                   valueFrom:
                     secretKeyRef:

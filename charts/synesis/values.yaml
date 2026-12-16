@@ -873,9 +873,9 @@ workloads:
       - name: SYNESIS_EMBEDDER_URL
         value: ""
       - name: SYNESIS_NORNIC_URI
-        value: bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
+        value: bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
       - name: SYNESIS_NORNIC_HTTP_URL
-        value: http://synesis-nornicdb.synesis-rag.svc.cluster.local:7474
+        value: https://synesis-nornicdb.synesis-rag.svc.cluster.local:7473
       - name: SYNESIS_NORNIC_DATABASE
         value: nornic
       - name: SYNESIS_RAG_AUTHZ_MODE
@@ -1593,25 +1593,18 @@ workloads:
     amd64Only: true
     strategy: Recreate
     annotations:
-      synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.2.3"
-      synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.2.3/docs/operations/docker.md"
+      synesis.io/upstream-release: "https://github.com/orneryd/NornicDB/releases/tag/v1.5.5"
+      synesis.io/upstream-docker-docs: "https://github.com/orneryd/NornicDB/blob/v1.5.5/docs/operations/docker.md"
     image:
-      # Upstream v1.2.3 Docker docs list the timothyswt Docker Hub images as
-      # the public production images. If upstream publishes a GHCR/org image,
-      # override this repository at deploy time and keep the release annotation
-      # above pointed at the GitHub tag under orneryd/NornicDB.
-      # For ARM64 (Azure Cobalt), override with the upstream ARM64 image:
-      #   repository: docker.io/timothyswt/nornicdb-arm64-metal-bge
-      # or the official Neo4j community image:
-      #   repository: neo4j
-      #   tag: "5-community"
+      # Authenticated HTTPS and Bolt require the TLS Secret and client trust
+      # bundle described in docs/NORNICDB_OPERATIONS.md.
       repository: docker.io/timothyswt/nornicdb-amd64-cpu
-      tag: v1.2.3
+      tag: v1.5.5
     ports:
       - name: bolt
         containerPort: 7687
-      - name: http
-        containerPort: 7474
+      - name: https
+        containerPort: 7473
     env:
       - name: NORNICDB_RUNTIME_PROFILE
         value: cpu-bge
@@ -1624,14 +1617,20 @@ workloads:
       - name: NORNICDB_SEARCH_RERANK_MODEL
         value: BAAI/bge-reranker-v2-m3
     volumeMounts:
+      - name: nornic-tls
+        mountPath: /tls
+        readOnly: true
       - name: data
         mountPath: /data
     volumes:
+      - name: nornic-tls
+        secret:
+          secretName: synesis-nornicdb-tls
       - name: data
         persistentVolumeClaim:
           claimName: synesis-nornicdb-data
     podSecurityContext:
-      # Upstream NornicDB v1.2.3 images currently run as root. Keep the
+      # Upstream NornicDB v1.5.5 images currently run as root. Keep the
       # container otherwise restricted with no privilege escalation, dropped
       # Linux capabilities, and RuntimeDefault seccomp.
       runAsNonRoot: false
@@ -2024,7 +2023,7 @@ jobs:
         - name: SYNESIS_CONTENT_PACK_IMPORT_BACKEND
           value: auto
         - name: SYNESIS_NORNIC_URI
-          value: bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
+          value: bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
         - name: SYNESIS_NORNIC_BULK_NODE_BATCH_SIZE
           value: "250"
         - name: SYNESIS_NORNIC_BULK_META_NODE_BATCH_SIZE
@@ -2094,7 +2093,7 @@ jobs:
     runCurator: false
     env:
       - name: SYNESIS_NORNIC_URI
-        value: bolt://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
+        value: bolt+s://synesis-nornicdb.synesis-rag.svc.cluster.local:7687
       - name: SYNESIS_EMBEDDER_URL
         value: ""
       - name: SYNESIS_ADMIN_API_URL

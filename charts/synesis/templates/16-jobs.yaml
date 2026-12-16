@@ -38,6 +38,10 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if $.Values.workloads.nornicdb.enabled }}
+          volumes:
+            {{- include "synesis.nornicVolume" $ | nindent 12 }}
+          {{- end }}
           containers:
             - name: indexer
               image: {{ .Values.jobs.indexer.image.repository }}:{{ .Values.jobs.indexer.image.tag }}
@@ -45,7 +49,12 @@ spec:
               args:
                 - --mode
                 - queue
+              {{- if $.Values.workloads.nornicdb.enabled }}
+              volumeMounts:
+                {{- include "synesis.nornicMount" $ | nindent 16 }}
+              {{- end }}
               env:
+                {{- include "synesis.nornicTrustEnv" $ | nindent 16 }}
                 - name: SYNESIS_ADMIN_URL
                   value: {{ .Values.jobs.indexer.adminUrl | quote }}
                 - name: SYNESIS_ADMIN_SERVICE_TOKEN
@@ -126,6 +135,10 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if $.Values.workloads.nornicdb.enabled }}
+          volumes:
+            {{- include "synesis.nornicVolume" $ | nindent 12 }}
+          {{- end }}
           containers:
             - name: indexer
               image: {{ .Values.jobs.indexer.image.repository }}:{{ .Values.jobs.indexer.image.tag }}
@@ -133,7 +146,12 @@ spec:
               args:
                 - --mode
                 - content-packs
+              {{- if $.Values.workloads.nornicdb.enabled }}
+              volumeMounts:
+                {{- include "synesis.nornicMount" $ | nindent 16 }}
+              {{- end }}
               env:
+                {{- include "synesis.nornicTrustEnv" $ | nindent 16 }}
                 - name: SYNESIS_ADMIN_URL
                   value: {{ .Values.jobs.indexer.adminUrl | quote }}
                 - name: SYNESIS_ADMIN_SERVICE_TOKEN
@@ -202,6 +220,10 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+          {{- if $.Values.workloads.nornicdb.enabled }}
+          volumes:
+            {{- include "synesis.nornicVolume" $ | nindent 12 }}
+          {{- end }}
           containers:
             - name: indexer
               image: {{ $root.Values.jobs.indexer.image.repository }}:{{ $root.Values.jobs.indexer.image.tag }}
@@ -213,7 +235,12 @@ spec:
                 - --staged-batch-limit
                 - {{ $phase.batchLimit | quote }}
                 {{- end }}
+              {{- if $.Values.workloads.nornicdb.enabled }}
+              volumeMounts:
+                {{- include "synesis.nornicMount" $ | nindent 16 }}
+              {{- end }}
               env:
+                {{- include "synesis.nornicTrustEnv" $ | nindent 16 }}
                 - name: SYNESIS_ADMIN_URL
                   value: {{ $root.Values.jobs.indexer.adminUrl | quote }}
                 - name: SYNESIS_ADMIN_SERVICE_TOKEN
@@ -294,13 +321,22 @@ spec:
             runAsUser: 1001
             seccompProfile:
               type: RuntimeDefault
+          {{- if $.Values.workloads.nornicdb.enabled }}
+          volumes:
+            {{- include "synesis.nornicVolume" $ | nindent 12 }}
+          {{- end }}
           containers:
             - name: runner
               image: {{ .Values.jobs.qualityRunner.image.repository }}:{{ .Values.jobs.qualityRunner.image.tag }}
               imagePullPolicy: {{ .Values.jobs.qualityRunner.image.pullPolicy }}
               command:
                 {{- toYaml .Values.jobs.qualityRunner.command | nindent 16 }}
+              {{- if $.Values.workloads.nornicdb.enabled }}
+              volumeMounts:
+                {{- include "synesis.nornicMount" $ | nindent 16 }}
+              {{- end }}
               env:
+                {{- include "synesis.nornicTrustEnv" $ | nindent 16 }}
                 {{- toYaml .Values.jobs.qualityRunner.env | nindent 16 }}
                 - name: SYNESIS_NORNIC_USER
                   valueFrom:

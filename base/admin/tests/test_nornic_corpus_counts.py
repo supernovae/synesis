@@ -143,6 +143,21 @@ class _QuerySession:
         return _FakeResult(rows=self.rows)
 
 
+def test_vector_search_passes_complete_embedding_and_index(monkeypatch):
+    from app.services import nornic_service
+
+    session = _QuerySession(rows=[{"node": {"id": "chunk-1"}, "score": 1.0}])
+    monkeypatch.setattr(nornic_service, "get_nornic_driver", lambda: _FakeDriver(session))
+    monkeypatch.setenv("SYNESIS_NORNIC_VECTOR_INDEX", "pack_vectors")
+    vector = [0.0] * (nornic_service.EMBEDDING_DIM - 1) + [1.0]
+
+    hits = nornic_service.safe_vector_search("content_graph", vector, is_platform_admin=True)
+
+    assert hits == [{"id": "chunk-1", "score": 1.0}]
+    assert session.params[0]["index_name"] == "pack_vectors"
+    assert session.params[0]["query_vector"] == vector
+
+
 def test_collection_stats_counts_content_bearing_nodes(monkeypatch):
     from app.services import nornic_service
 

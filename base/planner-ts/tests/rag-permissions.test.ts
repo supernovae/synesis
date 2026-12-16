@@ -9,6 +9,7 @@ vi.mock("neo4j-driver", () => ({
   default: {
     driver: driverMock,
     auth: { basic: vi.fn((user: string, password: string) => ({ user, password })) },
+    int: (value: number) => BigInt(value),
     isInt: vi.fn(() => false),
   },
 }));

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import time
 
 import httpx
@@ -12,7 +13,13 @@ logger = logging.getLogger("synesis.admin.health_prober")
 
 CORE_SERVICES = [
     {"name": "synesis-planner-ts", "url": "http://synesis-planner-ts.synesis-planner.svc.cluster.local:8080/health"},
-    {"name": "nornicdb", "url": "http://synesis-nornicdb.synesis-rag.svc.cluster.local:7474"},
+    {
+        "name": "nornicdb",
+        "url": os.getenv(
+            "SYNESIS_NORNIC_HTTP_URL", "https://synesis-nornicdb.synesis-rag.svc.cluster.local:7473"
+        ).rstrip("/")
+        + "/health",
+    },
     {"name": "embedder", "url": "http://embedder.synesis-rag.svc.cluster.local:8080/health"},
     {"name": "keyword-service", "url": "http://keyword-service.synesis-rag.svc.cluster.local:8080/health"},
     {"name": "synesis-mcp", "url": "http://synesis-mcp.synesis-yarn.svc.cluster.local:8100/health"},

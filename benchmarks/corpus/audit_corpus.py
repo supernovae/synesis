@@ -51,7 +51,7 @@ def vector_search(
     with client.session(database=database) as session:
         rows = session.run(
             """
-            CALL db.index.vector.queryNodes($index_name, $candidate_limit, $query)
+            CALL db.index.vector.queryNodes($index_name, $candidate_limit, $search_query)
             YIELD node, score
             WHERE coalesce(node.acl_mode, "open") IN ["open", ""]
               AND (
@@ -72,7 +72,7 @@ def vector_search(
             ORDER BY score DESC
             LIMIT $limit
             """,
-            query=query,
+            search_query=query,
             index_name=vector_index,
             candidate_limit=max(top_k * 4, top_k),
             limit=top_k,
@@ -368,7 +368,7 @@ def classify_domain(scorecard: dict) -> str:
 
 def main():
     parser = argparse.ArgumentParser(description="Corpus quality audit")
-    parser.add_argument("--nornic-uri", default="bolt://localhost:7687")
+    parser.add_argument("--nornic-uri", default=os.getenv("SYNESIS_NORNIC_URI", "bolt+s://localhost:7687"))
     parser.add_argument("--nornic-user", default=os.getenv("SYNESIS_NORNIC_USER", "neo4j"))
     parser.add_argument("--nornic-password", default=os.getenv("SYNESIS_NORNIC_PASSWORD", ""))
     parser.add_argument("--nornic-database", default=os.getenv("SYNESIS_NORNIC_DATABASE", "nornic"))
