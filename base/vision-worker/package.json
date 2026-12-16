@@ -10,5 +10,6 @@
   "dependencies": {
     "fastify": "^5.12.1",
     "playwright": "^1.62.1"
-  }
+  },
+  "packageManager": "npm@12.2.3"
 }

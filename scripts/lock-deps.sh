@@ -296,6 +296,8 @@ check_one() {
 
     local tmp compile_log
     tmp="$(mktemp)"
+    # Keep compatible pins while resolving changes to declared requirements.
+    cp "$lock" "$tmp"
     compile_log="$(mktemp)"
     if ! uv pip compile "$src" "${args[@]}" -o "$tmp" >"$compile_log" 2>&1; then
         log "ERROR $name — failed to compile requirements.lock"
@@ -306,7 +308,8 @@ check_one() {
     fi
     rm -f "$compile_log"
 
-    if ! diff -q "$lock" "$tmp" &>/dev/null; then
+    if ! diff -q <(sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "$lock") \
+                 <(sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' "$tmp") >/dev/null; then
         log "STALE $name — requirements.lock differs from compiled output"
         rm -f "$tmp"
         return 1

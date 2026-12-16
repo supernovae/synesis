@@ -102,7 +102,7 @@ jobs:
       - name: Audit preparation dependencies
         run: |
           uvx pip-audit \
-            -r tools/prepare-html/requirements.lock \
+            -r local/source-tools/tools/prepare-html/requirements.lock \
             --disable-pip \
             --require-hashes \
             --vulnerability-service osv \
@@ -123,7 +123,7 @@ jobs:
             --config "https://semgrep.dev/p/owasp-top-ten" \
             --error --include "*.py" \
             --json --json-output=semgrep-results.json \
-            tools/prepare-html/ || true
+            local/source-tools/tools/prepare-html/ || true
 
       - name: Run Semgrep (gate)
         run: |
@@ -131,7 +131,7 @@ jobs:
             --config "https://semgrep.dev/p/python" \
             --config "https://semgrep.dev/p/owasp-top-ten" \
             --error --include "*.py" \
-            tools/prepare-html/
+            local/source-tools/tools/prepare-html/
 
       - name: Upload Semgrep results
         uses: actions/upload-artifact@v6
@@ -142,6 +142,13 @@ jobs:
 
   npm-audit:
     name: npm Audit
+    strategy:
+      fail-fast: false
+      matrix:
+        directory: ['.', 'local/source-tools', 'base/admin/frontend', 'base/vision-worker']
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -149,6 +156,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - run: npm install --global npm@12.2.3
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
@@ -163,8 +171,8 @@ jobs:
         uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: npm-audit-report
-          path: npm-audit-report.json
+          name: npm-audit-report-${{ strategy.job-index }}
+          path: ${{ matrix.directory }}/npm-audit-report.json
 
   semgrep-ts-services:
     name: Semgrep (knowledge TypeScript Security)
@@ -182,7 +190,7 @@ jobs:
             --config "https://semgrep.dev/p/xss" \
             --include "*.ts" --include "*.tsx" --include "*.js" --include "*.jsx" --include "*.mjs" \
             --json --json-output=semgrep-ts-services-results.json \
-            packages/synesis-mcp/src/ scripts/ || true
+            packages/synesis-mcp/src/ scripts/ local/source-tools/packages/synesis-mcp/src/ local/source-tools/scripts/ || true
 
       - name: Run Semgrep on knowledge TypeScript (gate)
         run: |
@@ -193,7 +201,7 @@ jobs:
             --severity ERROR \
             --error \
             --include "*.ts" --include "*.tsx" --include "*.js" --include "*.jsx" --include "*.mjs" \
-            packages/synesis-mcp/src/ scripts/
+            packages/synesis-mcp/src/ scripts/ local/source-tools/packages/synesis-mcp/src/ local/source-tools/scripts/
 
       - name: Upload Semgrep knowledge results
         uses: actions/upload-artifact@v6
@@ -213,7 +221,9 @@ jobs:
           version: "0.11.20"
 
       - name: Verify lockfile checker against local package fixtures
-        run: python3 -m unittest discover -s tests/dependencies -v
+        run: python3 -m unittest discover -s local/source-tools/tests/dependencies -v
 
       - name: Verify declared requirements at locked versions
-        run: ./scripts/lock-deps.sh --check
+        run: |
+          ./local/source-tools/scripts/lock-deps.sh --check
+          ./scripts/lock-deps.sh --check
