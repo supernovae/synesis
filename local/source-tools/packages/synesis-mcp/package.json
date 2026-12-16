@@ -1,0 +1,48 @@
+{
+  "name": "@synesis/mcp",
+  "version": "0.2.0",
+  "description": "Portable source packs and local SQLite knowledge tools for MCP clients.",
+  "type": "module",
+  "bin": {
+    "synesis": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "npm run build",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.11"
+  },
+  "keywords": [
+    "mcp",
+    "synesis",
+    "synpack",
+    "knowledge",
+    "offline"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.14.0"
+  }
+}

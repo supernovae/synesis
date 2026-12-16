@@ -4,25 +4,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'packages/synesis-mcp/**'
-      - 'examples/source-pack/**'
-      - 'tools/prepare-html/**'
-      - 'scripts/trial.mjs'
-      - 'trials/**'
-      - 'pyproject.toml'
-      - 'package.json'
-      - 'package-lock.json'
+      - 'local/source-tools/**'
       - '.github/workflows/knowledge.yml'
   pull_request:
     paths:
-      - 'packages/synesis-mcp/**'
-      - 'examples/source-pack/**'
-      - 'tools/prepare-html/**'
-      - 'scripts/trial.mjs'
-      - 'trials/**'
-      - 'pyproject.toml'
-      - 'package.json'
-      - 'package-lock.json'
+      - 'local/source-tools/**'
       - '.github/workflows/knowledge.yml'
   workflow_dispatch:
 
@@ -36,6 +22,9 @@ concurrency:
 jobs:
   saved-html:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local/source-tools
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -43,6 +32,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: local/source-tools/package-lock.json
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -54,6 +44,9 @@ jobs:
 
   local-reader:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local/source-tools
     timeout-minutes: 10
     strategy:
       matrix:
@@ -64,6 +57,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+          cache-dependency-path: local/source-tools/package-lock.json
       - run: npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
       - run: npm run build
       - run: npm test

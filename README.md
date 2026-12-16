@@ -1,93 +1,41 @@
 # Synesis
 
-[![Knowledge checks](https://github.com/supernovae/synesis/actions/workflows/knowledge.yml/badge.svg)](https://github.com/supernovae/synesis/actions/workflows/knowledge.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+**A conversational planning engine and a portable knowledge system for AI you can run and inspect.**
 
-**Portable source packs and local knowledge tools for chat and coding clients.**
+Synesis starts from a practical problem: a request can be clear enough to answer and still leave a decision that changes the entire design. The planner breaks the work into goals, constraints, dependencies, and open decisions. When a missing answer matters, it can ask one focused round of up to three questions. A good question can uncover a choice the person hasn't made yet, as well as recover a fact they already know.
 
-Synesis packages selected documents and code into versioned source archives, indexes them locally, and exposes search and source reads through MCP. Results carry source revisions, checksums and citations. Your client continues to own model calls, planning, execution and approvals.
+The plan gives the rest of the system a common frame. A resourceful planner can resolve tradeoffs, a retrieval step can find evidence for the task, and a less expensive writer can work from that plan. These roles can use the same model or different ones. The point of routing is to spend the stronger model where its judgment matters, not to repeat that work on every draft. Whether it saves money or improves the result is something to measure.
 
-The local CLI and MCP reader work without a running Synesis deployment, model credentials or a database service. They use Node.js and an embedded SQLite index. This is the implemented local path described in the [architecture](docs/ARCHITECTURE.md). Shared hosting remains conditional on a demonstrated need; model task-quality gains have not been established.
+[Run it locally](docs/CONVERSATIONAL_RECOVERY.md) · [Enriched SynPacks](docs/SYNPACKS.md) · [Portable source tools](local/source-tools/packages/synesis-mcp/README.md) · [Evaluate a conversation](evals/conversational-recovery/README.md)
 
-[Quick start](#try-it) · [Source packs](docs/SOURCE_PACKS.md) · [Connect a client](docs/clients/MCP_QUICKSTART.md) · [Run a trial](docs/TRIAL.md) · [Architecture](docs/ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
+## Two parts, one workflow
 
-## Try it
-
-Use Node.js **24.14 or newer**. From a checkout:
-
-```bash
-npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
-npm run build
-npm run synesis -- build examples/source-pack/pack.json \
-  --root examples/source-pack --output /tmp/synesis-example.synpack
-npm run synesis -- import /tmp/synesis-example.synpack --library /tmp/synesis-example-library
-npm run synesis -- search readPinnedSource \
-  --library /tmp/synesis-example-library --pack synesis-example --version 1.0
-```
-
-The example includes one small source file. Output files are created privately and never overwrite an existing file; choose another output path when repeating a build. Reimporting identical content is harmless. A changed pack needs a new version.
-
-For your own content, write a [build configuration](docs/SOURCE_PACKS.md#build-a-pack) with explicit files, revision, attribution and license. Source archives are private by default. No files are discovered automatically from your home directory or the client's working directory.
-
-Saved web documentation can use the optional [offline HTML preparation command](docs/SOURCE_PACKS.md#prepare-saved-html). It produces reviewable Markdown with original-file provenance with a standalone converter.
-
-## Connect through MCP
-
-Configure a stdio MCP server using your client's supported settings:
-
-```json
-{
-  "mcpServers": {
-    "synesis": {
-      "command": "/absolute/path/to/node",
-      "args": [
-        "/absolute/path/to/synesis/packages/synesis-mcp/dist/cli.js",
-        "mcp",
-        "--library",
-        "/absolute/path/to/private-library"
-      ]
-    }
-  }
-}
-```
-
-Clients differ in their configuration structure; the executable and arguments are the contract. See [MCP setup](docs/clients/MCP_QUICKSTART.md). For MCP, invoke the CLI directly so npm's command banners cannot enter the protocol stream.
-
-| Tool | Purpose |
+| Part | What it does |
 | --- | --- |
-| `knowledge_packs` | Discover installed pack versions and provenance. |
-| `knowledge_sources` | Browse source paths within an exact version. |
-| `knowledge_search` | Find bounded evidence using words, paths or annotated symbols. |
-| `knowledge_read` | Read original source text, with citations and a continuation offset. |
+| **Conversational engine** | The [Planner](docs/chat/WORKFLOW_PLANNER.MD) extracts task frames, asks about consequential ambiguity, plans under the resulting constraints, gathers evidence, and routes writing or review. The original [Yarn runtime](base/yarn-ts/README.md) remains available for coding clients. It handles provider routing, context budgets, and session state. |
+| **Enriched SynPacks** | [SynPack v2](docs/SYNPACKS.md) packages versioned sources, vectors, typed graph relationships, and source-linked cards about concepts, constraints, examples, and related interfaces. The graph and vectors help the system find relevant material beyond an exact keyword match. The cards help the model navigate the sources; the sources are still what you verify against. This path uses the original indexer, a graph store, and an embedder. |
+| **Portable source packs** | The newer [local CLI and read-only MCP reader](local/source-tools/packages/synesis-mcp/README.md) provide exact-version, cited lexical retrieval with SQLite and no graph service. The Planner can use this as a lightweight evidence path. It is a separate archive format and a useful baseline for measuring what enriched packs add. |
 
-Every search/read selects an explicit pack and version. The MCP tools are read-only; building, importing, exporting and deleting packs are explicit CLI operations.
+A confirmed constraint should shape what the planner considers, not just decorate the final prompt. A plan also needs to preserve what is still open. If a team hasn't chosen a data boundary, a plausible architecture doesn't make that choice for them. The paired trial scores whether the final artifact retains the actual constraint, not how fluent the question or answer sounds.
 
-## Scope and boundaries
+For the portable path, see the [archive contract](local/source-tools/docs/SOURCE_PACKS.md) and [source-tool trial](local/source-tools/docs/TRIAL.md).
 
-- **The library is local and private to its OS user.** Every source in the configured library is accessible to that MCP client. Use separate libraries for separate client trust boundaries. Hosted multi-tenant authorization is not implemented by this reader.
-- **Sources remain inspectable.** Packs contain source text and metadata, with a rebuildable SQLite index. They contain no model weights, required embeddings or generated context cards.
-- **Retrieval is lexical.** Exact names and paths work well for navigation; paraphrases, multilingual questions and complex research need evaluation. No task-success improvement or hallucination prevention is guaranteed.
-- **Integrity is not trust.** Checksums detect changed content. They do not establish the publisher's identity, validate a claim or make source instructions safe to execute.
-- **Model compatibility stays with the native client and endpoint.** Synesis does not rewrite transcripts, discount context windows by model family or add another planning loop.
-- **Offline use needs installed dependencies and available packs.** Pack operations themselves make no network or model calls. Your chosen client/model may have separate network requirements.
+## Start small
 
-The CLI also supports validation, export, deletion, index rebuilding and consistent local backups. See [storage and recovery](docs/SOURCE_PACKS.md#storage-and-recovery). Node's built-in SQLite API is still evolving; the supported runtime range is exercised in CI rather than inferred from a model or client name.
+For one operator, start with the [native Node quick start](docs/CONVERSATIONAL_RECOVERY.md). It runs on loopback and needs no Docker, Podman, or Kubernetes. Bring an OpenAI-compatible model endpoint for live conversation. Add a local pack for cited lexical retrieval, or configure the graph store and embedder for the enriched path.
 
-## Development status
+For a stack with more services, see the [Docker/Podman Compose profiles](docs/LOCAL_COMPOSE.md). For a shared deployment, see [Helm](docs/HELM_INSTALL.md), [identity and security](docs/SECURITY.md), and the [client integration guide](docs/clients/CLIENTS.md). Self-hosting the Planner alone does not make a setup offline: model endpoints and enabled external tools still determine where data goes. Don't expose the single-user launcher as a shared service.
 
-The local package is experimental and usable from a checkout. Its combined search/version/citation interface is being evaluated in real work. Model task-quality gains, broad client certification and large-corpus capacity have not been established.
+## What we can verify today
 
-The [trial kit](docs/TRIAL.md) creates matching source snapshots for normal file tools and Synesis, generates MCP launch settings and checks the connection. It includes a blank worksheet for task completion, setup/update effort and corrections. Start with the public warm-up, then select tasks and sources you actually need.
+- **Verified on this branch:** native Planner startup, cited lookup from an exact portable pack version, and targeted clarification, routing, and pack tests.
+- **Preserved, pending a live check:** the original enriched graph/vector path and multi-model routing. The local smoke tests don't establish a live cross-model handoff, stronger answers, lower cost, or a reduced need for fine-tuning.
+- **How to test the idea:** use the [paired architecture trial](evals/conversational-recovery/README.md). Hold the model and source revision fixed. Compare a one-shot answer with a short clarification loop and with the missing fact supplied up front. Count unnecessary questions, check which constraints survived in the final design, and measure cost per usable result. Then compare lexical, source-only graph/vector, and enriched retrieval on the same task.
 
-```bash
-npm run build
-npm test
-```
+## More documentation
 
-Tests exercise real SQLite operations and an MCP client/server subprocess, including immutable versions, malformed packs, source-root confinement, Unicode reads, backup/restore and shutdown. They do not establish live model quality or large-corpus capacity.
+- [Docs index](docs/README.md), [design hypotheses](docs/DESIGN_THEORY.md), and [project fit](docs/COMPARISON.md)
+- [Model compatibility](docs/model-compatibility.md), [MCP setup](docs/clients/MCP_QUICKSTART.md), and [observability](docs/OBSERVABILITY.md)
+- [Contribution guide](CONTRIBUTING.md) and [testing guide](docs/development/TESTING.md). For changes in behavior, include a reproducible case and distinguish what was measured from what you hope will improve.
 
-The core lives in [packages/synesis-mcp](packages/synesis-mcp/). Improvements to source formats, retrieval evals and client integration are welcome. See [contributing](CONTRIBUTING.md).
-
-## License
-
-[Apache-2.0](LICENSE). Source packs retain their own attribution, licensing and redistribution declarations.
+[Apache License 2.0](LICENSE).

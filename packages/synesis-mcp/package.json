@@ -1,10 +1,10 @@
 {
   "name": "@synesis/mcp",
-  "version": "0.2.0",
-  "description": "Portable source packs and local SQLite knowledge tools for MCP clients.",
+  "version": "0.1.0",
+  "description": "Synesis MCP server — graph-native RAG, SynPack knowledge bundles, and multi-corpus search for any IDE or agent harness.",
   "type": "module",
   "bin": {
-    "synesis": "dist/cli.js"
+    "synesis-mcp": "dist/cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -21,13 +21,11 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "prepack": "npm run build",
-    "prebuild": "node -e \"require('node:fs').rmSync('dist', {recursive: true, force: true})\""
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "zod": "^4.4.3"
+    "@synesis/mcp-tools": "file:../synesis-mcp-tools"
   },
   "devDependencies": {
     "@types/node": "^26.4.0",
@@ -37,12 +35,11 @@
   "keywords": [
     "mcp",
     "synesis",
+    "rag",
     "synpack",
     "knowledge",
-    "offline"
+    "ai",
+    "context"
   ],
-  "license": "Apache-2.0",
-  "engines": {
-    "node": ">=24.14.0"
-  }
+  "license": "Apache-2.0"
 }

@@ -9,6 +9,9 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: local/source-tools
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -16,6 +19,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: local/source-tools/package-lock.json
       - run: npm ci --ignore-scripts --workspace=@synesis/mcp --include-workspace-root=false
       - run: npm run build
       - run: npm test

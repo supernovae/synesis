@@ -1,0 +1,26 @@
+{
+  "name": "synesis",
+  "private": true,
+  "scripts": {
+    "lint": "eslint packages/synesis-mcp scripts/*.mjs",
+    "build": "npm run build --workspace=@synesis/mcp",
+    "test": "npm test --workspace=@synesis/mcp",
+    "synesis": "node packages/synesis-mcp/dist/cli.js"
+  },
+  "workspaces": [
+    "packages/synesis-mcp"
+  ],
+  "overrides": {
+    "esbuild": "0.28.1",
+    "hono": "4.13.5",
+    "@hono/node-server": "2.0.12",
+    "brace-expansion": "5.0.9",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.9.0",
+    "globals": "^17.11.0",
+    "typescript-eslint": "^8.67.0"
+  }
+}
