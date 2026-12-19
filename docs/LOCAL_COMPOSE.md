@@ -7,6 +7,10 @@ OpenShift routes.
 This stack is for local development and evaluation. Production deployments
 should use the Helm chart in [`docs/HELM_INSTALL.md`](HELM_INSTALL.md).
 
+## Relay compatibility
+
+The Coder service keeps its Compose name `yarn` and image repository `yarn-ts`. Set `SYNESIS_LOCAL_RELAY_PORT` for the host port and `SYNESIS_RELAY_OPENAI_COMPAT_BASE_URL` and `SYNESIS_RELAY_OPENAI_COMPAT_API_KEY` for the provider. Existing Yarn settings still work. See [Relay compatibility](../packages/synesis-upper-harness/README.md#compatibility).
+
 ## What Starts By Default
 
 ```text
@@ -14,7 +18,7 @@ Open WebUI  ->  planner-ts  -> model provider
                  |
                  +-> admin API / Postgres / Redis
 
-IDE clients ->  yarn-ts     -> model provider
+IDE clients ->  relay-ts     -> model provider
 ```
 
 Default services:
@@ -24,9 +28,9 @@ Default services:
 | Open WebUI | <http://localhost:3000> | Local chat UI pointed at planner-ts |
 | Synesis Admin | <http://localhost:8081> | Admin API and UI shell |
 | planner-ts | <http://localhost:8082> | OpenAI-compatible chat/planner API |
-| yarn-ts | <http://localhost:8000> | Coder/IDE OpenAI-compatible runtime |
+| relay-ts | <http://localhost:8000> | Coder/IDE OpenAI-compatible runtime |
 | Postgres | `localhost:5432` | Admin, traces, usage, model/provider metadata |
-| Redis | `localhost:6379` | Planner and Yarn session state |
+| Redis | `localhost:6379` | Planner and Relay session state |
 
 Optional profiles add MCP, search, RAG, and ingestion services.
 
@@ -186,7 +190,7 @@ curl http://localhost:8082/health
 curl http://localhost:8082/v1/models
 ```
 
-Smoke test Yarn:
+Smoke test Relay:
 
 ```bash
 curl http://localhost:8000/health
@@ -215,7 +219,7 @@ podman build -t ghcr.io/supernovae/synesis/planner-ts:local -f base/planner-ts/C
 SYNESIS_IMAGE_TAG=local podman compose -f podman-compose.yaml up -d planner
 ```
 
-Repeat with the relevant `Containerfile` or `Dockerfile` for `admin`, `yarn-ts`,
+Repeat with the relevant `Containerfile` or `Dockerfile` for `admin`, `base/relay-ts` (image `yarn-ts`),
 `synesis-mcp`, or the RAG helper service you are changing.
 
 ## Production Differences

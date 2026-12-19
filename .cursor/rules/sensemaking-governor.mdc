@@ -1,6 +1,6 @@
 ---
 description: Sensemaking governor — Cynefin-aware execution governance architecture (primary)
-globs: base/yarn-ts/src/governance/sensemaking-governor.ts,base/yarn-ts/src/governance/execution-governor.ts,base/yarn-ts/tests/sensemaking-governor.test.ts,base/yarn-ts/src/index.ts
+globs: base/relay-ts/src/governance/sensemaking-governor.ts,base/relay-ts/src/governance/execution-governor.ts,base/relay-ts/tests/sensemaking-governor.test.ts,base/relay-ts/src/index.ts
 alwaysApply: false
 ---
 

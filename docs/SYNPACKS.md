@@ -129,7 +129,7 @@ Packs are loaded into the NornicDB content graph. Retrieval uses:
    stage-2 reranking over source chunks
 4. bounded graph expansion over semantic edges
 5. version/freshness filtering and warnings
-6. answer-ready context bundles for planner, Yarn, and MCP callers
+6. answer-ready context bundles for planner, Relay, and MCP callers
 
 Runtime APIs:
 

@@ -8,6 +8,6 @@ This directory holds **runnable or copy-pasteable** integrations for Synesis: ho
 
 | Path | Description |
 |------|-------------|
-| [`claude-code/`](claude-code/) | Claude Code hooks + optional local Anthropic proxy for Yarn session context (`project_root`, `cwd`, runtime). |
+| [`claude-code/`](claude-code/) | Claude Code hooks + optional local Anthropic proxy for Relay session context (`project_root`, `cwd`, runtime). |
 
 Add new subfolders under `clients/` as you ship more client-specific tooling.

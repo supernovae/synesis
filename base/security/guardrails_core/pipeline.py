@@ -1,6 +1,6 @@
 """Request-level guardrail pipeline — scan, classify, decide, emit event.
 
-This is the single entry point that both Planner and Yarn call. It runs
+This is the single entry point that both Planner and Relay call. It runs
 the fast-path regex scanner, classifies severity, looks up the policy
 matrix, and returns a GuardrailResult ready for enforcement.
 """

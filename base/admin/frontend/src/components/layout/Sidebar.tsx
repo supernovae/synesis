@@ -83,19 +83,19 @@ const navigation: NavItem[] = [
     ],
   },
   {
-    label: "Coder",
+    label: "Relay · Coder",
     icon: Sparkles,
     minRole: "org_admin",
     children: [
-      { label: "Overview", path: "/yarn" },
-      { label: "Sessions", path: "/yarn/sessions" },
-      { label: "Reducers", path: "/yarn/reducers" },
-      { label: "Events", path: "/yarn/events" },
-      { label: "Performance", path: "/yarn/performance" },
-      { label: "Model Architecture", path: "/yarn/model-architecture" },
-      { label: "Verification", path: "/yarn/verification" },
-      { label: "Transition Calibration", path: "/yarn/transition-calibration" },
-      { label: "Language Packs", path: "/yarn/language-packs" },
+      { label: "Overview", path: "/relay" },
+      { label: "Sessions", path: "/relay/sessions" },
+      { label: "Reducers", path: "/relay/reducers" },
+      { label: "Events", path: "/relay/events" },
+      { label: "Performance", path: "/relay/performance" },
+      { label: "Model Architecture", path: "/relay/model-architecture" },
+      { label: "Verification", path: "/relay/verification" },
+      { label: "Transition Calibration", path: "/relay/transition-calibration" },
+      { label: "Language Packs", path: "/relay/language-packs" },
     ],
   },
   {
@@ -125,7 +125,7 @@ const navigation: NavItem[] = [
     ],
   },
   {
-    label: "Chat pipeline",
+    label: "Relay · Chat",
     icon: Workflow,
     minRole: "org_admin",
     children: [

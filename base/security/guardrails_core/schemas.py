@@ -1,6 +1,6 @@
 """Unified data models for guardrail detection, policy decisions, and audit events.
 
-These types are consumed by both Planner and Yarn runtimes and by the Admin
+These types are consumed by both Planner and Relay runtimes and by the Admin
 safety operations surface. Keep this module dependency-free (stdlib + enum only)
 so it can be imported without pulling in web frameworks.
 """

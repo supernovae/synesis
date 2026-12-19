@@ -259,7 +259,7 @@ def _hash_session_id(session_id: str) -> str:
 
 
 def yarn_bearer_user_id_for_token(token: str) -> str:
-    """Return the Yarn-side opaque bearer identity for a raw bearer token."""
+    """Return the Relay-side opaque bearer identity for a raw bearer token."""
     token = token.strip()
     if not token or token.startswith("syn-"):
         return ""

@@ -577,7 +577,7 @@ export default function ProviderManagement() {
                     <p className="mb-2 text-[10px] leading-snug text-gray-600 dark:text-gray-400">
                       Writes <code className="rounded bg-white/80 px-1 font-mono dark:bg-gray-900/60">{ke}</code> in
                       the <code className="font-mono">provider-api-keys</code> secret for direct runtime consumers.
-                      Saving a key restarts Planner and Yarn.{" "}
+                      Saving a key restarts Planner and Relay.{" "}
                       <a
                         href="#provider-api-keys"
                         className="text-indigo-700 underline dark:text-indigo-400"

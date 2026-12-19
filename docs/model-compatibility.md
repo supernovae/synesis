@@ -57,7 +57,7 @@ Both cards describe a 262,144-token native window and extension to one million. 
 
 For 27B, thinking and historical thinking preservation default on; the card lists `xhigh`, `medium` and `low` reasoning effort. Lower effort can require more retries, so measure completed-task cost rather than assuming fewer thinking tokens always improve efficiency. The card gives different thinking/non-thinking sampling settings, which is why Synesis does not impose one general Qwen temperature. [27B card](https://huggingface.co/Qwen/Qwen3.8-27B).
 
-Use the actual Qwen model identifier in the backend registry, or an explicit Qwen family hint for opaque aliases. Existing Qwen resolution covers these 3.8 variants. Yarn accepts `reasoning_effort`, but upstream chat-template controls such as `chat_template_kwargs.enable_thinking` and `preserve_thinking` are not arbitrary pass-through fields in its public request schema. Configure those defaults upstream and verify reasoning replay with the actual client. Do not assume a top-k field survives every provider path merely because a model recommends it.
+Use the actual Qwen model identifier in the backend registry, or an explicit Qwen family hint for opaque aliases. Existing Qwen resolution covers these 3.8 variants. Relay accepts `reasoning_effort`, but upstream chat-template controls such as `chat_template_kwargs.enable_thinking` and `preserve_thinking` are not arbitrary pass-through fields in its public request schema. Configure those defaults upstream and verify reasoning replay with the actual client. Do not assume a top-k field survives every provider path merely because a model recommends it.
 
 ### What learned n-grams enable
 
@@ -71,7 +71,7 @@ The Flash-Next recipe exposes `VLLM_PLE_CPU_OFFLOAD=1` for embedding-table offlo
 - **Selective attention:** Flash-Next combines Gated DeltaNet with Qwen Sparse Attention. Evaluate prefill/decode efficiency and task quality together; sparse attention does not imply the proxy should remove history. [Architecture paper](https://arxiv.org/abs/2608.30320).
 - **MTP and speculative decoding:** Treat these as runtime experiments. The Flash-Next recipe reports MTP throughput regressions on tested H100 configurations; training with an MTP head is not a universal deployment recommendation. [Flash-Next recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-Flash-Next). Prompt-lookup n-gram speculation is a separate serving technique. [vLLM speculative decoding](https://docs.vllm.ai/en/latest/features/speculative_decoding/).
 - **Prefix reuse:** Stable prompts offer upstream prefix-caching opportunities; cache hits depend on the runtime and workload. [Flash-Next recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-Flash-Next).
-- **Extended context:** The recipe's YaRN RoPE scaling is a model-serving technique, distinct from the Synesis Yarn proxy. Evaluate both short and long inputs before increasing the configured ceiling. [Flash-Next recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-Flash-Next).
+- **Extended context:** The recipe's YaRN RoPE scaling is a model-serving technique, distinct from the Synesis Relay proxy. Evaluate both short and long inputs before increasing the configured ceiling. [Flash-Next recipe](https://recipes.vllm.ai/Qwen/Qwen3.8-Flash-Next).
 
 The [Qwen3 technical report](https://arxiv.org/abs/2505.09388) documents the earlier family's dense/MoE and reasoning lineage; the [Qwen3.8-Next paper](https://arxiv.org/abs/2608.30320) is the relevant reference for Flash-Next's n-gram and sparse-attention design. Do not transfer every architectural claim between variants.
 
@@ -87,7 +87,7 @@ A useful shim should preserve a documented protocol requirement or prevent a dem
 
 ## Validation and maintenance
 
-Repository tests cover card precedence, Qwen3.8 family selection, real SDK serialization/parsing against mocked HTTP, reasoning replay, conservative argument repair, failure-only repetition detection, exact output comparisons and common retention behavior. Yarn, Planner and the shared upper harness are checked together because architecture policy is shared. These tests do not certify live provider quality or hardware performance.
+Repository tests cover card precedence, Qwen3.8 family selection, real SDK serialization/parsing against mocked HTTP, reasoning replay, conservative argument repair, failure-only repetition detection, exact output comparisons and common retention behavior. Relay, Planner and the shared upper harness are checked together because architecture policy is shared. These tests do not certify live provider quality or hardware performance.
 
 Before promoting a deployment, exercise its actual template/parser, thinking modes, multi-turn tool reasoning, structured output, cancellation, usage reporting, long-context retrieval and recovery after compaction. Compare completed-task success, false interventions, tokens per successful task, peak memory, throughput and tail latency against a baseline. Record the model revision, runtime, hardware, client and controls alongside results. Keep overrides only while that evidence supports them.
 

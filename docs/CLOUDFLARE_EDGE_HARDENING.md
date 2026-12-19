@@ -12,12 +12,12 @@ Recommended host split:
 - `admin.<your-domain>` -> Synesis admin UI/API
 - `chat.<your-domain>` -> Open WebUI
 - `auth.<your-domain>` -> Keycloak
-- `coder.<your-domain>` -> Synesis Yarn UI/API
+- `coder.<your-domain>` -> Synesis Relay UI/API
 
 Keep internal-only services private (no public DNS/route):
 
 - Planner internal service URL
-- Yarn internal service URL
+- Relay internal service URL
 - RAG microservices (`embedder`, `keyword-service`, `preprocess-service`, `spam-service`)
 - Admin worker/control-plane endpoints (`/api/v1/ingestion/staged/*`, internal ingestion claim/status/sync endpoints)
 
@@ -120,7 +120,7 @@ After rollout, verify:
 1. `GET https://admin.<domain>/metrics` returns blocked/challenged.
 2. `GET https://admin.<domain>/api/docs` is blocked unless intentionally enabled.
 3. `POST https://admin.<domain>/api/v1/ingestion/staged/items/claim-fetch` is blocked at edge.
-4. Planner trusted identity still works (Open WebUI → planner-ts and Yarn → planner preserve forwarded headers as configured).
+4. Planner trusted identity still works (Open WebUI → planner-ts and Relay → planner preserve forwarded headers as configured).
 5. Rate limits trigger on repeated auth attempts.
 6. Cloudflare security events show expected matches for new rules.
 
@@ -159,7 +159,7 @@ Each service enforces its own rate limits at the application layer. These are pe
 | Service | Global env | Per-user env | Chart defaults |
 |---------|-----------|--------------|----------------|
 | planner-ts | `SYNESIS_PLANNER_TS_GLOBAL_RATE_LIMIT_MAX` / `_WINDOW` | `SYNESIS_PLANNER_TS_RATE_LIMIT_MAX_REQUESTS` / `_WINDOW_MS` | 1200/min global, 30/min user |
-| yarn-ts | `SYNESIS_YARN_GLOBAL_RATE_LIMIT_MAX` / `_WINDOW` | `SYNESIS_YARN_RATE_LIMIT_MAX_REQUESTS` / `_WINDOW_MS` | 1200/min global, 30/min user |
+| relay-ts | `SYNESIS_RELAY_GLOBAL_RATE_LIMIT_MAX` / `_WINDOW` | `SYNESIS_RELAY_RATE_LIMIT_MAX_REQUESTS` / `_WINDOW_MS` | 1200/min global, 30/min user |
 | synesis-mcp | `SYNESIS_MCP_GLOBAL_RATE_LIMIT_MAX` / `_WINDOW` | (per-route in code) | 1200/min global |
 | admin | `SYNESIS_ADMIN_RATE_LIMIT_MAX` / `_WINDOW_SECONDS` | `SYNESIS_ADMIN_AUTH_RATE_LIMIT_MAX`, `SYNESIS_ADMIN_RAG_RATE_LIMIT_MAX` | 120/min global, 20/min auth, 30/min RAG |
 
@@ -211,7 +211,7 @@ These examples follow the route naming convention currently used in this repo:
 - `synesis-admin.apps.<cluster-domain>`
 - `synesis-auth.apps.<cluster-domain>`
 - `synesis.apps.<cluster-domain>` (Open WebUI default route)
-- `synesis-yarn.apps.<cluster-domain>` (Yarn route, if explicitly assigned)
+- `synesis-yarn.apps.<cluster-domain>` (Relay route, if explicitly assigned)
 
 Use your real cluster domain in place of `<cluster-domain>`.
 
@@ -221,7 +221,7 @@ Use your real cluster domain in place of `<cluster-domain>`.
 - Admin: `synesis-admin.apps.<cluster-domain>`
 - Auth: `synesis-auth.apps.<cluster-domain>`
 - Chat/WebUI: `synesis.apps.<cluster-domain>`
-- Coder/Yarn: `synesis-yarn.apps.<cluster-domain>`
+- Coder/Relay: `synesis-yarn.apps.<cluster-domain>`
 
 ### Example WAF custom rules
 
@@ -348,11 +348,11 @@ This avoids exposing long service/route hostnames externally and decouples publi
 ### Coder frontend: HTTPS vs Agent Client Protocol (ACP)
 
 - **Normal IDE traffic** to the coder host (`coder.example.com`) uses **HTTPS** (`POST /v1/messages`, `POST /v1/chat/completions`, SSE). Cloudflare proxying, WAF rules, and rate limits apply to these paths as documented above.
-- **ACP subprocess agents** (for example [`synesis-yarn-acp`](../base/yarn-ts/src/acp/synesis-yarn-acp.ts)) speak **JSON-RPC over stdio** to the editor locally. They do **not** terminate TLS at Cloudflare; they call **`SYNESIS_YARN_URL`** (your `https://coder.example.com`) via the Node `fetch` client. Ensure:
+- **ACP subprocess agents** (for example [`synesis-relay-acp`](../base/relay-ts/src/acp/synesis-relay-acp.ts)) speak **JSON-RPC over stdio** to the editor locally. They do **not** terminate TLS at Cloudflare; they call **`SYNESIS_RELAY_URL`** (your `https://coder.example.com`) via the Node `fetch` client. Ensure:
   - The public hostname resolves and the origin is reachable from the developer machine.
   - **WAF** rules do not block legitimate `POST` bodies to `/v1/messages` (JSON size, content-type `application/json`).
   - If you add a **future** WebSocket or alternate JSON-RPC path on the same host, enable **WebSocket** proxying on Cloudflare and raise **proxy/read timeouts** for long agent turns; `cloudflared` ingress must preserve `Upgrade` on that route.
-- **Split horizon:** Edge hardening (Cloudflare + tunnel) protects **browser and IDE HTTPS** clients. **Local ACP** only needs outbound HTTPS to the same `SYNESIS_YARN_URL`.
+- **Split horizon:** Edge hardening (Cloudflare + tunnel) protects **browser and IDE HTTPS** clients. **Local ACP** only needs outbound HTTPS to the same `SYNESIS_RELAY_URL`.
 
 ### Access + Tunnel (recommended combo)
 
@@ -559,7 +559,7 @@ OIDC edge requirements:
 - Keep `https://auth.<domain>/realms/synesis/.well-known/openid-configuration`, `/protocol/openid-connect/auth`, `/protocol/openid-connect/token`, `/protocol/openid-connect/userinfo`, `/protocol/openid-connect/certs`, and `/protocol/openid-connect/auth/device` reachable without a Cloudflare Access browser challenge. Browser SSO, PKCE, device flow, and JWKS validation need machine-readable responses.
 - Protect `admin.<domain>` and `auth-admin.<domain>` with Cloudflare Access and MFA where possible. Do not put an Access challenge in front of public OIDC discovery or token endpoints used by clients.
 - Rate-limit the Keycloak token and device authorization endpoints at the edge, but allow normal OAuth redirects and polling intervals.
-- Yarn and hosted MCP verify OIDC bearer tokens with Keycloak JWKS. They do not need Cloudflare Access service tokens for those bearer checks; they need network reachability to the issuer's JWKS endpoint or the configured in-cluster issuer URL.
+- Relay and hosted MCP verify OIDC bearer tokens with Keycloak JWKS. They do not need Cloudflare Access service tokens for those bearer checks; they need network reachability to the issuer's JWKS endpoint or the configured in-cluster issuer URL.
 
 Canonical OIDC validation for kybern auth pivot:
 

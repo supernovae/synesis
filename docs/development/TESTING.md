@@ -13,7 +13,7 @@ Use this guide to distinguish GitHub checks from local tests and live evaluation
 
 ### Coverage after the service restore
 
-[The platform retirement](https://github.com/supernovae/synesis/commit/4f33563a) removed ten workflows. [The service restore](https://github.com/supernovae/synesis/pull/339) brought the Planner, Yarn, and enriched retrieval code back. Use the [earlier definitions](https://github.com/supernovae/synesis/tree/bf1b833bbae63b7db3e0fb5182d7b397ada6da22/.github/workflows) when reviewing these gaps.
+[The platform retirement](https://github.com/supernovae/synesis/commit/4f33563a) removed ten workflows. [The service restore](https://github.com/supernovae/synesis/pull/339) brought the Planner, Relay, and enriched retrieval code back. Use the [earlier definitions](https://github.com/supernovae/synesis/tree/bf1b833bbae63b7db3e0fb5182d7b397ada6da22/.github/workflows) when reviewing these gaps.
 
 | Area | Earlier coverage absent from current Actions |
 | --- | --- |
@@ -45,7 +45,7 @@ python3 scripts/synesis_openai_capability_probe.py
 python3 scripts/synesis_openai_capability_probe.py --strict
 ```
 
-The same script can probe a reachable Yarn coder host:
+The same script can probe a reachable Relay coder host:
 
 ```bash
 export SYNESIS_PROBE_YARN_URL=https://<coder-host>
@@ -64,28 +64,28 @@ Planner follows that behavior.
 
 ---
 
-## 3. Yarn-ts (`base/yarn-ts`)
+## 3. Relay-ts (`base/relay-ts`)
 
-After the [workspace builds](#7-quick-local-commands-summary), run `npm run typecheck -w base/yarn-ts` and `npm test -w base/yarn-ts` from the repository root.
+After the [workspace builds](#7-quick-local-commands-summary), run `npm run typecheck -w base/relay-ts` and `npm test -w base/relay-ts` from the repository root.
 
 ---
 
-## 4. OpenAI-shaped API — what the **general LLM** and **Yarn coder** fronts need
+## 4. OpenAI-shaped API — what the **general LLM** and **Relay coder** fronts need
 
-Open WebUI (and similar clients) talk to **planner-ts** for the main chat UX (default `OPENAI_API_BASE_URL`). **IDE / coder** clients talk to **Yarn** (`synesis-yarn`). Below: minimum surface area, current status, and how we treat gaps.
+Open WebUI (and similar clients) talk to **planner-ts** for the main chat UX (default `OPENAI_API_BASE_URL`). **IDE / coder** clients talk to **Relay** (`synesis-yarn`). Below: minimum surface area, current status, and how we treat gaps.
 
 Legend: **Yes** = implemented and should have contract tests; **Partial** = subset or quirks documented; **No** = not implemented — clients must not rely on it (return **404** for unknown routes; use **501** only if we add an explicit stub endpoint).
 
 ### 4.1 Shared expectations (both surfaces)
 
-| Capability | Planner | Yarn | Tests / notes |
+| Capability | Planner | Relay | Tests / notes |
 |------------|---------|------|----------------|
-| `GET /v1/models` | Yes — OpenAI Model core fields + optional `description` | Yes — `synesis-yarn` model | planner-ts Vitest; yarn-ts Vitest / integration tests; optional probe checks shape |
+| `GET /v1/models` | Yes — OpenAI Model core fields + optional `description` | Yes — `synesis-yarn` model | planner-ts Vitest; relay-ts Vitest / integration tests; optional probe checks shape |
 | `POST /v1/chat/completions` non-stream | Yes | Yes | Vitest suites in each runtime; optional live scripts |
-| `POST /v1/chat/completions` stream (SSE) | Yes — Synesis status events in-stream; final chunk `usage` only if `stream_options.include_usage` | Yes — tool streaming via SSE chunks | planner-ts streaming tests; yarn-ts stream handler tests |
+| `POST /v1/chat/completions` stream (SSE) | Yes — Synesis status events in-stream; final chunk `usage` only if `stream_options.include_usage` | Yes — tool streaming via SSE chunks | planner-ts streaming tests; relay-ts stream handler tests |
 | Response `usage` (non-stream) | Yes — `prompt_tokens`, `completion_tokens`, `total_tokens`, `cached_prompt_tokens` | Yes — aggregated usage dict on final non-stream | Assert keys in planner-ts tests; optional live validation |
 | `model` id aliases | Yes — `Synesis`, `Synesis Thinking`, `synesis-agent`, etc. | Yes — `synesis-yarn` | Normalization tests in planner-ts |
-| Auth | Bearer + PAT `syn-…` + trusted gateway headers | Bearer: PAT or Keycloak JWT (see Yarn middleware) | PAT tests planner; Yarn auth tests |
+| Auth | Bearer + PAT `syn-…` + trusted gateway headers | Bearer: PAT or Keycloak JWT (see Relay middleware) | PAT tests planner; Relay auth tests |
 
 ### 4.2 General LLM (planner) — Open WebUI → planner-ts path
 
@@ -96,11 +96,11 @@ Legend: **Yes** = implemented and should have contract tests; **Partial** = subs
 | Images, audio, embeddings, assistants, batch, files, fine-tunes | **No** | **404** on unknown paths (FastAPI default); do not advertise in `/v1/models` |
 | Tool calls (OpenAI `tools` in chat) | Pipeline-internal / router — not necessarily same as OpenAI tool schema to OWUI | Document in planner docs when OWUI sends tools; add tests when product commits to a stable contract |
 
-### 4.3 Yarn (coder) — IDE / agent clients
+### 4.3 Relay (coder) — IDE / agent clients
 
 | Capability | Status | Action if missing |
 |------------|--------|-------------------|
-| `POST /v1/chat/completions` with tools / streaming | Core product path | Covered by Yarn unit + integration tests; extend when tool schema changes |
+| `POST /v1/chat/completions` with tools / streaming | Core product path | Covered by Relay unit + integration tests; extend when tool schema changes |
 | `GET/POST /v1/mcp/tools` (+ `/call`) | **Synesis extension** (not OpenAI core) | Document for Cursor-style clients; test `test_api_integration` / MCP tests |
 | `GET /v1/diagnostics/{id}`, `GET /metrics` | Operational — not OpenAI | Auth-gated; not required for generic OpenAI SDK |
 | Images, embeddings, assistants, … | **No** | **404** unless we add explicit **501** stubs for clearer SDK errors |
@@ -108,7 +108,7 @@ Legend: **Yes** = implemented and should have contract tests; **Partial** = subs
 ### 4.4 Test backlog (prioritized)
 
 1. **Planner-ts:** Optional **`openai` Python client** smoke against localhost (dev-only) for wire-format parity with external SDKs.
-2. **Yarn-ts:** Expand contract matrix for **tool_calls** round-trip and **stream** final chunk shape (align with OpenAI client expectations).
+2. **Relay-ts:** Expand contract matrix for **tool_calls** round-trip and **stream** final chunk shape (align with OpenAI client expectations).
 3. **Explicit 501 (optional):** For `POST /v1/images/generations` etc., return structured JSON `{"error": {"message": "Not implemented", "type": "not_implemented"}}` if we want friendlier SDK errors than 404.
 
 ---
@@ -127,7 +127,7 @@ We do **not** clone or run OpenAI’s full upstream suites against Synesis in CI
 |--------|------------------|
 | [OpenAI API reference — Chat](https://platform.openai.com/docs/api-reference/chat) | Request/response fields (`stream_options`, `usage`, model object). |
 | [OpenAI API reference — Models](https://platform.openai.com/docs/api-reference/models) | `GET /v1/models` object shape (`id`, `object`, `created`, `owned_by`). |
-| [OpenAI Cookbook](https://cookbook.openai.com/) | Patterns for streaming, tool calls, retries — pick recipes that map to endpoints we implement; translate to pytest + `httpx`/`TestClient` against planner/Yarn. |
+| [OpenAI Cookbook](https://cookbook.openai.com/) | Patterns for streaming, tool calls, retries — pick recipes that map to endpoints we implement; translate to pytest + `httpx`/`TestClient` against planner/Relay. |
 | [openai-python](https://github.com/openai/openai-python) | SDK tests run against a **mock server** (Prism / OpenAPI) and custom harnesses — good ideas for **transport** (SSE, timeouts), not copy-paste of all 800+ tests. |
 | [OpenAI Node/JS SDK](https://github.com/openai/openai-node) | If we add Node-based contract tests later, same idea: small subset focused on chat + models. |
 
@@ -156,14 +156,14 @@ make quality
 for name in auth-contracts oidc-auth telemetry context-trust mcp-tools upper-harness; do
   npm run build --workspace="@synesis/$name"
 done
-npm run typecheck -w base/yarn-ts
-npm test -w base/yarn-ts -w base/planner-ts -w base/synesis-mcp -w base/admin-mcp-ts
+npm run typecheck -w base/relay-ts
+npm test -w base/relay-ts -w base/planner-ts -w base/synesis-mcp -w base/admin-mcp-ts
 ```
 
-Two checks from the earlier workflows are also available locally. The conformance suite selects a subset of the Yarn tests above. The guardrails tests use an isolated Python environment.
+Two checks from the earlier workflows are also available locally. The conformance suite selects a subset of the Relay tests above. The guardrails tests use an isolated Python environment.
 
 ```bash
-npm run test:openai-conformance -w base/yarn-ts
+npm run test:openai-conformance -w base/relay-ts
 (cd base/security && uv run --isolated --no-project --with . --with pytest python -m pytest tests/ -q)
 ```
 
@@ -318,9 +318,9 @@ Canonical list: **[CI_GITHUB_VALIDATION.md](./CI_GITHUB_VALIDATION.md)**.
 |------|------|-------|---------|
 | `SYNESIS_VALIDATION_ENABLED` | **Variable** | Repo settings > Variables | Set to `true` to enable workflows that consult it; remove or set `false` to disable |
 | `SYNESIS_PLANNER_EVAL_URL` | **Variable** | `validation` environment or repo | Planner API base URL (e.g. `https://api.kybern.dev`) |
-| `SYNESIS_YARN_EVAL_URL` | **Variable** | `validation` environment or repo | Yarn OpenAI base URL (e.g. `https://coder.kybern.dev`) |
+| `SYNESIS_RELAY_EVAL_URL` | **Variable** | `validation` environment or repo | Relay OpenAI base URL (e.g. `https://coder.kybern.dev`) |
 | `SYNESIS_INTERNAL_SERVICE_TOKEN` | **Secret** | `validation` environment | Internal application token (`synesis-internal-service-auth`) — **RAG / knowledge/search** |
-| `SYNESIS_TEST_PAT_TOKEN` | **Secret** | `validation` environment | PAT for user-space planner/Yarn `/v1` (prompt regression, probes, Yarn live verify) |
+| `SYNESIS_TEST_PAT_TOKEN` | **Secret** | `validation` environment | PAT for user-space planner/Relay `/v1` (prompt regression, probes, Relay live verify) |
 
 The `validation` GitHub **Environment** provides branch protections and reviewer gates. Secrets are scoped to this environment and not visible to other workflows.
 
@@ -362,13 +362,13 @@ The lane preserves four behavior goals:
 
 Primary implementation surfaces:
 
-- Runtime telemetry: `base/yarn-ts/src/index.ts`
-- Budget logic: `base/yarn-ts/src/eval/regression-budget.ts`
-- Budget script: `base/yarn-ts/scripts/eval-regression-budget.ts`
-- Regression scenarios: `base/yarn-ts/src/eval/scenarios/governor-regression.ts`
-- Power-user canaries: `base/yarn-ts/src/eval/scenarios/power-user-canary.ts`
-- Scorecard builder: `base/yarn-ts/scripts/eval-harness-scorecard.ts`
-- Rollback evaluator: `base/yarn-ts/scripts/eval-rollback-policy.ts`
+- Runtime telemetry: `base/relay-ts/src/index.ts`
+- Budget logic: `base/relay-ts/src/eval/regression-budget.ts`
+- Budget script: `base/relay-ts/scripts/eval-regression-budget.ts`
+- Regression scenarios: `base/relay-ts/src/eval/scenarios/governor-regression.ts`
+- Power-user canaries: `base/relay-ts/src/eval/scenarios/power-user-canary.ts`
+- Scorecard builder: `base/relay-ts/scripts/eval-harness-scorecard.ts`
+- Rollback evaluator: `base/relay-ts/scripts/eval-rollback-policy.ts`
 - Historical workflow reference in the [coverage table](#coverage-after-the-service-restore)
 
 Budgeted KPIs:
@@ -394,7 +394,7 @@ Minimum rollout sequence:
 Budget script supports trust KPI thresholds:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 tsx scripts/eval-regression-budget.ts \
   --candidate eval-governor-regression.json \
   --baseline "$SYNESIS_EVAL_BASELINE_JSON" \
@@ -406,7 +406,7 @@ tsx scripts/eval-regression-budget.ts \
 Daily scorecard + rollback policy (canary streak enforcement):
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 
 # Nightly canary run (non-blocking failures at scenario level, scored separately)
 npm run eval:canary
@@ -448,27 +448,27 @@ The former workflow published these artifacts.
 
 ---
 
-## 10. Yarn-TS Live Verification (Reducers)
+## 10. Relay-TS Live Verification (Reducers)
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 
-# Live environment variables: SYNESIS_YARN_EVAL_URL + SYNESIS_TEST_PAT_TOKEN (see CI_GITHUB_VALIDATION.md)
-SYNESIS_YARN_EVAL_URL=https://coder.kybern.dev SYNESIS_TEST_PAT_TOKEN=syn-… npm run verify:live
+# Live environment variables: SYNESIS_RELAY_EVAL_URL + SYNESIS_TEST_PAT_TOKEN (see CI_GITHUB_VALIDATION.md)
+SYNESIS_RELAY_EVAL_URL=https://coder.kybern.dev SYNESIS_TEST_PAT_TOKEN=syn-… npm run verify:live
 
 # Full mode (adds Claude API path)
-SYNESIS_YARN_EVAL_URL=https://… npm run verify:live:full
+SYNESIS_RELAY_EVAL_URL=https://… npm run verify:live:full
 
 # A-B reducer savings comparison
-SYNESIS_YARN_EVAL_URL=https://… npm run verify:ab
+SYNESIS_RELAY_EVAL_URL=https://… npm run verify:ab
 ```
 
-Scenarios send deterministic tool-result payloads for each reducer family (`pytest`, `tsc`, `lint`, `git`, `search`) and assert telemetry counter movement. Reports emit structured JSON for archival. Fixtures live under `base/yarn-ts/tests/fixtures/reducers/` and `base/yarn-ts/tests/fixtures/live/`.
+Scenarios send deterministic tool-result payloads for each reducer family (`pytest`, `tsc`, `lint`, `git`, `search`) and assert telemetry counter movement. Reports emit structured JSON for archival. Fixtures live under `base/relay-ts/tests/fixtures/reducers/` and `base/relay-ts/tests/fixtures/live/`.
 
 Add new reducer families through:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 npm run scaffold:reducer -- <family-name>
 ```
 
@@ -480,11 +480,11 @@ Then update fixtures, unit tests, `scripts/live-verify.ts`, and `scripts/ab-redu
 
 | Date | Change |
 |------|--------|
-| 2026-03-23 | Initial inventory: CI vs manual, planner/Yarn/probe, OpenAI reference pointers. |
-| 2026-03-23 | §4: Planner vs Yarn OpenAI surface — implemented vs not implemented, test backlog. |
+| 2026-03-23 | Initial inventory: CI vs manual, planner/Relay/probe, OpenAI reference pointers. |
+| 2026-03-23 | §4: Planner vs Relay OpenAI surface — implemented vs not implemented, test backlog. |
 | 2026-03-24 | §8: Validation ring (CI-to-cluster security). §9: H2 quality regression workflows + Testing Labs. |
 | 2026-03-24 | §9: Three-mode activation (PR-gated, dispatch, release). Local/CLI usage. Secrets reference. |
-| 2026-03-25 | §10: Yarn-TS live verification suite — reducer smoke tests, telemetry assertions, A-B comparison. |
+| 2026-03-25 | §10: Relay-TS live verification suite — reducer smoke tests, telemetry assertions, A-B comparison. |
 | 2026-04-24 | Added trust-hardening references and §9.7 Harness Trust KPI lane (observe → baseline → enforce → rollback). |
 | 2026-04-24 | Expanded §9.7 with trust budget threshold flags and main/release lane enforcement notes. |
 | 2026-04-24 | Added scorecard + rollback CLI flow (power-user canaries, streak-aware hold policy, and history artifacts). |

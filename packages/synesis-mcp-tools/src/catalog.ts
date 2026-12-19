@@ -103,10 +103,10 @@ function zodToJsonSchema(schema: z.ZodType): Record<string, unknown> {
  * Catalog entries for Synesis platform tools.
  *
  * This is the public tool surface exposed to external MCP clients and merged
- * into Yarn's `GET /v1/mcp/tools` response.
+ * into Relay's `GET /v1/mcp/tools` response.
  *
- * Yarn-internal aliases (synesis_knowledge_search, search_developer_docs,
- * web_search) are handled by Yarn's own tool registration and dispatch; they
+ * Relay-internal aliases (synesis_knowledge_search, search_developer_docs,
+ * web_search) are handled by Relay's own tool registration and dispatch; they
  * are intentionally absent from this catalog.
  */
 export function getSynesisPlatformCatalog(): SynesisPlatformCatalogEntry[] {

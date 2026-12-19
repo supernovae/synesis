@@ -66,8 +66,9 @@ if [ "$mode" = "--full" ]; then
     run npm run build -w packages/synesis-context-trust
     run npm run build -w packages/synesis-mcp-tools
     run npm run build -w packages/synesis-upper-harness
-    run npm run typecheck -w base/yarn-ts
-    run npm run test -w base/yarn-ts
+    run npm run test -w packages/synesis-upper-harness
+    run npm run typecheck -w base/relay-ts
+    run npm run test -w base/relay-ts
     run npm run test -w base/planner-ts
     run npm run test -w base/synesis-mcp
     run npm run test -w base/admin-mcp-ts

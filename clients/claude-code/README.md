@@ -1,13 +1,13 @@
 # Claude Code — Synesis session context
 
-Hooks and an optional local proxy so Yarn-ts receives [session execution context](../../docs/clients/SESSION_EXECUTION_CONTEXT.md): `project_root`, `shell_cwd`, `synesis_runtime`, and optional `synesis_git_summary`.
+Hooks and an optional local proxy so Relay-ts receives [session execution context](../../docs/clients/SESSION_EXECUTION_CONTEXT.md): `project_root`, `shell_cwd`, `synesis_runtime`, and optional `synesis_git_summary`.
 
 ## Why hook + proxy?
 
 Claude Code hooks **cannot** add HTTP headers or `metadata` on outbound `POST /v1/messages` requests. They can:
 
 1. **Write a sidecar JSON file** (this hook) and optionally add **in-session** `additionalContext` on `SessionStart`.
-2. **Merge that file into API requests** via a tiny **local reverse proxy** (`synesis-anthropic-proxy.mjs`) so Yarn sees the same fields as other clients.
+2. **Merge that file into API requests** via a tiny **local reverse proxy** (`synesis-anthropic-proxy.mjs`) so Relay sees the same fields as other clients.
 
 See [Claude Code hooks](https://code.claude.com/docs/en/hooks) for security implications (hooks run with your user permissions).
 
@@ -36,7 +36,7 @@ On **SessionStart** and **CwdChanged**, the hook writes **`.claude/synesis-conte
 | `synesis_runtime` | `platform`, `os_version`, `shell` |
 | `synesis_git_summary` | Short `git status -sb` (truncated) |
 
-**SessionStart** also prints JSON with `hookSpecificOutput.additionalContext` so the model sees a one-line summary in the transcript (this is **not** a substitute for Yarn metadata).
+**SessionStart** also prints JSON with `hookSpecificOutput.additionalContext` so the model sees a one-line summary in the transcript (this is **not** a substitute for Relay metadata).
 
 ## Manual checks (fixtures)
 
@@ -54,7 +54,7 @@ cat "$CLAUDE_PROJECT_DIR/.claude/synesis-context.json"
 cat fixtures/cwd-changed.json | CLAUDE_PROJECT_DIR="$(pwd)/_test_proj" ./synesis-context-hook.sh
 ```
 
-## Optional: Anthropic proxy for Yarn
+## Optional: Anthropic proxy for Relay
 
 Run from the **repository root** where `.claude/synesis-context.json` exists (after at least one hook run), or set **`SYNESIS_CONTEXT_FILE`** to that file’s absolute path.
 
@@ -66,13 +66,13 @@ export ANTHROPIC_BASE_URL="http://127.0.0.1:8787"
 
 Keep your existing **`ANTHROPIC_AUTH_TOKEN`** (Synesis PAT). The proxy listens on **127.0.0.1** only by default.
 
-**502 / Cloudflare HTML errors:** If the edge (Cloudflare) returns an **HTML** “bad gateway” page, Claude Code’s terminal may show that entire page. This proxy **replaces** HTML error bodies with a short **`application/json`** `bad_gateway` error (Anthropic-style) so the failure is readable. The underlying problem is still **origin/edge health** (Yarn, ingress, or model upstream) — see [CLAUDECODE.md — Troubleshooting](../../docs/clients/CLAUDECODE.md#troubleshooting).
+**502 / Cloudflare HTML errors:** If the edge (Cloudflare) returns an **HTML** “bad gateway” page, Claude Code’s terminal may show that entire page. This proxy **replaces** HTML error bodies with a short **`application/json`** `bad_gateway` error (Anthropic-style) so the failure is readable. The underlying problem is still **origin/edge health** (Relay, ingress, or model upstream) — see [CLAUDECODE.md — Troubleshooting](../../docs/clients/CLAUDECODE.md#troubleshooting).
 
 Environment:
 
 | Variable | Default |
 |----------|---------|
-| `SYNESIS_UPSTREAM` | (required) Yarn base URL, no `/v1` suffix |
+| `SYNESIS_UPSTREAM` | (required) Relay base URL, no `/v1` suffix |
 | `SYNESIS_CONTEXT_FILE` | `$cwd/.claude/synesis-context.json` |
 | `SYNESIS_PROXY_PORT` | `8787` |
 | `SYNESIS_PROXY_HOST` | `127.0.0.1` |

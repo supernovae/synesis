@@ -1,10 +1,10 @@
-# Synesis **Coder** (yarn-ts) — design hub
+# Synesis Relay · Coder
 
-**Coder** is the Synesis product surface for **IDE and agent coding**: OpenAI- and Anthropic-compatible APIs, tool calling, session intelligence, and governance hooks. The supported implementation is **`base/yarn-ts/`** (TypeScript).
+**Coder** is the Synesis product surface for **IDE and agent coding**: OpenAI- and Anthropic-compatible APIs, tool calling, session intelligence, and governance hooks. The supported implementation is **`base/relay-ts/`** (TypeScript).
 
 This directory collects **capability and architecture** notes for coder. For “how do I connect Claude Code / Cursor?” see **[`docs/clients/CLIENTS.md`](../clients/CLIENTS.md)** and **[`docs/clients/CLAUDECODE.md`](../clients/CLAUDECODE.md)**.
 
-The intent is to keep model reasoning in the loop while reducing avoidable ambiguity through deterministic evidence, stronger retrieval, and organization-level governance. These are building blocks, not mandatory gates.
+See [the shared Relay design](../../packages/synesis-upper-harness/README.md) for how Coder and Chat handle missing information, which lookups are optional, and what to test next.
 
 ## Current compatibility references
 
@@ -60,25 +60,25 @@ Research anchors are collected in
 - [`../clients/PI.md`](../clients/PI.md) — Pi harness setup with OIDC against the coder frontend
 - [`qwen-stability-feedback-loop.md`](./qwen-stability-feedback-loop.md)
 - [`GIT_FIRST_POLICY_MODES.md`](./GIT_FIRST_POLICY_MODES.md)
-- [`../../base/yarn-ts/src/reduction/README.md`](../../base/yarn-ts/src/reduction/README.md)
+- [`../../base/relay-ts/src/reduction/README.md`](../../base/relay-ts/src/reduction/README.md)
 
 ## Runtime & operations (moved here from `docs/` root)
 
-- [YARN_TS_SAWTOOTH_ARCHITECTURE.md](./YARN_TS_SAWTOOTH_ARCHITECTURE.md) — session / context architecture
-- [YARN_TS_CONTEXT_TRUST.md](./YARN_TS_CONTEXT_TRUST.md) — trust envelopes for coder
-- [YARN_OPENAI_COMPAT_AND_VALUE_ADD.md](./YARN_OPENAI_COMPAT_AND_VALUE_ADD.md) — OpenAI compatibility (retired-path notice + pointer to `base/yarn-ts`)
-- [YARN_TOOL_COLLAPSE.md](./YARN_TOOL_COLLAPSE.md) — tool-call batching
+- [RELAY_TS_SAWTOOTH_ARCHITECTURE.md](./RELAY_TS_SAWTOOTH_ARCHITECTURE.md) — session / context architecture
+- [RELAY_TS_CONTEXT_TRUST.md](./RELAY_TS_CONTEXT_TRUST.md) — trust envelopes for coder
+- [RELAY_OPENAI_COMPAT_AND_VALUE_ADD.md](./RELAY_OPENAI_COMPAT_AND_VALUE_ADD.md) — OpenAI compatibility (retired-path notice + pointer to `base/relay-ts`)
+- [RELAY_TOOL_COLLAPSE.md](./RELAY_TOOL_COLLAPSE.md) — tool-call batching
 - [TOKEN_ECONOMICS_HARDENING.md](./TOKEN_ECONOMICS_HARDENING.md) — provider-cache economics, telemetry, and validation
 - [../CODER_AGENT_ITERATION_PLAYBOOK.md](../CODER_AGENT_ITERATION_PLAYBOOK.md) — coder status, snapshots, tracing, and Admin metric reference
-- [YARN_SESSION_DEBUGGING.md](./YARN_SESSION_DEBUGGING.md) — troubleshooting
-- [YARN_COST_ANALYSIS.md](./YARN_COST_ANALYSIS.md) — cost notes
-- [YARN_PERFORMANCE_REVIEW_FINDINGS.md](./YARN_PERFORMANCE_REVIEW_FINDINGS.md) — performance review
+- [RELAY_SESSION_DEBUGGING.md](./RELAY_SESSION_DEBUGGING.md) — troubleshooting
+- [RELAY_COST_ANALYSIS.md](./RELAY_COST_ANALYSIS.md) — cost notes
+- [RELAY_PERFORMANCE_REVIEW_FINDINGS.md](./RELAY_PERFORMANCE_REVIEW_FINDINGS.md) — performance review
 
 ## Consolidated Feature Areas
 
 Maintained feature references:
 
-- Validation normalization and reducers: [`base/yarn-ts/src/reduction/README.md`](../../base/yarn-ts/src/reduction/README.md)
+- Validation normalization and reducers: [`base/relay-ts/src/reduction/README.md`](../../base/relay-ts/src/reduction/README.md)
 - Working frame, project manifest, recall, and structural index: [`context-and-recall-architecture.md`](./context-and-recall-architecture.md)
 - Model routing and phase policy: [`model-routing-and-adaptive-complexity.md`](./model-routing-and-adaptive-complexity.md)
 - Governor, pause envelope, and safety: [`GOVERNOR_HARNESS.md`](./GOVERNOR_HARNESS.md), [`GOVERNOR_PAUSE_ENVELOPE.md`](./GOVERNOR_PAUSE_ENVELOPE.md)

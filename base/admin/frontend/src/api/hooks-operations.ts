@@ -127,9 +127,9 @@ export function useUsageMeRequest(requestId: string | undefined) {
   });
 }
 
-// --- Yarn Ops ---
+// --- Relay Ops ---
 
-export interface YarnOverview {
+export interface RelayOverview {
   since_hours: number;
   total_requests: number;
   total_tokens_in: number;
@@ -146,7 +146,7 @@ export interface YarnOverview {
   active_sessions: number;
 }
 
-export interface YarnPerformanceBucket {
+export interface RelayPerformanceBucket {
   bucket: string | null;
   requests: number;
   tokens_in: number;
@@ -163,7 +163,7 @@ export interface YarnPerformanceBucket {
   errors: number;
 }
 
-export interface YarnIntelligence {
+export interface RelayIntelligence {
   since_hours: number;
   requests: number;
   avg_tool_calls_per_request: number;
@@ -241,7 +241,7 @@ export interface YarnIntelligence {
   };
 }
 
-export interface YarnTransitionQualityBucket {
+export interface RelayTransitionQualityBucket {
   bucket: string | null;
   trajectory_events: number;
   quality_score_avg: number;
@@ -259,7 +259,7 @@ export interface YarnTransitionQualityBucket {
   risk_flags: string[];
 }
 
-export interface YarnTransitionQualitySummary {
+export interface RelayTransitionQualitySummary {
   bucket_count: number;
   trajectory_events_total: number;
   quality_score_avg: number;
@@ -275,10 +275,10 @@ export interface YarnTransitionQualitySummary {
   risk_flags: string[];
 }
 
-export interface YarnTransitionQualityTelemetry {
+export interface RelayTransitionQualityTelemetry {
   since_hours: number;
   bucket_minutes: number;
-  summary: YarnTransitionQualitySummary;
+  summary: RelayTransitionQualitySummary;
   alert_thresholds: {
     regressed_rate_warn: number;
     reground_required_rate_warn: number;
@@ -287,12 +287,12 @@ export interface YarnTransitionQualityTelemetry {
     quality_score_coverage_warn: number;
   };
   top_quality_reasons: Array<{ reason: string; count: number }>;
-  alert_buckets: YarnTransitionQualityBucket[];
+  alert_buckets: RelayTransitionQualityBucket[];
   actions: string[];
-  buckets: YarnTransitionQualityBucket[];
+  buckets: RelayTransitionQualityBucket[];
 }
 
-export interface YarnRuntimeTelemetry {
+export interface RelayRuntimeTelemetry {
   timestamp: number;
   governance?: {
     enabled: boolean;
@@ -353,7 +353,7 @@ export interface YarnRuntimeTelemetry {
   };
 }
 
-export interface YarnSessionRow {
+export interface RelaySessionRow {
   id: number;
   session_key: string;
   user_id: string;
@@ -376,7 +376,7 @@ export interface YarnSessionRow {
   last_active_at: string | null;
 }
 
-export interface YarnSessionRequestRow {
+export interface RelaySessionRequestRow {
   id: number;
   request_id: string;
   provider: string | null;
@@ -395,7 +395,7 @@ export interface YarnSessionRequestRow {
   created_at: string | null;
 }
 
-export interface YarnSessionEventRow {
+export interface RelaySessionEventRow {
   id: number;
   event_kind: string;
   component: string;
@@ -405,10 +405,10 @@ export interface YarnSessionEventRow {
   created_at: string | null;
 }
 
-export interface YarnSessionDetailResponse {
-  session: YarnSessionRow;
-  requests: YarnSessionRequestRow[];
-  events: YarnSessionEventRow[];
+export interface RelaySessionDetailResponse {
+  session: RelaySessionRow;
+  requests: RelaySessionRequestRow[];
+  events: RelaySessionEventRow[];
   integrity?: {
     usage_rows_total: number;
     session_request_count: number;
@@ -416,7 +416,7 @@ export interface YarnSessionDetailResponse {
   };
 }
 
-export interface YarnEventRow {
+export interface RelayEventRow {
   id: number;
   session_key: string;
   request_id: string;
@@ -436,7 +436,7 @@ export interface YarnEventRow {
   created_at: string | null;
 }
 
-export interface YarnHealthResult {
+export interface RelayHealthResult {
   name: string;
   status: string;
   status_code: number | null;
@@ -445,19 +445,19 @@ export interface YarnHealthResult {
   category: string;
 }
 
-export interface YarnVerifyCheck {
+export interface RelayVerifyCheck {
   check: string;
   status: string;
   status_code?: number;
   error?: string;
 }
 
-export interface YarnVerifyResult {
+export interface RelayVerifyResult {
   overall: string;
-  checks: YarnVerifyCheck[];
+  checks: RelayVerifyCheck[];
 }
 
-export interface YarnOptimizationFinding {
+export interface RelayOptimizationFinding {
   severity: "info" | "warning" | "critical" | string;
   code: string;
   title: string;
@@ -466,7 +466,7 @@ export interface YarnOptimizationFinding {
   recommended_action: string;
 }
 
-export interface YarnOptimizationHealth {
+export interface RelayOptimizationHealth {
   generated_at: string;
   status: "healthy" | "warn" | "critical" | "unknown" | string;
   summary: {
@@ -510,15 +510,15 @@ export interface YarnOptimizationHealth {
     finish_reason?: string | null;
     decision_path?: string | null;
   };
-  findings: YarnOptimizationFinding[];
+  findings: RelayOptimizationFinding[];
   next_actions: string[];
 }
 
-export interface YarnOptimizationWatcher extends YarnOptimizationHealth {
+export interface RelayOptimizationWatcher extends RelayOptimizationHealth {
   watcher_report: {
     status: string;
     summary: string;
-    findings: YarnOptimizationFinding[];
+    findings: RelayOptimizationFinding[];
     next_actions: string[];
     model_assist_ready: boolean;
     model_assist_prompt: string;
@@ -532,7 +532,7 @@ export interface YarnOptimizationWatcher extends YarnOptimizationHealth {
   };
 }
 
-export interface YarnModelArchitectureTrace {
+export interface RelayModelArchitectureTrace {
   profile_id?: string;
   policy_hash?: string;
   provider?: string;
@@ -563,7 +563,7 @@ export interface YarnModelArchitectureTrace {
   reasons?: string[];
 }
 
-export interface YarnModelArchitectureDiagnostic {
+export interface RelayModelArchitectureDiagnostic {
   model_id: string;
   resolved: boolean;
   tier_id?: string;
@@ -572,18 +572,18 @@ export interface YarnModelArchitectureDiagnostic {
   adapter_family: string;
   declared_context_tokens?: number;
   override_applied: boolean;
-  architecture: YarnModelArchitectureTrace;
+  architecture: RelayModelArchitectureTrace;
   profile_notes?: string[];
 }
 
-export interface YarnModelArchitectureDiagnostics {
+export interface RelayModelArchitectureDiagnostics {
   schema_version: string;
   count: number;
-  models: YarnModelArchitectureDiagnostic[];
+  models: RelayModelArchitectureDiagnostic[];
 }
 
-export function useYarnOverview(sinceHours: number) {
-  return useQuery<YarnOverview>({
+export function useRelayOverview(sinceHours: number) {
+  return useQuery<RelayOverview>({
     queryKey: ["yarn", "overview", sinceHours],
     queryFn: () =>
       apiGet("/yarn/overview", { params: { since_hours: sinceHours } }),
@@ -611,8 +611,8 @@ export function useUpdateUserRuntimePreferences() {
   });
 }
 
-export function useYarnPerformance(sinceHours: number, bucketMinutes = 15) {
-  return useQuery<YarnPerformanceBucket[]>({
+export function useRelayPerformance(sinceHours: number, bucketMinutes = 15) {
+  return useQuery<RelayPerformanceBucket[]>({
     queryKey: ["yarn", "performance", sinceHours, bucketMinutes],
     queryFn: () =>
       apiGet("/yarn/performance", {
@@ -622,8 +622,8 @@ export function useYarnPerformance(sinceHours: number, bucketMinutes = 15) {
   });
 }
 
-export function useYarnIntelligence(sinceHours: number) {
-  return useQuery<YarnIntelligence>({
+export function useRelayIntelligence(sinceHours: number) {
+  return useQuery<RelayIntelligence>({
     queryKey: ["yarn", "intelligence", sinceHours],
     queryFn: () =>
       apiGet("/yarn/intelligence", { params: { since_hours: sinceHours } }),
@@ -631,30 +631,30 @@ export function useYarnIntelligence(sinceHours: number) {
   });
 }
 
-export function useYarnOptimizationWatcher() {
-  return useQuery<YarnOptimizationWatcher>({
+export function useRelayOptimizationWatcher() {
+  return useQuery<RelayOptimizationWatcher>({
     queryKey: ["yarn", "optimization-watcher"],
     queryFn: () => apiGet("/yarn/optimization-watcher"),
     refetchInterval: 60_000,
   });
 }
 
-export function useYarnOptimizationAssist() {
-  return useMutation<YarnOptimizationWatcher, Error, { focus?: string }>({
+export function useRelayOptimizationAssist() {
+  return useMutation<RelayOptimizationWatcher, Error, { focus?: string }>({
     mutationFn: (data) => apiPost("/yarn/optimization-watcher/assist", data),
   });
 }
 
-export function useYarnModelArchitectureDiagnostics() {
-  return useQuery<YarnModelArchitectureDiagnostics>({
+export function useRelayModelArchitectureDiagnostics() {
+  return useQuery<RelayModelArchitectureDiagnostics>({
     queryKey: ["yarn", "model-architecture"],
     queryFn: () => apiGet("/yarn/model-architecture"),
     refetchInterval: 60_000,
   });
 }
 
-export function useYarnTransitionQualityTelemetry(sinceHours: number, bucketMinutes = 60) {
-  return useQuery<YarnTransitionQualityTelemetry>({
+export function useRelayTransitionQualityTelemetry(sinceHours: number, bucketMinutes = 60) {
+  return useQuery<RelayTransitionQualityTelemetry>({
     queryKey: ["yarn", "transition-quality", sinceHours, bucketMinutes],
     queryFn: () =>
       apiGet("/yarn/transition-quality", {
@@ -664,15 +664,15 @@ export function useYarnTransitionQualityTelemetry(sinceHours: number, bucketMinu
   });
 }
 
-export function useYarnRuntimeTelemetry() {
-  return useQuery<YarnRuntimeTelemetry>({
+export function useRelayRuntimeTelemetry() {
+  return useQuery<RelayRuntimeTelemetry>({
     queryKey: ["yarn", "runtime-telemetry"],
     queryFn: () => apiGet("/yarn/runtime-telemetry"),
     refetchInterval: 30_000,
   });
 }
 
-export interface YarnReducerTelemetryRollup {
+export interface RelayReducerTelemetryRollup {
   reduced_count_delta: number;
   reducer_failures_delta: number;
   tokens_saved_estimate_delta: number;
@@ -690,7 +690,7 @@ export interface YarnReducerTelemetryRollup {
   lifecycle: Record<string, { success_delta: number; fail_delta: number }>;
 }
 
-export interface YarnReducerTelemetryCumulative {
+export interface RelayReducerTelemetryCumulative {
   reduced_count_total: number;
   reducer_failures_total: number;
   tokens_saved_estimate_total: number;
@@ -706,26 +706,26 @@ export interface YarnReducerTelemetryCumulative {
   lifecycle: Record<string, { success_total: number; fail_total: number }>;
 }
 
-export interface YarnReducerTelemetryScrapeStatus {
+export interface RelayReducerTelemetryScrapeStatus {
   last_success_at: string | null;
   last_error_at: string | null;
   last_error: string | null;
   stale: boolean;
 }
 
-export interface YarnReducerTelemetryHistory {
+export interface RelayReducerTelemetryHistory {
   since_hours: number;
   snapshot_count: number;
-  rollup: YarnReducerTelemetryRollup;
-  cumulative: YarnReducerTelemetryCumulative;
+  rollup: RelayReducerTelemetryRollup;
+  cumulative: RelayReducerTelemetryCumulative;
   latest_snapshot_at: string | null;
   stale: boolean;
-  scrape_status?: YarnReducerTelemetryScrapeStatus;
+  scrape_status?: RelayReducerTelemetryScrapeStatus;
   recent_snapshots: Array<{ captured_at: string | null; payload: Record<string, unknown> }>;
 }
 
-export function useYarnReducerTelemetryHistory(sinceHours: number) {
-  return useQuery<YarnReducerTelemetryHistory>({
+export function useRelayReducerTelemetryHistory(sinceHours: number) {
+  return useQuery<RelayReducerTelemetryHistory>({
     queryKey: ["yarn", "reducer-telemetry-history", sinceHours],
     queryFn: () =>
       apiGet("/yarn/reducer-telemetry-history", { params: { since_hours: sinceHours } }),
@@ -733,8 +733,8 @@ export function useYarnReducerTelemetryHistory(sinceHours: number) {
   });
 }
 
-export function useYarnSessions(page: number, pageSize: number, activeSinceHours = 168) {
-  return useQuery<{ sessions: YarnSessionRow[]; total: number }>({
+export function useRelaySessions(page: number, pageSize: number, activeSinceHours = 168) {
+  return useQuery<{ sessions: RelaySessionRow[]; total: number }>({
     queryKey: ["yarn", "sessions", page, pageSize, activeSinceHours],
     queryFn: () =>
       apiGet("/yarn/sessions", { params: { page, page_size: pageSize, active_since_hours: activeSinceHours } }),
@@ -742,8 +742,8 @@ export function useYarnSessions(page: number, pageSize: number, activeSinceHours
   });
 }
 
-export function useYarnSessionDetail(sessionKey: string | undefined) {
-  return useQuery<YarnSessionDetailResponse>({
+export function useRelaySessionDetail(sessionKey: string | undefined) {
+  return useQuery<RelaySessionDetailResponse>({
     queryKey: ["yarn", "session", sessionKey],
     queryFn: () =>
       apiGet(`/yarn/sessions/${encodeURIComponent(sessionKey!)}`),
@@ -751,7 +751,7 @@ export function useYarnSessionDetail(sessionKey: string | undefined) {
   });
 }
 
-export interface YarnPurgeResult {
+export interface RelayPurgeResult {
   dry_run: boolean;
   delete_after_archive?: boolean;
   session_keys?: number;
@@ -768,10 +768,10 @@ export interface YarnPurgeResult {
   } | null;
 }
 
-export function useYarnSessionsPurge() {
+export function useRelaySessionsPurge() {
   const qc = useQueryClient();
   return useMutation<
-    YarnPurgeResult,
+    RelayPurgeResult,
     Error,
     { older_than_days: number; session_key_prefix?: string; dry_run: boolean; archive_before_delete?: boolean }
   >({
@@ -783,10 +783,10 @@ export function useYarnSessionsPurge() {
   });
 }
 
-export function useYarnSessionsArchive() {
+export function useRelaySessionsArchive() {
   const qc = useQueryClient();
   return useMutation<
-    YarnPurgeResult,
+    RelayPurgeResult,
     Error,
     {
       session_keys?: string[];
@@ -803,7 +803,7 @@ export function useYarnSessionsArchive() {
   });
 }
 
-export function useYarnSessionsBulkDelete() {
+export function useRelaySessionsBulkDelete() {
   const qc = useQueryClient();
   return useMutation<
     { requested: number; session_keys: number; sessions: number; usage_rows: number; events: number; safety_events: number },
@@ -818,13 +818,13 @@ export function useYarnSessionsBulkDelete() {
   });
 }
 
-export function useYarnEvents(
+export function useRelayEvents(
   page: number,
   pageSize: number,
   sinceHours: number,
   errorsOnly: boolean,
 ) {
-  return useQuery<{ events: YarnEventRow[]; total: number }>({
+  return useQuery<{ events: RelayEventRow[]; total: number }>({
     queryKey: ["yarn", "events", page, pageSize, sinceHours, errorsOnly],
     queryFn: () =>
       apiGet("/yarn/events", {
@@ -839,17 +839,17 @@ export function useYarnEvents(
   });
 }
 
-export function useYarnHealth() {
-  return useQuery<YarnHealthResult>({
+export function useRelayHealth() {
+  return useQuery<RelayHealthResult>({
     queryKey: ["yarn", "health"],
     queryFn: () => apiGet("/yarn/health"),
     refetchInterval: 30_000,
   });
 }
 
-export function useYarnVerify() {
+export function useRelayVerify() {
   const qc = useQueryClient();
-  return useMutation<YarnVerifyResult>({
+  return useMutation<RelayVerifyResult>({
     mutationFn: () => apiPost("/yarn/verify"),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["yarn", "health"] });
@@ -857,9 +857,9 @@ export function useYarnVerify() {
   });
 }
 
-// --- Yarn User Usage ---
+// --- Relay User Usage ---
 
-export interface YarnUserUsage {
+export interface RelayUserUsage {
   user_id: string;
   since_hours: number;
   total_requests: number;
@@ -875,8 +875,8 @@ export interface YarnUserUsage {
   errors: number;
 }
 
-export function useYarnUserUsage(sinceHours = 720) {
-  return useQuery<YarnUserUsage>({
+export function useRelayUserUsage(sinceHours = 720) {
+  return useQuery<RelayUserUsage>({
     queryKey: ["yarn", "user-usage", sinceHours],
     queryFn: () =>
       apiGet("/yarn/user-usage", { params: { since_hours: sinceHours } }),
@@ -1184,7 +1184,7 @@ export interface LanguagePackConformance {
   reducerCoverage: number;
 }
 
-export function useYarnLanguagePacks() {
+export function useRelayLanguagePacks() {
   return useQuery<{ languagePacks: LanguagePackConformance[] }>({
     queryKey: ["yarn", "language-packs"],
     queryFn: () => apiGet("/yarn/language-packs"),

@@ -1,4 +1,4 @@
-/** Shared token / USD formatters for Models & Costs and Yarn Fabric. */
+/** Shared token / USD formatters for Models & Costs and Relay Fabric. */
 
 export function fmtTokens(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;

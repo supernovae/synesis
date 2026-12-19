@@ -1,11 +1,11 @@
 # Execution Governor Harness
 
-The execution governor is the between-turn behavior controller in Yarn. It analyzes the trailing message history on every request, detects repetitive or unproductive agent patterns, and either pauses the loop with a recovery prompt or nudges the model toward better behavior.
+The execution governor is the between-turn behavior controller in Relay. It analyzes the trailing message history on every request, detects repetitive or unproductive agent patterns, and either pauses the loop with a recovery prompt or nudges the model toward better behavior.
 
-**Owner:** `base/yarn-ts/src/governance/execution-governor.ts`
-**Feature flag:** `SYNESIS_YARN_EXECUTION_GOVERNOR_ENABLED` (default `true`)
-**Soft-fail flag:** `SYNESIS_YARN_EXECUTION_GOVERNOR_SOFT_FAIL_ENABLED` (injects recovery instead of returning an error)
-**Global bypass:** `SYNESIS_YARN_GOVERNANCE_DISABLED` disables governor and related governance preparation.
+**Owner:** `base/relay-ts/src/governance/execution-governor.ts`
+**Feature flag:** `SYNESIS_RELAY_EXECUTION_GOVERNOR_ENABLED` (default `true`)
+**Soft-fail flag:** `SYNESIS_RELAY_EXECUTION_GOVERNOR_SOFT_FAIL_ENABLED` (injects recovery instead of returning an error)
+**Global bypass:** `SYNESIS_RELAY_GOVERNANCE_DISABLED` disables governor and related governance preparation.
 
 ## Architecture
 
@@ -25,11 +25,11 @@ flowchart TD
 
 The governor runs **after** message normalization / reduction and **before** model inference. It receives the full normalized message array and produces an `ExecutionGovernorDecision`.
 
-When recovery escalation reaches hard stop, Yarn now emits a transport-agnostic pause contract (`synesis_governor_pause`) alongside human-readable text. See [`GOVERNOR_PAUSE_ENVELOPE.md`](./GOVERNOR_PAUSE_ENVELOPE.md) for schema and integration guidance.
+When recovery escalation reaches hard stop, Relay now emits a transport-agnostic pause contract (`synesis_governor_pause`) alongside human-readable text. See [`GOVERNOR_PAUSE_ENVELOPE.md`](./GOVERNOR_PAUSE_ENVELOPE.md) for schema and integration guidance.
 
 ## Reliability Invariants
 
-The governor and adjacent Yarn safety controls enforce reliability properties
+The governor and adjacent Relay safety controls enforce reliability properties
 that are operationally visible in traces and session events:
 
 - Do not claim success without a validation signal.
@@ -43,20 +43,20 @@ that are operationally visible in traces and session events:
 - Track evidence progression per session and treat repeated failure signatures
   as stalled or regressed recovery.
 
-When uncertainty or risk rises, Yarn should require more evidence, narrow the
+When uncertainty or risk rises, Relay should require more evidence, narrow the
 requested action, escalate model tier when justified, or stop automation with a
 governor pause envelope.
 
 Hard safety boundaries live in dedicated controls:
 
 - Filesystem and path access:
-  [`YARN_PATH_SANDBOX.md`](YARN_PATH_SANDBOX.md)
+  [`RELAY_PATH_SANDBOX.md`](RELAY_PATH_SANDBOX.md)
 - Scope proportionality and overreach detection:
-  [`YARN_PROPORTIONALITY_GOVERNANCE.md`](YARN_PROPORTIONALITY_GOVERNANCE.md)
+  [`RELAY_PROPORTIONALITY_GOVERNANCE.md`](RELAY_PROPORTIONALITY_GOVERNANCE.md)
 - Context preservation and compaction safety:
-  [`YARN_CONTEXT_STRETCH.md`](YARN_CONTEXT_STRETCH.md)
+  [`RELAY_CONTEXT_STRETCH.md`](RELAY_CONTEXT_STRETCH.md)
 - Trust envelopes for external context:
-  [`YARN_TS_CONTEXT_TRUST.md`](YARN_TS_CONTEXT_TRUST.md)
+  [`RELAY_TS_CONTEXT_TRUST.md`](RELAY_TS_CONTEXT_TRUST.md)
 
 ## Phase Model
 
@@ -198,14 +198,14 @@ interface ExecutionGovernorDecision {
 }
 ```
 
-When `pause` is true and soft-fail is enabled, Yarn:
+When `pause` is true and soft-fail is enabled, Relay:
 1. Generates an XML recovery block via `executionGovernorRecoveryRewriteBlock()`
 2. Injects it as a system message before the last user message
 3. Restricts the tool set (removes verification/discovery tools to break the loop)
 
 ## Governance Profiles
 
-Profiles control how aggressively the governor intervenes. Set via `SYNESIS_YARN_GOVERNANCE_PROFILE`.
+Profiles control how aggressively the governor intervenes. Set via `SYNESIS_RELAY_GOVERNANCE_PROFILE`.
 
 | Threshold | `balanced_completion` (default) | `safety_strict` | `strict_control` |
 |-----------|--------------------------------|-----------------|------------------|
@@ -654,12 +654,12 @@ When `false_green_suspected` is active, `detectSessionPhase` demotes `finalize` 
 
 The [Eval Gym](EVAL_GYM.md) provides automated regression testing for
 all governor rules. Each waffling pattern that has been fixed has a
-corresponding scenario in `base/yarn-ts/src/eval/scenarios/governor-regression.ts`.
+corresponding scenario in `base/relay-ts/src/eval/scenarios/governor-regression.ts`.
 
 **Running governor regression tests:**
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 SYNESIS_EVAL_TARGET_URL=http://yarn:8000 \
 SYNESIS_TEST_PAT_TOKEN=... \
 npm run eval:regression
@@ -687,5 +687,5 @@ step-by-step instructions.
 - [EVAL_GYM.md](EVAL_GYM.md) -- integrated exerciser, observer, and training data pipeline
 - [observability-verification-and-evals.md](observability-verification-and-evals.md) -- trace analytics and eval harness
 - [qwen-stability-feedback-loop.md](qwen-stability-feedback-loop.md) -- closed-loop training pipeline and trajectory contract
-- [HARNESS_INTAKE_PLAYBOOK.md](HARNESS_INTAKE_PLAYBOOK.md) -- mapping external patterns to Yarn implementation
+- [HARNESS_INTAKE_PLAYBOOK.md](HARNESS_INTAKE_PLAYBOOK.md) -- mapping external patterns to Relay implementation
 - [constraint-governance.md](constraint-governance.md) -- product/policy governance model

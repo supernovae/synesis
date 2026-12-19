@@ -135,9 +135,9 @@ export interface DashboardSummary {
     trace_estimated_spend_24h_usd: number;
     /** planner-ts pipeline metering (planner_usage_log), estimated, 24h */
     pipeline_usage_estimated_spend_24h_usd?: number;
-    /** Yarn IDE (yarn_usage_log), 24h */
+    /** Relay IDE (yarn_usage_log), 24h */
     yarn_usage_estimated_spend_24h_usd?: number;
-    /** Pipeline + Yarn estimated, 24h */
+    /** Pipeline + Relay estimated, 24h */
     platform_usage_estimated_spend_24h_usd?: number;
   };
   /** Monthly fixed infra estimate from model_costs — not usage spend */
@@ -684,7 +684,7 @@ export interface PrefixCacheServiceMetrics {
   estimated_cost_usd?: number;
   /** Rough proxy: fraction of cost attributed to cached prompt tokens */
   estimated_savings_usd: number;
-  /** Yarn-only: optimization pipeline stats from /health/telemetry */
+  /** Relay-only: optimization pipeline stats from /health/telemetry */
   optimizations?: {
     transcriptPruning?: Record<string, number>;
     /** Full toolResultReduction stats blob (counters + nested maps) */
@@ -1126,7 +1126,7 @@ export interface TraceClassification {
   cynefin_domain?: "clear" | "complicated" | "complex" | "chaotic";
 }
 
-/** Yarn / gateway rollup of provider usage.tokens when present on the trace payload. */
+/** Relay / gateway rollup of provider usage.tokens when present on the trace payload. */
 export interface TraceProviderTokens {
   prompt_tokens?: number;
   cached_prompt_tokens?: number;

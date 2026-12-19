@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare OpenAI client profiles against Synesis Yarn.
+"""Compare OpenAI client profiles against Synesis Relay.
 
 This harness runs the same mini workflow across multiple request profiles so
 you can see how client headers/body metadata affect:

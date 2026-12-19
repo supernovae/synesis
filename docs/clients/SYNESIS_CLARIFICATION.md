@@ -1,4 +1,4 @@
-# Structured clarification (Yarn coder API)
+# Structured clarification (Relay coder API)
 
 Clients can send a **machine-readable clarification round** so UIs can render forms, wizards, or per-question flows without scraping assistant Markdown.
 
@@ -29,11 +29,11 @@ Optional header:
 `x-synesis-orchestrator-phase: planning | implementation | validation | explore | auto`
 
 - **`auto`** or omitted: phase is inferred from the working frame and user text (default).
-- **`planning`**: forces planning phase for tier selection (typically **`synesis-horizon`** when `SYNESIS_YARN_PLANNING_USE_HORIZON` is true).
+- **`planning`**: forces planning phase for tier selection (typically **`synesis-horizon`** when `SYNESIS_RELAY_PLANNING_USE_HORIZON` is true).
 
 ## Response
 
-When a validated round is stored for the session, Yarn may set:
+When a validated round is stored for the session, Relay may set:
 
 `X-Synesis-Clarification-Round: <json>`
 
@@ -43,4 +43,4 @@ When a validated round is stored for the session, Yarn may set:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `SYNESIS_YARN_PLANNING_USE_HORIZON` | `true` | Use Horizon tier for planning-phase sessions. Set `false` to use keyword-only horizon escalation for planning. |
+| `SYNESIS_RELAY_PLANNING_USE_HORIZON` | `true` | Use Horizon tier for planning-phase sessions. Set `false` to use keyword-only horizon escalation for planning. |

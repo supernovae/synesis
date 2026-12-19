@@ -26,7 +26,7 @@ The highest-risk drift was at the seams rather than in those foundations:
 - Agent evaluation was strong on known loops and deterministic policy behavior,
   but a single passing run could mask variance and refusal safety had no
   controlled should-act/should-abstain metric.
-- Yarn, Planner, hosted MCP, and Admin MCP package manifests contained duplicate
+- Relay, Planner, hosted MCP, and Admin MCP package manifests contained duplicate
   JSON dependency keys. Standard JSON parsing silently made older declarations
   authoritative.
 
@@ -90,14 +90,14 @@ over repeated runs, perturbations, tool faults, and equivalent end states.
 
 ### Dependency clarity
 
-- Removed duplicate dependency keys from Yarn, Planner, hosted MCP, and Admin
+- Removed duplicate dependency keys from Relay, Planner, hosted MCP, and Admin
   MCP, retaining the newest versions already declared in each manifest.
 - Updated Planner's AI SDK usage adapter to the current
   `inputTokenDetails.cacheReadTokens` contract and removed the obsolete
   `cachedInputTokens` access that prevented a production TypeScript build.
 - Advanced the root Fastify override from the older security-remediation pin
   to the current 5.12.1 requested by all four Fastify services.
-- Updated Yarn's remaining outdated direct dependency, `tinypool`, from 2.1.0
+- Updated Relay's remaining outdated direct dependency, `tinypool`, from 2.1.0
   to 2.1.2. The Linux Rolldown binding is already pinned to its current/latest
   release; npm reports no installed version for it on a Darwin audit host.
 - Updated the standalone Admin frontend patch dependencies and aligned
@@ -125,14 +125,14 @@ over repeated runs, perturbations, tool faults, and equivalent end states.
 
 | Decision | Platform area | Rationale |
 |---|---|---|
-| Retain | Planner/Yarn separation | Chat research synthesis and coding-agent mediation have different state, latency, and tool contracts. The current separation keeps those concerns inspectable. |
+| Retain | Planner/Relay separation | Chat research synthesis and coding-agent mediation have different state, latency, and tool contracts. The current separation keeps those concerns inspectable. |
 | Retain | NornicDB graph-native RAG | The production path consistently uses vector retrieval plus graph expansion, provenance, freshness, review state, and principal-derived authorization. |
 | Retain | TrustPacket, strict schemas, scanners | Structural attribution and bounded inputs are useful defense-in-depth. Keep claims precise: these mitigate untrusted-content risk but do not prove non-interference. |
 | Retain | Deterministic checks plus bounded critic | Binary checks cover properties an LLM judge should not be trusted to score alone; the critic remains useful for semantic failures. |
 | Retain | Governor, replay fixtures, Eval Gym, live harnesses | The layered test shape is sound because rules, model behavior, protocol adapters, and real harness processes fail differently. |
 | Revise | Agent reliability claims | Replace single-run success language with paired abstention, repeated-run `pass^k`, perturbation, and tool-fault evidence. |
 | Revise | MCP OAuth story | Keep PAT/OIDC validation and OpenFGA, but add standard protected-resource discovery and resource/audience binding before claiming full HTTP MCP OAuth conformance. |
-| Revise | Memory model | Active planner memory is appropriately bounded and purgeable. Persistent Yarn/project observations need invalidation, supersession, and stale-memory evaluation before longer-lived personalization expands. |
+| Revise | Memory model | Active planner memory is appropriately bounded and purgeable. Persistent Relay/project observations need invalidation, supersession, and stale-memory evaluation before longer-lived personalization expands. |
 | Revise | Telemetry vocabulary | Preserve useful `yarn.*` operational attributes, while mapping model, agent, tool, and MCP spans onto current OpenTelemetry GenAI semantic conventions. |
 | Remove | Retired retrieval backends from release gates | Production quality gates and comparison tools must exercise the NornicDB runtime. |
 | Remove | Zero-signal baselines and implicit baseline creation | A regression gate without observations is worse than no gate because it creates false confidence. |
@@ -166,7 +166,7 @@ and [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-2
 
 Planner conversation memory is a bounded active-session cache with TTL and an
 explicit purge API; it should not be described as long-term personalization.
-Yarn's session/project observation store can persist useful findings but can
+Relay's session/project observation store can persist useful findings but can
 currently clear only a whole scope. Add observation IDs and states such as
 `active`, `superseded`, and `invalidated`; expose targeted invalidation; record
 replacement lineage; and exclude inactive observations from recall.
@@ -194,7 +194,7 @@ not as a claim that Synesis reproduces its full benchmark today.
 
 ### P1 — Standards-based GenAI telemetry
 
-Yarn has useful OpenTelemetry spans, metrics, and session events, but the custom
+Relay has useful OpenTelemetry spans, metrics, and session events, but the custom
 span vocabulary is not yet mapped to the current GenAI conventions. Add standard
 provider/model/operation, tool-call, agent, and MCP attributes where applicable;
 keep Synesis-specific fields under their existing namespace.
@@ -261,7 +261,7 @@ Research-derived features should enter the platform in this order:
 The audit's focused checks cover:
 
 - Python syntax, Ruff checks, and 7 retrieval-baseline policy tests.
-- All 3,593 Yarn tests, Yarn typecheck, and Yarn build.
+- All 3,593 Relay tests, Relay typecheck, and Relay build.
 - All 562 Planner tests; its wall-clock latency budget was also rerun and
   passed in isolation after a parallel full-suite run introduced CPU contention.
 - All 41 hosted MCP and 27 local MCP package tests, plus hosted/local/shared

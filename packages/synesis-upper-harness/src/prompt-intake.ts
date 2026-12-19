@@ -198,14 +198,22 @@ export function evaluatePromptIntake(input: PromptIntakeInput): PromptIntakeDeci
   };
 }
 
-export function buildPromptIntakeSystemBlock(decision: PromptIntakeDecision): string | null {
-  if (!decision.planning_steered) return null;
+export function buildPromptIntakeSystemBlock(
+  decision: PromptIntakeDecision,
+  options: { planMode?: boolean; guidance?: string[] } = {},
+): string | null {
+  if (!decision.planning_steered && !options.planMode) return null;
   const reasons = decision.reasons.slice(0, 6).join(",");
+  const action = options.planMode ? "plan_mode_requested" : "planning_suggested";
   const lines = [
-    `<synesis_prompt_intake scope="${decision.scope}" action="planning_suggested" source_hash="${decision.source_hash}">`,
-    "This request appears broader than a micro edit. Before coding, suggest creating or approving a short plan, task list, or todos using the client's native task/todo mechanism or a plan file when available.",
-    "Keep this advisory: do not claim planning is mandatory, do not block progress, and if the user declines or explicitly says to proceed, continue normally with small scoped steps.",
-    "Prefer durable task tracking when the client already supports it, but do not require a new workspace file in this turn.",
+    `<synesis_prompt_intake scope="${decision.scope}" action="${action}" source_hash="${decision.source_hash}">`,
+    ...(options.planMode ? [
+      "The user explicitly requested plan mode. Do not perform implementation edits in this turn unless the user explicitly also requested execution.",
+      "Produce or record a concise plan, then stop after the plan/todos or after asking required clarification questions.",
+    ] : [
+      "Keep this advisory. Work in small steps without requiring a plan or approval. Use available project context first. Proceed on reversible assumptions and ask only when an unresolved choice materially changes safety or correctness.",
+    ]),
+    ...(options.guidance ?? []),
     `classifier_reasons=${reasons || "macro"}`,
   ];
   if (decision.custom_style) {

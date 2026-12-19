@@ -117,3 +117,4 @@ export {
   type UpperHarnessDecision,
   type UpperHarnessInput,
 } from "./types.js";
+export { explicitUnknowns } from "./uncertainty.js";

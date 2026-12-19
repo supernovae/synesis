@@ -106,7 +106,7 @@ to prevent evidence from starving the output budget.
 
 ## Role Route Defaults — max_tokens
 
-Model role assignments in the admin Model Registry can include route-level defaults. These defaults are merged into planner/Yarn requests unless a node supplies a more specific value.
+Model role assignments in the admin Model Registry can include route-level defaults. These defaults are merged into planner/Relay requests unless a node supplies a more specific value.
 
 | Role | Typical max_tokens | Role |
 |---|---:|---|
@@ -222,24 +222,24 @@ Quick lookup for where to change each type of limit:
 
 ---
 
-## Yarn (fabric)
+## Relay (fabric)
 
-Yarn's token and tool budgets follow a similar philosophy to the planner — scale
+Relay's token and tool budgets follow a similar philosophy to the planner — scale
 with context, enforce via ledger — but substitute **interaction mode + client
 preset** for task difficulty. Client execution context is documented in
 [docs/clients/SESSION_EXECUTION_CONTEXT.md](clients/SESSION_EXECUTION_CONTEXT.md);
 tool-output reduction and reducer runtime controls are documented in
-[`base/yarn-ts/src/reduction/README.md`](../base/yarn-ts/src/reduction/README.md).
+[`base/relay-ts/src/reduction/README.md`](../base/relay-ts/src/reduction/README.md).
 
 ### Session budget & safety limits
 
 | Setting | Default | Env var | Notes |
 |---|---|---|---|
-| Session max input tokens | 2,000,000 | `SYNESIS_YARN_SESSION_MAX_INPUT_TOKENS` | Cumulative input tokens per session key |
-| Consecutive tool calls (hard) | 15 | `SYNESIS_YARN_CONSECUTIVE_TOOL_CALLS_LIMIT` | Circuit breaker — rejects request |
-| Consecutive tool calls (pivot) | 10 | `SYNESIS_YARN_CONSECUTIVE_TOOL_CALLS_PIVOT` | Soft pivot — injects "stop and explain" prompt |
-| Hard reject after N repeats | 6 | `SYNESIS_YARN_POLICY_HARD_REJECT_AFTER` | Identical-action dedup |
-| Inactivity rotation threshold | 30 min | `SYNESIS_YARN_SESSION_INACTIVITY_ROTATION_MS` | Auto-rotates session key when idle (see below) |
+| Session max input tokens | 2,000,000 | `SYNESIS_RELAY_SESSION_MAX_INPUT_TOKENS` | Cumulative input tokens per session key |
+| Consecutive tool calls (hard) | 15 | `SYNESIS_RELAY_CONSECUTIVE_TOOL_CALLS_LIMIT` | Circuit breaker — rejects request |
+| Consecutive tool calls (pivot) | 10 | `SYNESIS_RELAY_CONSECUTIVE_TOOL_CALLS_PIVOT` | Soft pivot — injects "stop and explain" prompt |
+| Hard reject after N repeats | 6 | `SYNESIS_RELAY_POLICY_HARD_REJECT_AFTER` | Identical-action dedup |
+| Inactivity rotation threshold | 30 min | `SYNESIS_RELAY_SESSION_INACTIVITY_ROTATION_MS` | Auto-rotates session key when idle (see below) |
 
 ### Session lifecycle & inactivity rotation
 
@@ -252,10 +252,10 @@ per conversation.
 single user collapse into `synesis:{uid}:claude-code:_`, accumulating tokens
 across logically unrelated conversations.
 
-**Fix (shipped):** When no explicit conversation ID is present, yarn-ts uses an
+**Fix (shipped):** When no explicit conversation ID is present, relay-ts uses an
 active implicit session alias with a rotation suffix (`...:_:r{timestamp}`).
 The alias is kept in Redis while the conversation is active. If Redis no longer
-has an active alias/session, yarn-ts mints a new rotated key instead of reusing
+has an active alias/session, relay-ts mints a new rotated key instead of reusing
 the bare `synesis:{uid}:{client}:_` key, which prevents old Postgres usage rows
 from being joined to a new local project.
 
@@ -263,7 +263,7 @@ Session records are stored in Redis (4-hour TTL, refreshed on each request) and
 persisted to Postgres via the usage writer for the admin session viewer.
 
 Cross-session continuity bootstrapping is opt-in via
-`SYNESIS_YARN_SESSION_CARRY_FORWARD_BOOTSTRAP_ENABLED=true`. By default, a new
+`SYNESIS_RELAY_SESSION_CARRY_FORWARD_BOOTSTRAP_ENABLED=true`. By default, a new
 implicit session starts clean unless the client resumes with an explicit
 conversation/session identifier.
 

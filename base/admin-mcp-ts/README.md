@@ -29,4 +29,4 @@ The TS-owned catalog includes transition-quality operational tools:
 - `yarn_transition_watch`
 - `yarn_transition_incident_brief`
 
-These call Admin API Yarn telemetry endpoints (including `GET /api/v1/yarn/transition-events`) and keep live debugging workflows available in Admin Assistant without Python-side MCP duplication.
+These call Admin API Relay telemetry endpoints (including `GET /api/v1/yarn/transition-events`) and keep live debugging workflows available in Admin Assistant without Python-side MCP duplication.

@@ -59,13 +59,13 @@ injection risk, but effectiveness varies by model and context shape.
 
 **Evidence:** `packages/synesis-context-trust/src/operational-policy.ts`,
 `base/planner-ts/src/nodes/writer-compose.ts`,
-`base/yarn-ts/src/security/transcript-trust.ts`,
+`base/relay-ts/src/security/transcript-trust.ts`,
 `docs/coder/COMPACTION_SENSITIVITY.md`.
 
 **Acceptance criteria:**
 
 - [x] Add representative prompt-injection regression cases for at least planner
-  writer and Yarn transcript flows.
+  writer and Relay transcript flows.
 - [ ] Record model/family outcomes so operators can see which models are safe for
   stricter trust policies.
 - [x] Document model qualification recommendations in the relevant coder
@@ -75,5 +75,5 @@ injection risk, but effectiveness varies by model and context shape.
 
 ```bash
 npm test -w @synesis/context-trust
-npm test --workspace synesis-yarn-ts -- transcript-trust
+npm test --workspace synesis-relay-ts -- transcript-trust
 ```

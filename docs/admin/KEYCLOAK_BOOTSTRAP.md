@@ -54,7 +54,7 @@ Synesis uses **Keycloak realm roles**, not arbitrary “groups,” for browser S
 | **Open WebUI** (chat) | **`synesis-user`** or **`synesis-admin`** | Deployment sets `OAUTH_ALLOWED_ROLES` to these values. If Keycloak login works but Open WebUI still rejects the user, open **Users → _user_ → Role mapping** in realm **`synesis`** and assign **`synesis-user`**. |
 | **Open WebUI** (in-app admin features) | **`synesis-admin`** | Matches `OAUTH_ADMIN_ROLES` on the WebUI deployment. |
 | **Synesis Admin** (dashboard / API) | **`synesis-admin`** for full platform admin; lesser roles as mapped in the admin API | Same realm role name as WebUI admin; see step 3 above. |
-| **Agent harness OIDC** (Pi, local CLIs, hosted MCP/Yarn bearer auth) | **`synesis-user`**, **`synesis-org-admin`**, or **`synesis-admin`** | Tokens must be issued by realm **`synesis`** for client **`synesis-harness`**. Synesis validates the token signature through Keycloak JWKS before accepting it. |
+| **Agent harness OIDC** (Pi, local CLIs, hosted MCP/Relay bearer auth) | **`synesis-user`**, **`synesis-org-admin`**, or **`synesis-admin`** | Tokens must be issued by realm **`synesis`** for client **`synesis-harness`**. Synesis validates the token signature through Keycloak JWKS before accepting it. |
 
 **Manually created** users in Keycloak may not receive **`synesis-user`** automatically. Assign it explicitly if they cannot complete Open WebUI OAuth.
 
@@ -97,7 +97,7 @@ export SYNESIS_ADMIN_TOKEN='syn-...'
 
 ### Harness OIDC client (`synesis-harness`)
 
-The realm import also creates public client **`synesis-harness`** for non-browser agent harnesses such as Pi, local CLIs, and hosted MCP/Yarn bearer-token auth.
+The realm import also creates public client **`synesis-harness`** for non-browser agent harnesses such as Pi, local CLIs, and hosted MCP/Relay bearer-token auth.
 
 Use these client settings when configuring a harness:
 
@@ -108,7 +108,7 @@ Use these client settings when configuring a harness:
 - **Redirect URIs**: loopback redirects such as `http://127.0.0.1/*` and `http://localhost/*` are allowed by default.
 - **Required token role**: at least one of `synesis-user`, `synesis-org-admin`, or `synesis-admin`.
 
-Yarn and hosted MCP accept these JWTs only when their OIDC issuer env is configured. PATs remain supported and unchanged.
+Relay and hosted MCP accept these JWTs only when their OIDC issuer env is configured. PATs remain supported and unchanged.
 
 ```yaml
 SYNESIS_OIDC_ISSUER_URL: https://<keycloak-host>/realms/synesis

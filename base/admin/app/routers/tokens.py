@@ -6,7 +6,7 @@ storage.  The plaintext token is returned exactly once at creation time.
 
 Each token carries *scopes* that control which service endpoints it may reach:
   - ``model:readonly`` / ``model:readwrite`` → Chat (planner) OpenAI-compatible API
-  - ``coder:readonly`` / ``coder:readwrite`` → Coder (Yarn) OpenAI-compatible API
+  - ``coder:readonly`` / ``coder:readwrite`` → Coder (Relay) OpenAI-compatible API
 
   The ``readwrite`` suffix is accepted for backward compatibility; authorization
   treats ``model:*`` and ``coder:*`` as the same invoke capability as

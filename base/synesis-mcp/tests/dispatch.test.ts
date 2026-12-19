@@ -13,7 +13,7 @@ const auth = {
   tenantIds: [] as string[],
 };
 
-describe("dispatchSynesisTool (shared with Yarn)", () => {
+describe("dispatchSynesisTool (shared with Relay)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

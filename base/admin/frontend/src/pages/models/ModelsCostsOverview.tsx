@@ -171,7 +171,7 @@ export default function ModelsCostsOverview() {
                   )}
                   <div className="pt-2">
                     <Link
-                      to="/yarn"
+                      to="/relay"
                       className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                     >
                       Open Coder overview →

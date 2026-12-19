@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small OpenAI-compatible session harness for Synesis Yarn.
+"""Small OpenAI-compatible session harness for Synesis Relay.
 
 Purpose:
 - Validate multi-turn session continuity independent of opencode behavior
@@ -181,7 +181,7 @@ def main() -> int:
     parser.add_argument(
         "--base-url",
         default=os.environ.get("SYNESIS_YARN_URL", "").strip(),
-        help="Yarn base URL (without /v1 suffix is fine)",
+        help="Relay base URL (without /v1 suffix is fine)",
     )
     parser.add_argument(
         "--token",

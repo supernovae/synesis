@@ -1229,7 +1229,7 @@ export default function TraceDetail() {
         </div>
       )}
 
-      {/* Optimization Pipeline (Yarn per-request ledger) */}
+      {/* Optimization Pipeline (Relay per-request ledger) */}
       {trace.optimization_ledger && (
         <OptimizationLedgerPanel ledger={trace.optimization_ledger} />
       )}

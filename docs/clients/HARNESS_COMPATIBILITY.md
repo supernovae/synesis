@@ -1,6 +1,6 @@
 # Harness compatibility review
 
-Reviewed 2026-09-09. This is compatibility support in Yarn's model API proxy and ACP bridge. It does not install or launch the named clients. Tests exercise the transport, adapter, schema restoration and path contracts; they are not live end-to-end certification of every upstream release.
+Reviewed 2026-09-09. This is compatibility support in Relay's model API proxy and ACP bridge. It does not install or launch the named clients. Tests exercise the transport, adapter, schema restoration and path contracts; they are not live end-to-end certification of every upstream release.
 
 Model-family adaptations are reviewed separately in the [model compatibility guide](../model-compatibility.md). A DeepSeek model is not evidence that the caller is DeepSeek Harness.
 
@@ -22,7 +22,7 @@ No stock client is assumed to emit Synesis-specific fields. Configure them throu
 
 ## Upstream behavior and corresponding handling
 
-| Harness | Checked behavior | Yarn handling |
+| Harness | Checked behavior | Relay handling |
 |---|---|---|
 | Claude Code | Read expects absolute paths. Main-session Bash cwd can persist within permitted directories; subagents and configuration differ. Exports do not persist. | Preserve absolute paths, defer plan state and permissions to the client, avoid universal cwd claims. |
 | Codex CLI | Execution directories, writable roots and approvals are separate controls. | Recognize `codex-cli`/`codex`; follow offered execution tool schema and active policy. |

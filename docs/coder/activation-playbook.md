@@ -1,12 +1,12 @@
-# Yarn Feature Activation Playbook
+# Relay Feature Activation Playbook
 
-Staged rollout guide for Synesis Yarn runtime intelligence features.
+Staged rollout guide for Synesis Relay runtime intelligence features.
 Each stage enables a set of feature flags, with health gates to pass before
 proceeding to the next stage.
 
 ## Prerequisites
 
-- Yarn deployment healthy at `/health` (200 OK)
+- Relay deployment healthy at `/health` (200 OK)
 - `/health/telemetry` endpoint accessible (returns JSON with feature flags, stats, and pool info)
 - Redis reachable for session continuity and diagnostic persistence
 - Admin DB connection pool healthy (check `connectionPools.auth` in telemetry)
@@ -20,8 +20,8 @@ that all downstream intelligence features depend on.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_RECALL_BYPASS_ENABLED` | `true` |
-| `SYNESIS_YARN_RECALL_CONFIDENCE_FLOOR` | `0.6` (default) |
+| `SYNESIS_RELAY_RECALL_BYPASS_ENABLED` | `true` |
+| `SYNESIS_RELAY_RECALL_BYPASS_CONFIDENCE_THRESHOLD` | `0.8` (default) |
 
 ### Health gates
 
@@ -33,7 +33,7 @@ that all downstream intelligence features depend on.
 
 ### Rollback
 
-Set `SYNESIS_YARN_RECALL_BYPASS_ENABLED=false` and restart. Recall engine
+Set `SYNESIS_RELAY_RECALL_BYPASS_ENABLED=false` and restart. Recall engine
 becomes passive — all tool results flow through to the model unchanged.
 
 ---
@@ -45,8 +45,8 @@ verification commands.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_VERIFICATION_PLAN_ENABLED` | `true` |
-| `SYNESIS_YARN_VERIFICATION_MAX_ROUNDS` | `3` (default) |
+| `SYNESIS_RELAY_VERIFICATION_PLAN_ENABLED` | `true` |
+| `SYNESIS_RELAY_VERIFICATION_MAX_ROUNDS` | `3` (default) |
 
 ### Health gates
 
@@ -58,7 +58,7 @@ verification commands.
 
 ### Rollback
 
-Set `SYNESIS_YARN_VERIFICATION_PLAN_ENABLED=false`. Verification loop tracker
+Set `SYNESIS_RELAY_VERIFICATION_PLAN_ENABLED=false`. Verification loop tracker
 still records state but never triggers self-repair suggestions.
 
 ---
@@ -71,10 +71,10 @@ outcomes.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_DECISION_MATRIX_ENABLED` | `true` |
-| `SYNESIS_YARN_DETERMINISTIC_PATH_THRESHOLD` | `0.9` (default) |
-| `SYNESIS_YARN_CONSTRAINED_PATH_THRESHOLD` | `0.5` (default) |
-| `SYNESIS_YARN_ABSTAIN_EVIDENCE_FLOOR` | `0.15` (default) |
+| `SYNESIS_RELAY_DECISION_MATRIX_ENABLED` | `true` |
+| `SYNESIS_RELAY_DETERMINISTIC_PATH_THRESHOLD` | `0.9` (default) |
+| `SYNESIS_RELAY_CONSTRAINED_PATH_THRESHOLD` | `0.5` (default) |
+| `SYNESIS_RELAY_ABSTAIN_EVIDENCE_FLOOR` | `0.15` (default) |
 
 ### Health gates
 
@@ -86,7 +86,7 @@ outcomes.
 
 ### Rollback
 
-Set `SYNESIS_YARN_DECISION_MATRIX_ENABLED=false`. Orchestrator falls back to
+Set `SYNESIS_RELAY_DECISION_MATRIX_ENABLED=false`. Orchestrator falls back to
 stage-only routing without evidence-aware path selection.
 
 ---
@@ -98,8 +98,8 @@ evidence. This injects structured exploration plans into the model context.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_SENSEMAKING_ENABLED` | `true` |
-| `SYNESIS_YARN_SENSEMAKING_GAP_THRESHOLD` | `0.5` (default) |
+| `SYNESIS_RELAY_SENSEMAKING_ENABLED` | `true` |
+| `SYNESIS_RELAY_SENSEMAKING_GAP_THRESHOLD` | `0.5` (default) |
 
 ### Health gates
 
@@ -111,7 +111,7 @@ evidence. This injects structured exploration plans into the model context.
 
 ### Rollback
 
-Set `SYNESIS_YARN_SENSEMAKING_ENABLED=false`. Gap analysis still runs but
+Set `SYNESIS_RELAY_SENSEMAKING_ENABLED=false`. Gap analysis still runs but
 exploration plans are never injected into the model context.
 
 ---
@@ -122,7 +122,7 @@ Enable the deterministic policy engine and governance constitution evaluation.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_GOVERNANCE_ENABLED` | `true` |
+| `SYNESIS_RELAY_GOVERNANCE_ENABLED` | `true` |
 
 ### Health gates
 
@@ -134,7 +134,7 @@ Enable the deterministic policy engine and governance constitution evaluation.
 
 ### Rollback
 
-Set `SYNESIS_YARN_GOVERNANCE_ENABLED=false`. Policy engine returns empty
+Set `SYNESIS_RELAY_GOVERNANCE_ENABLED=false`. Policy engine returns empty
 matched rules and no injections occur.
 
 ---
@@ -145,9 +145,9 @@ Enable diagnostic persistence to Redis and OpenTelemetry tracing.
 
 | Flag | Value |
 |------|-------|
-| `SYNESIS_YARN_DIAGNOSTIC_PERSISTENCE_ENABLED` | `true` |
-| `SYNESIS_YARN_DIAGNOSTIC_REDIS_TTL_S` | `86400` (default, 24h) |
-| `SYNESIS_YARN_OTEL_ENABLED` | `true` |
+| `SYNESIS_RELAY_DIAGNOSTIC_PERSISTENCE_ENABLED` | `true` |
+| `SYNESIS_RELAY_DIAGNOSTIC_REDIS_TTL_S` | `86400` (default, 24h) |
+| `SYNESIS_RELAY_OTEL_ENABLED` | `true` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `<your collector OTLP HTTP URL>` (e.g. `http://otel-collector:4318/v1/traces` — Synesis uses **OTLP/HTTP protobuf** via OpenTelemetry JS SDK 2.x; see [`docs/development/TESTING.md`](../development/TESTING.md)) |
 
 ### Health gates
@@ -160,8 +160,8 @@ Enable diagnostic persistence to Redis and OpenTelemetry tracing.
 
 ### Rollback
 
-Set `SYNESIS_YARN_DIAGNOSTIC_PERSISTENCE_ENABLED=false` and/or
-`SYNESIS_YARN_OTEL_ENABLED=false`. Diagnostic ring buffer still works
+Set `SYNESIS_RELAY_DIAGNOSTIC_PERSISTENCE_ENABLED=false` and/or
+`SYNESIS_RELAY_OTEL_ENABLED=false`. Diagnostic ring buffer still works
 in-memory; OTEL spans become no-ops.
 
 ---
@@ -196,8 +196,8 @@ Enable compositional pattern prefetch for code generation tasks.
 ### Flags
 
 ```env
-SYNESIS_YARN_PATTERN_RECALL_ENABLED=true
-SYNESIS_YARN_PATTERN_USAGE_FEEDBACK_ENABLED=true
+SYNESIS_RELAY_PATTERN_RECALL_ENABLED=true
+SYNESIS_RELAY_PATTERN_USAGE_FEEDBACK_ENABLED=true
 ```
 
 ### Prerequisites
@@ -216,7 +216,7 @@ SYNESIS_YARN_PATTERN_USAGE_FEEDBACK_ENABLED=true
 
 ### Rollback
 
-Set `SYNESIS_YARN_PATTERN_RECALL_ENABLED=false` — composition detection stops, normal evidence pipeline handles all requests.
+Set `SYNESIS_RELAY_PATTERN_RECALL_ENABLED=false` — composition detection stops, normal evidence pipeline handles all requests.
 
 ## Telemetry Reference
 

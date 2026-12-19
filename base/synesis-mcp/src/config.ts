@@ -14,7 +14,7 @@ const EnvSchema = z.object({
     "http://synesis-planner-ts.synesis-planner.svc.cluster.local:8080",
   ),
   SYNESIS_INTERNAL_SERVICE_TOKEN: z.string().default(""),
-  /** PAT validation (same DB as Yarn admin) */
+  /** PAT validation (same DB as Relay admin) */
   SYNESIS_ADMIN_DB_URL: z.string().optional(),
   SYNESIS_PAT_PEPPER: z.string().default(""),
   SYNESIS_OIDC_ISSUER_URL: z.string().default(""),
@@ -29,7 +29,7 @@ const EnvSchema = z.object({
   SYNESIS_DB_POOL_MAX: z.coerce.number().default(4),
   SYNESIS_DB_POOL_IDLE_MS: z.coerce.number().default(10_000),
   SYNESIS_DB_POOL_CONN_TIMEOUT_MS: z.coerce.number().default(5_000),
-  /** OpenFGA — same env as Yarn; reuse yarn_endpoint:completions for policy parity */
+  /** OpenFGA — same env as Relay; reuse yarn_endpoint:completions for policy parity */
   SYNESIS_OPENFGA_API_URL: z.string().optional(),
   SYNESIS_OPENFGA_STORE_ID: z.string().optional(),
   SYNESIS_OPENFGA_AUTH_TOKEN: z.string().optional(),

@@ -1,4 +1,4 @@
-"""Unit tests for Yarn reducer snapshot rollups."""
+"""Unit tests for Relay reducer snapshot rollups."""
 
 from __future__ import annotations
 
