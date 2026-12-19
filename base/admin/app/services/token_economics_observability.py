@@ -1,4 +1,4 @@
-"""Rollups for Yarn token-economics and cache-policy telemetry events."""
+"""Rollups for Relay token-economics and cache-policy telemetry events."""
 
 from __future__ import annotations
 

@@ -31,7 +31,7 @@ Current feature references:
 
 | Area | Canonical docs |
 |------|----------------|
-| Validation normalization and reducers | [`base/yarn-ts/src/reduction/README.md`](../../base/yarn-ts/src/reduction/README.md) |
+| Validation normalization and reducers | [`base/relay-ts/src/reduction/README.md`](../../base/relay-ts/src/reduction/README.md) |
 | Context, manifest, recall, and structural index | [`docs/coder/context-and-recall-architecture.md`](../coder/context-and-recall-architecture.md) |
 | Model routing and phase policy | [`docs/coder/model-routing-and-adaptive-complexity.md`](../coder/model-routing-and-adaptive-complexity.md) |
 | Governor and safety controls | [`docs/coder/GOVERNOR_HARNESS.md`](../coder/GOVERNOR_HARNESS.md), [`docs/coder/GOVERNOR_PAUSE_ENVELOPE.md`](../coder/GOVERNOR_PAUSE_ENVELOPE.md) |

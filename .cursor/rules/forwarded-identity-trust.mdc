@@ -10,7 +10,7 @@ PATs (`syn-…`) carry their own identity from the admin database and bypass for
 
 | Token | Purpose | Grants identity trust |
 |-------|---------|----------------------|
-| `internal_service_token(s)` | Service-to-service auth (Open WebUI → planner, Yarn → planner) | **Yes** — forwarded `x-openwebui-*` and `x-synesis-org-*` headers are trusted |
+| `internal_service_token(s)` | Service-to-service auth (Open WebUI → planner, Relay → planner) | **Yes** — forwarded `x-openwebui-*` and `x-synesis-org-*` headers are trusted |
 | `model_api_key` | Outbound auth to LiteLLM / model endpoints | **No** (unless `trust_model_api_key_for_forwarded_identity=True`, which is insecure) |
 | PAT (`syn-…`) | End-user personal access token | **No** — identity comes from the `personal_access_tokens` DB row |
 
@@ -35,7 +35,7 @@ SYNESIS_INTERNAL_SERVICE_TOKEN=<from synesis-internal-service-auth secret>
 
 - `test_forwarded_identity_auth.py` — 18 tests covering the full auth matrix
 - `_audit_identity_trust_config()` — startup warnings for insecure configurations
-- Yarn escalation bridge sends `Authorization: Bearer {internal_service_token}` via `planner_internal_token` config
+- Relay escalation bridge sends `Authorization: Bearer {internal_service_token}` via `planner_internal_token` config
 
 ## When modifying auth
 

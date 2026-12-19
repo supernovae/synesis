@@ -230,6 +230,6 @@ async def usage_summary_unified(
     since_hours: int = Query(24, ge=1, le=720),
     user: UserInfo = Depends(get_current_user),
 ):
-    """Pipeline metering + optional Yarn totals (org_admin+); glossary for UI."""
+    """Pipeline metering + optional Relay totals (org_admin+); glossary for UI."""
     _ensure_org_observability(user)
     return await get_summary_unified(user=user, since_hours=since_hours)

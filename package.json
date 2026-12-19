@@ -2,7 +2,7 @@
   "name": "synesis",
   "private": true,
   "scripts": {
-    "lint": "eslint packages base/yarn-ts base/planner-ts base/synesis-mcp base/admin-mcp-ts base/vision-worker"
+    "lint": "eslint packages base/relay-ts base/planner-ts base/synesis-mcp base/admin-mcp-ts base/vision-worker"
   },
   "optionalDependencies": {
     "@rolldown/binding-linux-x64-gnu": "1.5.0"
@@ -10,7 +10,7 @@
   "workspaces": [
     "packages/*",
     "base/planner-ts",
-    "base/yarn-ts",
+    "base/relay-ts",
     "base/synesis-mcp",
     "base/admin-mcp-ts"
   ],

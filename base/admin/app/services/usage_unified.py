@@ -1,4 +1,4 @@
-"""Unified usage summary (planner_usage_log + optional admin-only trace fallback + Yarn)."""
+"""Unified usage summary (planner_usage_log + optional admin-only trace fallback + Relay)."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ async def get_summary_unified(
     user: UserInfo,
     since_hours: int = 24,
 ) -> dict[str, Any]:
-    """Pipeline metering (planner_usage_log) and optional Yarn totals."""
+    """Pipeline metering (planner_usage_log) and optional Relay totals."""
     scope = trace_scope_filters(user)
     scope_user_id = scope.get("user_id", "") or ""
     scope_org_id = scope.get("org_id", "") or ""
@@ -97,7 +97,7 @@ async def get_summary_unified(
         },
         "glossary": {
             "price": "Configured $/M rates x tokens; pipeline from planner_usage_log when available.",
-            "yarn": "IDE/Yarn path (yarn_usage_log), separate from planner-ts pipeline.",
+            "yarn": "IDE/Relay path (yarn_usage_log), separate from planner-ts pipeline.",
         },
     }
     if include_provider_actual:
@@ -132,7 +132,7 @@ async def get_summary_unified(
         "planner_price_usd": round(pipeline_price, 4),
         "yarn_price_usd": round(yarn_price, 4),
         "total_price_usd": round(pipeline_price + yarn_price, 4),
-        "note": "Pipeline = planner_usage_log; Yarn = yarn_usage_log. User/org views use configured usage price. No double-count.",
+        "note": "Pipeline = planner_usage_log; Relay = yarn_usage_log. User/org views use configured usage price. No double-count.",
     }
     if include_provider_actual:
         spend.update(

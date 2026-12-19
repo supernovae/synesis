@@ -295,7 +295,7 @@ async def list_role_assignments(_user: UserInfo = Depends(require_org_admin)):
 async def list_role_assignments_internal(
     _principal: ServicePrincipal | UserInfo = Depends(require_service_or_platform_admin),
 ):
-    """Internal service read path for role assignments (Yarn tier polling)."""
+    """Internal service read path for role assignments (Relay tier polling)."""
     return {"roles": await get_role_assignments()}
 
 
@@ -958,7 +958,7 @@ async def active_costs(_user: UserInfo = Depends(require_org_admin)):
 async def active_costs_internal(
     _principal: ServicePrincipal | UserInfo = Depends(require_service_or_platform_admin),
 ):
-    """Internal service read path for active-role costs (Yarn tier polling)."""
+    """Internal service read path for active-role costs (Relay tier polling)."""
     return {"costs": await _build_active_cost_rows()}
 
 

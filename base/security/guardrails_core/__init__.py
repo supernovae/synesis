@@ -1,4 +1,4 @@
-"""Synesis guardrails core — shared security layer for Planner and Yarn."""
+"""Synesis guardrails core — shared security layer for Planner and Relay."""
 
 from .pipeline import scan_batch, scan_input, scan_output
 from .policy import default_severity

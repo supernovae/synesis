@@ -236,7 +236,7 @@ async def execute_run(
     run_id: str,
     _user: UserInfo = Depends(require_admin),
 ):
-    """Execute a Testing Labs run: replay prompts from traces against Yarn."""
+    """Execute a Testing Labs run: replay prompts from traces against Relay."""
     result = await testing_labs_engine.execute_run(run_id, _YARN_URL)
     if result.get("error"):
         err_text = str(result.get("error") or "")

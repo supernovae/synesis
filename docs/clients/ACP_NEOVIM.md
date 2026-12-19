@@ -1,6 +1,6 @@
 # Synesis + Neovim (Avante / CodeCompanion + ACP)
 
-Neovim plugins such as **Avante.nvim** or **CodeCompanion.nvim** can integrate with **Agent Client Protocol** agents when configured to spawn an external process. Use **`synesis-yarn-acp`** to route that traffic to **Synesis coder** (`yarn-ts`).
+Neovim plugins such as **Avante.nvim** or **CodeCompanion.nvim** can integrate with **Agent Client Protocol** agents when configured to spawn an external process. Use **`synesis-relay-acp`** to route that traffic to **Synesis coder** (`relay-ts`).
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@ Neovim plugins such as **Avante.nvim** or **CodeCompanion.nvim** can integrate w
 ## Build the bridge
 
 ```bash
-cd base/yarn-ts && npm install && npm run build
+cd base/relay-ts && npm install && npm run build
 ```
 
 ## Plugin configuration (conceptual)
@@ -22,11 +22,11 @@ Exact Lua keys differ by plugin; the pattern is:
 -- Example shape only — replace with your plugin's actual option names
 agent = {
   command = "node",
-  args = { "/absolute/path/to/synesis/base/yarn-ts/dist/acp/synesis-yarn-acp.js" },
+  args = { "/absolute/path/to/synesis/base/relay-ts/dist/acp/synesis-relay-acp.js" },
   env = {
-    SYNESIS_YARN_URL = "https://coder.example.com",
-    SYNESIS_YARN_TOKEN = os.getenv("SYNESIS_YARN_TOKEN"),
-    SYNESIS_YARN_MODEL = "synesis-core",
+    SYNESIS_RELAY_URL = "https://coder.example.com",
+    SYNESIS_RELAY_TOKEN = os.getenv("SYNESIS_RELAY_TOKEN"),
+    SYNESIS_RELAY_MODEL = "synesis-core",
   },
 }
 ```
@@ -34,7 +34,7 @@ agent = {
 Prefer reading the token from the environment rather than committing secrets:
 
 ```bash
-export SYNESIS_YARN_TOKEN="your-pat"
+export SYNESIS_RELAY_TOKEN="your-pat"
 ```
 
 ## Experience
@@ -46,5 +46,5 @@ export SYNESIS_YARN_TOKEN="your-pat"
 ## Troubleshooting
 
 - **Spawn failed**: Check `node` path inside Neovim’s environment (GUI apps on macOS may not inherit shell `PATH`; use full paths).
-- **Blank responses**: Verify `SYNESIS_YARN_URL` has no trailing slash and includes `https://`.
+- **Blank responses**: Verify `SYNESIS_RELAY_URL` has no trailing slash and includes `https://`.
 - **Logs**: Run the bridge manually in a terminal with the same env to see stderr.

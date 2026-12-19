@@ -12,6 +12,7 @@
  *   Woods & Hollnagel (2006) JCS: expose partial understanding, invite refinement
  */
 
+import { explicitUnknowns } from "@synesis/upper-harness";
 import { z } from "zod";
 import { chatCompletion, isLlmAvailable, ZERO_USAGE, type LlmUsage } from "../llm/client.js";
 import { validateWithRepair } from "../validation/json-repair.js";
@@ -107,60 +108,17 @@ export function isClarificationWaiver(text: string): boolean {
   return WAIVER_PATTERNS.test(text.trim());
 }
 
-function normalizeGapText(value: string): string {
-  return value
-    .replace(/^[-*]\s*/, "")
-    .replace(/^whether\s+/i, "")
-    .replace(/[?.]+$/g, "")
-    .trim();
-}
-
 function questionForExplicitUnknown(item: string): string {
-  const normalized = normalizeGapText(item);
-  return `What should I assume about ${normalized}, and what constraints or tradeoffs should drive that choice?`;
-}
-
-function explicitUnknownBlock(text: string): string[] {
-  const lines = text.split(/\r?\n/);
-  const blocks: string[] = [];
-  let capturing = false;
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (/^(?:i\s+am\s+not\s+sure|i'?m\s+not\s+sure|unknowns?|open\s+questions?|unclear)\s+(?:about|include)?\s*:?$/i.test(line)) {
-      capturing = true;
-      continue;
-    }
-    if (!capturing) continue;
-    if (!line) {
-      if (blocks.length > 0) break;
-      continue;
-    }
-    if (/^[-*]\s+/.test(line)) {
-      blocks.push(line);
-      continue;
-    }
-    if (blocks.length > 0) break;
-  }
-  return blocks;
+  return `What should I assume about ${item}, and what constraints or tradeoffs should drive that choice?`;
 }
 
 export function detectExplicitUncertaintyGaps(text: string): MaterialGap[] {
-  const items = explicitUnknownBlock(text)
-    .map(normalizeGapText)
-    .filter((item) => item.length >= 8)
-    .slice(0, EXPLICIT_UNCERTAINTY_GAP_LIMIT);
+  const items = explicitUnknowns(text).slice(0, EXPLICIT_UNCERTAINTY_GAP_LIMIT);
   return items.map((item) => ({
     missing_information: item,
     impact_on_outcome: "The user explicitly marked this as uncertain; choosing incorrectly can materially change the recommendation.",
     suggested_question: questionForExplicitUnknown(item),
   }));
-}
-
-function explicitUncertaintyCount(text: string): number {
-  return explicitUnknownBlock(text)
-    .map(normalizeGapText)
-    .filter((item) => item.length >= 8)
-    .length;
 }
 
 function isArchitectureRequest(state: GraphState): boolean {
@@ -381,7 +339,7 @@ export function shouldClarify(
   const ambiguityLevel = ambiguity?.ambiguity_level ?? 0;
   const materialGapCount = ambiguity?.material_gaps.length ?? 0;
   const canProceed = ambiguity?.can_proceed_without_clarification ?? true;
-  const explicitGapCount = explicitUncertaintyCount(state.task_description ?? "");
+  const explicitGapCount = explicitUnknowns(state.task_description ?? "").length;
 
   const taxonomy = (state.taxonomy_metadata ?? {}) as Record<string, unknown>;
   const controls = (taxonomy.output_controls ?? {}) as Record<string, unknown>;
@@ -423,7 +381,7 @@ function buildClarificationQuestion(
   const assumptionQuestions = assumptionLoadClarificationRequired(state, plan)
     ? materialAssumptions(plan).slice(0, EXPANDED_CLARIFICATION_QUESTION_LIMIT).map(questionForAssumption)
     : [];
-  const explicitCount = explicitUncertaintyCount(state.task_description ?? "");
+  const explicitCount = explicitUnknowns(state.task_description ?? "").length;
   const shouldOfferScopingBrief = explicitCount >= BROAD_SCOPING_UNCERTAINTY_THRESHOLD;
 
   const parts: string[] = [

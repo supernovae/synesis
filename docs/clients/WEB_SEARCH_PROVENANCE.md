@@ -1,6 +1,6 @@
 # Web Search Provenance Runbook
 
-This runbook describes how `synesis_web_search` attribution flows across Planner, Yarn, MCP, and Admin.
+This runbook describes how `synesis_web_search` attribution flows across Planner, Relay, MCP, and Admin.
 
 ## Contract
 
@@ -42,7 +42,7 @@ The Admin `web_search_log` rows now include:
 
 ## Cross-Service Correlation
 
-1. Start with a `request_id` or `trace_id` from Yarn/Planner logs.
+1. Start with a `request_id` or `trace_id` from Relay/Planner logs.
 2. Filter Admin web search log by `request_id` or `trace_id`.
 3. Validate source path with `source_surface`:
    - `yarn_chat` for in-chat tool use
@@ -61,9 +61,9 @@ The reference deployment wires this from the `synesis-admin-db-url` secret (`adm
 
 **Synesis-backed web search** is exposed as MCP tools **`synesis_web_search`** and **`web_search`** (same handler). Typical paths:
 
-- **Streamable MCP** (`synesis-mcp`) or **Yarn** `POST /v1/mcp/tools/call` — attribution defaults include `source_surface: yarn_mcp_http` unless the client passes overrides.
-- **OpenAI-compatible chat** on Yarn: when `SYNESIS_YARN_WEB_SEARCH_ENABLED` is true and the request is **non-streaming**, Yarn can inject `synesis_web_search` and execute a server-side tool loop (Planner → SearXNG).
+- **Streamable MCP** (`synesis-mcp`) or **Relay** `POST /v1/mcp/tools/call` — attribution defaults include `source_surface: yarn_mcp_http` unless the client passes overrides.
+- **OpenAI-compatible chat** on Relay: when `SYNESIS_RELAY_WEB_SEARCH_ENABLED` is true and the request is **non-streaming**, Relay can inject `synesis_web_search` and execute a server-side tool loop (Planner → SearXNG).
 
-The **Anthropic `POST /v1/messages`** path on Yarn does **not** currently inject or execute server-side `synesis_web_search` (no tool-result loop there). For SearXNG-backed search from Claude Code over HTTPS, configure **MCP** so the model calls `synesis_web_search` / `web_search`, or use the OpenAI chat path where server-side web search is enabled.
+The **Anthropic `POST /v1/messages`** path on Relay does **not** currently inject or execute server-side `synesis_web_search` (no tool-result loop there). For SearXNG-backed search from Claude Code over HTTPS, configure **MCP** so the model calls `synesis_web_search` / `web_search`, or use the OpenAI chat path where server-side web search is enabled.
 
 See also [Claude Code with Synesis Coder](CLAUDECODE.md) (MCP vs tool-search policy) and [HTTPS-first clients](ACP_HTTP_CLIENTS.md).

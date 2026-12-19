@@ -289,5 +289,5 @@ curl "$ADMIN_URL/api/v1/rag/review?status=flagged&sort=freshness" \
 2. **Postgres for operational feedback** — traces, gaps, benchmarks, snapshots; files are bootstrap/CI only.
 3. **DRY APIs** — Prefer one JSON shape for scorecards in DB and file import.
 4. **No silent mismatch** — List vs detail both resolved (snapshot fallback added for domain detail when audit JSON absent).
-5. **Shared scoring** — Freshness and trust scoring live in `@synesis/context-trust` so all consumers (planner, admin, future Yarn MCP) use identical formulas.
+5. **Shared scoring** — Freshness and trust scoring live in `@synesis/context-trust` so all consumers (planner, admin, future Relay MCP) use identical formulas.
 6. **Attribution end-to-end** — Every evidence source carries `AttributionV1` from ingestion through retrieval to LLM prompt, enabling full traceability.

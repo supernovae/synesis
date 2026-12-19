@@ -1,17 +1,17 @@
 # Optional second-stage prompt-injection scorer
 
-Planner and Yarn can asynchronously send untrusted user/tool text to a configured HTTP classifier and emit the result through the existing Admin security-event pipeline. No scorer is called unless `SYNESIS_INJECTION_SCORER_URL` is set, and results do not change deterministic block/reduce decisions.
+Planner and Relay can asynchronously send untrusted user/tool text to a configured HTTP classifier and emit the result through the existing Admin security-event pipeline. No scorer is called unless `SYNESIS_INJECTION_SCORER_URL` is set, and results do not change deterministic block/reduce decisions.
 
 ## Goals
 
 - Add semantic detection for novel or obfuscated attacks that deterministic patterns miss.
-- Preserve zero default latency and keep model dependencies out of Planner/Yarn images.
+- Preserve zero default latency and keep model dependencies out of Planner/Relay images.
 
 ## Non-goals
 
 - Replacing regex scanning as the first line of defense (deterministic, fast, auditable).
 - Coupling mitigation decisions to a fallible remote classifier.
-- Loading `transformers` / `torch` inside Planner or Yarn.
+- Loading `transformers` / `torch` inside Planner or Relay.
 
 ## Selected classifier
 
@@ -21,7 +21,7 @@ The endpoint receives `POST {"inputs":"..."}` and must return a Hugging Face tex
 
 ## Configuration
 
-The same variables apply to Planner and Yarn:
+The same variables apply to Planner and Relay:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|

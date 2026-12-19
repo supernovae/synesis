@@ -4,7 +4,7 @@
 
 This document is the coder-facing reference for how Synesis knowledge is built,
 stored, searched, and exposed to agents. It covers the current NornicDB content
-graph, SynPack v2 bundles, Admin queue ingestion, and planner/Yarn/MCP search
+graph, SynPack v2 bundles, Admin queue ingestion, and planner/Relay/MCP search
 paths.
 
 ## Current Baseline
@@ -15,7 +15,7 @@ paths.
 - Language-pack builder: [`base/rag/indexer/app/language_pack.py`](../../base/rag/indexer/app/language_pack.py)
 - Planner retrieval client: [`base/planner-ts/src/retrieval/rag-client.ts`](../../base/planner-ts/src/retrieval/rag-client.ts)
 - Planner knowledge routes: [`base/planner-ts/src/app.ts`](../../base/planner-ts/src/app.ts)
-- MCP/Yarn search tool schemas: [`packages/synesis-mcp-tools/src/knowledge-schemas.ts`](../../packages/synesis-mcp-tools/src/knowledge-schemas.ts), [`base/yarn-ts/src/state/knowledge-search.ts`](../../base/yarn-ts/src/state/knowledge-search.ts)
+- MCP/Relay search tool schemas: [`packages/synesis-mcp-tools/src/knowledge-schemas.ts`](../../packages/synesis-mcp-tools/src/knowledge-schemas.ts), [`base/relay-ts/src/state/knowledge-search.ts`](../../base/relay-ts/src/state/knowledge-search.ts)
 
 Current content graph schema version: **v20**.
 
@@ -220,7 +220,7 @@ manuals, migration notes, or conceptual documentation that may explain the code.
 
 ## Search Filters
 
-Supported planner/MCP/Yarn filters include:
+Supported planner/MCP/Relay filters include:
 
 | Filter group | Fields |
 |---|---|
@@ -302,7 +302,7 @@ Admin queue item / SynPack catalog job
   -> deterministic edge upsert
   -> schema sync / quality and review surfaces
 
-Planner / MCP / Yarn
+Planner / MCP / Relay
   -> validate request and derive trusted scope
   -> optional pack resolution
   -> vector seed search + Cypher metadata/auth filters
@@ -323,7 +323,7 @@ Any retrieval-visible schema or search behavior change must update:
    prompt schemas, quality reports, and import validation.
 4. **Planner retrieval**: `rag-client.ts`, `types.ts`, `metadata-filter.ts`,
    app route mapping, auth/scope handling, and retrieval tests.
-5. **MCP/Yarn tools**: `packages/synesis-mcp-tools`, Yarn knowledge-search
+5. **MCP/Relay tools**: `packages/synesis-mcp-tools`, Relay knowledge-search
    schemas/descriptions, and any tool guidance.
 6. **Admin**: corpus schema display, content-pack install, review/quality pages,
    schema sync, retrieval eval surfaces.

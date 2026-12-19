@@ -1,4 +1,4 @@
-"""Roll up Yarn reducer telemetry snapshots into deltas and cumulative totals."""
+"""Roll up Relay reducer telemetry snapshots into deltas and cumulative totals."""
 
 from __future__ import annotations
 

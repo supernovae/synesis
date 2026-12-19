@@ -81,16 +81,16 @@ const ConstitutionDetail = lazy(() => import("./pages/governance/ConstitutionDet
 const PolicyList = lazy(() => import("./pages/governance/PolicyList"));
 const EffectiveView = lazy(() => import("./pages/governance/EffectiveView"));
 
-const YarnOverview = lazy(() => import("./pages/yarn/YarnOverview"));
-const YarnSessions = lazy(() => import("./pages/yarn/YarnSessions"));
-const YarnSessionDetail = lazy(() => import("./pages/yarn/YarnSessionDetail"));
-const YarnReducers = lazy(() => import("./pages/yarn/YarnReducers"));
-const YarnEvents = lazy(() => import("./pages/yarn/YarnEvents"));
-const YarnPerformance = lazy(() => import("./pages/yarn/YarnPerformance"));
-const ModelArchitecture = lazy(() => import("./pages/yarn/ModelArchitecture"));
-const YarnVerification = lazy(() => import("./pages/yarn/YarnVerification"));
-const YarnTransitionCalibration = lazy(() => import("./pages/yarn/YarnTransitionCalibration"));
-const LanguagePacks = lazy(() => import("./pages/yarn/LanguagePacks"));
+const RelayOverview = lazy(() => import("./pages/relay/RelayOverview"));
+const RelaySessions = lazy(() => import("./pages/relay/RelaySessions"));
+const RelaySessionDetail = lazy(() => import("./pages/relay/RelaySessionDetail"));
+const RelayReducers = lazy(() => import("./pages/relay/RelayReducers"));
+const RelayEvents = lazy(() => import("./pages/relay/RelayEvents"));
+const RelayPerformance = lazy(() => import("./pages/relay/RelayPerformance"));
+const ModelArchitecture = lazy(() => import("./pages/relay/ModelArchitecture"));
+const RelayVerification = lazy(() => import("./pages/relay/RelayVerification"));
+const RelayTransitionCalibration = lazy(() => import("./pages/relay/RelayTransitionCalibration"));
+const LanguagePacks = lazy(() => import("./pages/relay/LanguagePacks"));
 
 export const router = createBrowserRouter([
   {
@@ -245,16 +245,18 @@ export const router = createBrowserRouter([
       { path: "governance/policies", element: <PolicyList /> },
       { path: "governance/effective", element: <EffectiveView /> },
 
-      { path: "yarn", element: <YarnOverview /> },
-      { path: "yarn/sessions", element: <YarnSessions /> },
-      { path: "yarn/sessions/:sessionKey", element: <YarnSessionDetail /> },
-      { path: "yarn/reducers", element: <YarnReducers /> },
-      { path: "yarn/events", element: <YarnEvents /> },
-      { path: "yarn/performance", element: <YarnPerformance /> },
-      { path: "yarn/model-architecture", element: <ModelArchitecture /> },
-      { path: "yarn/verification", element: <YarnVerification /> },
-      { path: "yarn/transition-calibration", element: <YarnTransitionCalibration /> },
-      { path: "yarn/language-packs", element: <LanguagePacks /> },
+      ...["relay", "yarn"].flatMap((root) => [
+        { path: root, element: <RelayOverview /> },
+        { path: `${root}/sessions`, element: <RelaySessions /> },
+        { path: `${root}/sessions/:sessionKey`, element: <RelaySessionDetail /> },
+        { path: `${root}/reducers`, element: <RelayReducers /> },
+        { path: `${root}/events`, element: <RelayEvents /> },
+        { path: `${root}/performance`, element: <RelayPerformance /> },
+        { path: `${root}/model-architecture`, element: <ModelArchitecture /> },
+        { path: `${root}/verification`, element: <RelayVerification /> },
+        { path: `${root}/transition-calibration`, element: <RelayTransitionCalibration /> },
+        { path: `${root}/language-packs`, element: <LanguagePacks /> },
+      ]),
 
       { path: "account", element: <AccountHome /> },
       { path: "account/tokens", element: <ApiTokens /> },

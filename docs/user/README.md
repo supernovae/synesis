@@ -14,7 +14,7 @@ Connect your IDE, terminal, or chat client to Synesis.
 |--------|----------|-------|
 | Open WebUI | OpenAI Chat Completions | Built-in; login via Keycloak |
 | Cursor / VS Code | OpenAI Chat Completions | Set `OPENAI_API_BASE` and `OPENAI_API_KEY` (PAT) |
-| Claude Code | Anthropic Messages | Configure Yarn endpoint as provider |
+| Claude Code | Anthropic Messages | Configure Relay endpoint as provider |
 | Codex CLI | OpenAI Chat Completions | `export OPENAI_API_BASE=<yarn-url>/v1` |
 | MCP clients | Streamable HTTP | Connect to `<mcp-url>/mcp` with PAT as Bearer |
 
@@ -28,7 +28,7 @@ All API calls require a Bearer token. Use either:
 Tokens without explicit scopes are denied by default. Request appropriate scopes from your admin:
 
 - `model:readonly` — chat completions
-- `coder:execute` — Yarn coding endpoints
+- `coder:execute` — Relay coding endpoints
 - `chat:read` — read-only chat access
 
 ## Rate limits

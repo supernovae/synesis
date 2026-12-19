@@ -17,7 +17,7 @@ Network policies are defense-in-depth, not the sole security boundary.
 **`base/security/synesis_service_auth.py`** — stdlib-only, zero dependencies.
 
 - For Python app images (admin): import from venv or PYTHONPATH
-- For TS services (planner-ts, yarn-ts): use `@synesis/context-trust` package or equivalent
+- For TS services (planner-ts, relay-ts): use `@synesis/context-trust` package or equivalent
 - For minimal images (sandbox, warm pool): COPY into the image at build time
 - Never reimplement token checking or HMAC signing ad-hoc — use this module
 
@@ -36,7 +36,7 @@ Network policies are defense-in-depth, not the sole security boundary.
 
 | Service | Tier | Server-side check | Client-side auth |
 |---------|------|-------------------|------------------|
-| Planner (`/v1/chat/completions`) | 1 | `_is_trusted_service_bearer()` in `main.py` | Open WebUI / Yarn send Bearer |
+| Planner (`/v1/chat/completions`) | 1 | `_is_trusted_service_bearer()` in `main.py` | Open WebUI / Relay send Bearer |
 | Admin (internal endpoints) | 1 | `require_service_or_platform_admin()` in `internal_auth.py` | Indexer / workers send Bearer + `x-synesis-service-name` |
 | Warm pool (`/execute`) | 2 | `verify_request()` in `warm_server.py` | Planner uses `sandbox_auth.sign_sandbox_request()` |
 

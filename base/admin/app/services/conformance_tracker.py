@@ -1,4 +1,4 @@
-"""Conformance tracking: scrape Yarn telemetry and aggregate trace metrics into durable rollups."""
+"""Conformance tracking: scrape Relay telemetry and aggregate trace metrics into durable rollups."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def _yarn_url() -> str:
 
 
 async def scrape_yarn_telemetry() -> dict[str, Any]:
-    """Scrape Yarn /health/telemetry and store conformance rollups.
+    """Scrape Relay /health/telemetry and store conformance rollups.
 
     Returns summary of what was stored.
     """

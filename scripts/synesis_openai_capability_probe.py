@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # ruff: noqa: S310 — deliberate urllib calls to operator-supplied HTTP(S) URLs.
-"""Probe Synesis planner (and optionally Yarn) for OpenAI-compatible surface area.
+"""Probe Synesis planner (and optionally Relay) for OpenAI-compatible surface area.
 
 This is a **gap-awareness** tool, not a CI gate. It checks documented shapes
 (``/v1/models`` per OpenAI Model object; non-stream chat ``usage`` keys).
 
 Environment:
   SYNESIS_PROBE_PLANNER_URL   Base URL (default http://127.0.0.1:8000)
-  SYNESIS_PROBE_YARN_URL      Optional second base (e.g. Yarn OpenAI port)
+  SYNESIS_PROBE_YARN_URL      Optional second base (e.g. Relay OpenAI port)
   SYNESIS_TEST_PAT_TOKEN      Preferred PAT for /v1 (CI; user-space)
   SYNESIS_PROBE_TOKEN         Fallback Bearer (PAT); chat checks skip if unset
 
@@ -15,7 +15,7 @@ Exit code: 0 unless ``--strict`` and any check fails.
 
 Open Harness (https://github.com/jeffrschneider/OpenHarness) conformance tests
 target **Open Harness MAPI adapters** (Claude Code, Goose, …), not arbitrary
-OpenAI ``/v1`` URLs — use this script for planner/Yarn HTTP checks.
+OpenAI ``/v1`` URLs — use this script for planner/Relay HTTP checks.
 """
 
 from __future__ import annotations

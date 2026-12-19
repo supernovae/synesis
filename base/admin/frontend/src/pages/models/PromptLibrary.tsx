@@ -25,7 +25,7 @@ const CHAT_PROFILE_OPTIONS = [
 const CHAT_PROFILE_VALUE_SET: Set<string> = new Set(CHAT_PROFILE_OPTIONS.map((o) => o.value));
 
 function serviceHeadingLabel(s: Service): string {
-  return s === "yarn" ? "Coder (yarn-ts)" : "Chat (planner-ts)";
+  return s === "yarn" ? "Coder (relay-ts)" : "Chat (planner-ts)";
 }
 
 export default function PromptLibrary() {
@@ -139,7 +139,7 @@ export default function PromptLibrary() {
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">Prompt Library</h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           Each tab is a separate service scope: Coder
-          (IDE agent runtime, yarn-ts) vs Chat (planning step, planner-ts). Profile names use{" "}
+          (IDE agent runtime, relay-ts) vs Chat (planning step, planner-ts). Profile names use{" "}
           <code className="rounded bg-gray-100 px-1 py-0.5 text-[11px] dark:bg-gray-800">&lt;service&gt;-default-base</code> for
           the catch-all default in that scope—so{" "}
           <code className="rounded bg-gray-100 px-1 py-0.5 text-[11px] dark:bg-gray-800">yarn-default-base</code> and{" "}
@@ -270,7 +270,7 @@ export default function PromptLibrary() {
                 value={PROMPT_MODEL_FAMILY_VALUE_SET.has(assignTargetValue) ? assignTargetValue : "generic"}
                 onChange={(e) => setAssignTargetValue(e.target.value)}
                 className="rounded border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-                title="Must match yarn-ts / planner-ts inferModelFamily() slugs"
+                title="Must match relay-ts / planner-ts inferModelFamily() slugs"
               >
                 {PROMPT_MODEL_FAMILY_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>

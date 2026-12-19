@@ -1,4 +1,4 @@
-"""Yarn data aggregation service — queries yarn_sessions and yarn_usage_log."""
+"""Relay data aggregation service — queries yarn_sessions and yarn_usage_log."""
 
 from __future__ import annotations
 
@@ -2208,7 +2208,7 @@ async def archive_yarn_sessions(
     delete_after_archive: bool = False,
     actor_user_id: str = "",
 ) -> dict:
-    """Archive selected or old Yarn session records to object storage."""
+    """Archive selected or old Relay session records to object storage."""
     keys = await _select_session_keys(
         session_keys=session_keys,
         older_than_days=older_than_days,

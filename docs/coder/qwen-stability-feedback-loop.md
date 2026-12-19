@@ -6,7 +6,7 @@ Current model shims are described in the [model compatibility guide](../model-co
 
 ## Governance Profiles
 
-Yarn now supports explicit governance profiles via `SYNESIS_YARN_GOVERNANCE_PROFILE`:
+Relay now supports explicit governance profiles via `SYNESIS_RELAY_GOVERNANCE_PROFILE`:
 
 - `safety_strict`
   - Prioritizes runaway safety over behavior policing.

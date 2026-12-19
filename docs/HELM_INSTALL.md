@@ -46,7 +46,7 @@ KV:
 - `kv.mode=external` uses a managed Redis-compatible or Valkey service.
 - `kv.mode=redkey` creates a configurable Valkey/RedKey-style custom resource
   and stores the Redis-compatible URL in namespace-local `synesis-redis`
-  Secrets for RAG, planner, and Yarn.
+  Secrets for RAG, planner, and Relay.
 - `kv.mode=azureRedis` generates a TLS `rediss://` URL for Azure Cache for
   Redis.
 
@@ -113,14 +113,14 @@ exist before the Admin service starts.
 | `webui-api-key` | `synesis-webui` | Helm `secrets.webuiSecretKey` | Open WebUI secret/API key used for planner authentication |
 | `synesis-openwebui-admin-token` | WebUI, admin, planner namespaces | Helm generated or `secrets.openwebuiAdminToken` | Synesis service token for Open WebUI feedback sync and planner status-event posts |
 | `synesis-admin-session-token-key` | `synesis-admin` | Helm generated or `secrets.adminSessionTokenKey` | Admin session signing key |
-| `synesis-pat-pepper` | Admin, planner, Yarn namespaces | Helm generated or `secrets.patPepper` | Personal access token hashing pepper |
-| `synesis-admin-db-url` | Admin, planner, Yarn namespaces | Helm Postgres values | Admin and trace database URLs |
-| `synesis-redis` | RAG, planner, Yarn namespaces | Helm KV values | Redis/Valkey URL |
+| `synesis-pat-pepper` | Admin, planner, Relay namespaces | Helm generated or `secrets.patPepper` | Personal access token hashing pepper |
+| `synesis-admin-db-url` | Admin, planner, Relay namespaces | Helm Postgres values | Admin and trace database URLs |
+| `synesis-redis` | RAG, planner, Relay namespaces | Helm KV values | Redis/Valkey URL |
 | `synesis-nornicdb-auth` | Admin, planner, RAG namespaces | Helm generated or `secrets.nornicdbPassword` | NornicDB credentials |
-| `provider-api-keys` | Gateway, planner, Yarn namespaces | Admin -> Providers & API keys | Hosted model provider credentials |
+| `provider-api-keys` | Gateway, planner, Relay namespaces | Admin -> Providers & API keys | Hosted model provider credentials |
 
 Provider API keys are intentionally separate from normal deployment secrets.
-The chart creates the `provider-api-keys` Secret so planner and Yarn can mount
+The chart creates the `provider-api-keys` Secret so planner and Relay can mount
 it, but the default `secrets.providerApiKeys` value is empty. Add and rotate
 provider keys in Admin -> Providers & API keys; the Admin backend updates the
 Secret and refreshes direct runtime consumers.
@@ -466,7 +466,7 @@ Production-facing auth and authorization defaults are set in chart values:
 - `SYNESIS_REQUIRE_PAT_PEPPER=true` and `SYNESIS_PAT_PEPPER` are set on
   services that validate personal access tokens.
 - `SYNESIS_PLANNER_TS_ALLOW_OPAQUE_BEARER=false` and
-  `SYNESIS_YARN_ALLOW_OPAQUE_BEARER=false` keep public entrypoints on PAT or
+  `SYNESIS_RELAY_ALLOW_OPAQUE_BEARER=false` keep public entrypoints on PAT or
   OIDC identities.
 
 Before exposing a release, validate the rendered manifests with your production

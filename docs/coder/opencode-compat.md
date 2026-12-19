@@ -2,7 +2,7 @@
 
 ## Status: Temporary — track upstream resolution
 
-We added several Yarn API workarounds to support [opencode](https://github.com/sst/opencode)
+We added several Relay API workarounds to support [opencode](https://github.com/sst/opencode)
 as a client. These compensate for behaviors in opencode's conversation
 replay and tool-call serialization that diverge from the OpenAI chat
 completions spec. **These workarounds may not be desirable long-term** and
@@ -32,7 +32,7 @@ triggering infinite loops.
 nearest preceding assistant message and grafts synthetic `tool_calls`
 entries to restore conversation structure before normalization.
 
-**Files:** `base/yarn-ts/src/index.ts`, `base/yarn-ts/src/tool-mapping.ts`
+**Files:** `base/relay-ts/src/index.ts`, `base/relay-ts/src/tool-mapping.ts`
 
 ### 2. camelCase → snake_case argument normalization (round-trip safe)
 
@@ -47,8 +47,8 @@ The normalization converts to snake_case internally for validation and
 path-checking, then restores the original camelCase keys before returning
 so opencode's client-side schema validation still passes.
 
-**Files:** `base/yarn-ts/src/path-governance/tool-call-governance.ts`,
-`base/yarn-ts/src/providers/model-adapter.ts`
+**Files:** `base/relay-ts/src/path-governance/tool-call-governance.ts`,
+`base/relay-ts/src/providers/model-adapter.ts`
 
 ### 3. Drop empty assistant messages
 
@@ -58,7 +58,7 @@ opencode can send assistant messages with no content and no `tool_calls`.
 Strict providers (Kimi, MiniMax) reject these. We now skip them during
 OAI-to-ModelMessage conversion instead of synthesizing a placeholder.
 
-**File:** `base/yarn-ts/src/tool-mapping.ts`
+**File:** `base/relay-ts/src/tool-mapping.ts`
 
 ### 4. Extract project root and CWD from opencode system prompt
 
@@ -88,19 +88,19 @@ project.
 
 OpenCode's client-side file tools resolve relative paths from `Working
 directory`. `Workspace root folder` is kept as the broader repository/workspace
-boundary for context and sandboxing. When both are present and differ, Yarn
+boundary for context and sandboxing. When both are present and differ, Relay
 normalizes returned `Read`/`Write`/`Edit` tool paths to be relative to
 `Working directory` so paths like `k8/overseerr/overseerr-k8s.yaml` do not get
 executed as `/home/byron/k8/overseerr/k8/overseerr/overseerr-k8s.yaml`.
 
-**File:** `base/yarn-ts/src/providers/prefix-optimizer/metadata-extractor.ts`
+**File:** `base/relay-ts/src/providers/prefix-optimizer/metadata-extractor.ts`
 
 > **Note:** This is a **keep** — not a temporary workaround. opencode's
 > system prompt format is its stable contract. The other workarounds above
 > (tool_calls reconstruction, camelCase normalization) are the ones that
 > should be audited against upstream fixes.
 
-For Kimi / Moonshot models behind Yarn, also see [`KIMI_ADAPTER.md`](KIMI_ADAPTER.md)
+For Kimi / Moonshot models behind Relay, also see [`KIMI_ADAPTER.md`](KIMI_ADAPTER.md)
 (path discipline, loop steering, and **adapter_hint=kimi** on any provider).
 
 ---

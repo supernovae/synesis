@@ -16,7 +16,7 @@ resources:
   - ../../base/core
   - ../../base/model-serving
   - ../../base/synesis-mcp
-  - ../../base/yarn-ts
+  - ../../base/relay-ts
   - ../../base/ast-mcp
   - ../../base/vision-worker
 

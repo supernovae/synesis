@@ -1,10 +1,10 @@
 # OpenCode With Synesis Coder
 
-Use this guide to connect OpenCode to the Synesis **coder frontend** (`yarn-ts`).
+Use this guide to connect OpenCode to the Synesis **coder frontend** (`relay-ts`).
 
 Synesis supports two OpenCode paths:
 
-- **ACP bridge**: OpenCode starts `synesis-yarn-acp` over stdio. This is the recommended editor/agent integration when your OpenCode version supports ACP.
+- **ACP bridge**: OpenCode starts `synesis-relay-acp` over stdio. This is the recommended editor/agent integration when your OpenCode version supports ACP.
 - **OpenAI-compatible HTTPS**: OpenCode talks directly to `POST /v1/chat/completions` with an API base URL and key. This is useful for `opencode run`, eval harnesses, and versions configured as an OpenAI-compatible provider.
 
 ## Prerequisites
@@ -19,7 +19,7 @@ Synesis supports two OpenCode paths:
 Build the bridge:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 npm install
 npm run build
 ```
@@ -30,25 +30,25 @@ Configure OpenCode to run the bridge as an ACP provider. OpenCode's config schem
 |---------|-------|
 | Provider type | `acp` or external command, depending on your OpenCode version |
 | Command | `node` |
-| Args | `/absolute/path/to/synesis/base/yarn-ts/dist/acp/synesis-yarn-acp.js` |
+| Args | `/absolute/path/to/synesis/base/relay-ts/dist/acp/synesis-relay-acp.js` |
 | Environment | See below |
 
 Environment for the ACP bridge:
 
 ```bash
-SYNESIS_YARN_URL=https://coder.example.com
-SYNESIS_YARN_TOKEN=<synesis-pat-with-coder-scope>
-SYNESIS_YARN_MODEL=synesis-core
+SYNESIS_RELAY_URL=https://coder.example.com
+SYNESIS_RELAY_TOKEN=<synesis-pat-with-coder-scope>
+SYNESIS_RELAY_MODEL=synesis-core
 ```
 
 Optional ACP bridge settings:
 
 ```bash
-SYNESIS_YARN_ACP_ENABLE_THINKING=true
-SYNESIS_YARN_ACP_INCLUDE_REASONING=false
+SYNESIS_RELAY_ACP_ENABLE_THINKING=true
+SYNESIS_RELAY_ACP_INCLUDE_REASONING=false
 ```
 
-Use a base URL with no `/v1` suffix for `SYNESIS_YARN_URL`. The bridge calls Yarn's OpenAI-compatible API internally and maps ACP prompts, tool calls, and filesystem RPCs into the Synesis coder session.
+Use a base URL with no `/v1` suffix for `SYNESIS_RELAY_URL`. The bridge calls Relay's OpenAI-compatible API internally and maps ACP prompts, tool calls, and filesystem RPCs into the Synesis coder session.
 
 For per-editor ACP details, see [ACP_SYNESIS.md](ACP_SYNESIS.md) and [ACP_OPENCODE.md](ACP_OPENCODE.md).
 
@@ -84,7 +84,7 @@ If your OpenCode version uses a provider config file instead of environment vari
 
 ## Models
 
-Yarn exposes these client-facing coder tiers:
+Relay exposes these client-facing coder tiers:
 
 | Model | Use |
 |-------|-----|
@@ -102,7 +102,7 @@ curl -sS \
 
 ## Workspace Context
 
-OpenCode often includes environment lines such as `Working directory:` and `Workspace root folder:` in the prompt. Yarn can parse those as fallback context, but explicit metadata or headers are more reliable when your integration layer can send them.
+OpenCode often includes environment lines such as `Working directory:` and `Workspace root folder:` in the prompt. Relay can parse those as fallback context, but explicit metadata or headers are more reliable when your integration layer can send them.
 
 For OpenAI-compatible HTTPS clients, send flat metadata when possible:
 
@@ -120,7 +120,7 @@ See [SESSION_EXECUTION_CONTEXT.md](SESSION_EXECUTION_CONTEXT.md) for the full co
 
 ## Tool Behavior
 
-OpenCode uses native tool names and schemas. Yarn adds OpenCode-specific guidance when the request is detected as OpenCode, including:
+OpenCode uses native tool names and schemas. Relay adds OpenCode-specific guidance when the request is detected as OpenCode, including:
 
 - Use exact OpenCode tool names rather than aliases from other agent APIs.
 - Use OpenCode `todowrite` with `id`, `content`, `status`, and `priority` on each todo item.
@@ -151,10 +151,10 @@ curl -sS "https://coder.example.com/v1/chat/completions" \
 
 ## Troubleshooting
 
-**401 Unauthorized**: Regenerate a Synesis PAT with the `coder` scope. For ACP, confirm `SYNESIS_YARN_TOKEN` is set. For HTTPS, confirm `OPENAI_API_KEY` is set.
+**401 Unauthorized**: Regenerate a Synesis PAT with the `coder` scope. For ACP, confirm `SYNESIS_RELAY_TOKEN` is set. For HTTPS, confirm `OPENAI_API_KEY` is set.
 
-**404 or endpoint not found**: For ACP, `SYNESIS_YARN_URL` should be the host only, for example `https://coder.example.com`. For OpenAI-compatible HTTPS, `OPENAI_BASE_URL` should include `/v1`.
+**404 or endpoint not found**: For ACP, `SYNESIS_RELAY_URL` should be the host only, for example `https://coder.example.com`. For OpenAI-compatible HTTPS, `OPENAI_BASE_URL` should include `/v1`.
 
-**OpenCode rejects tool calls**: Confirm Yarn detects the request as OpenCode. If using a custom proxy, preserve the OpenCode user agent or add a stable client hint such as `x-synesis-client: opencode`.
+**OpenCode rejects tool calls**: Confirm Relay detects the request as OpenCode. If using a custom proxy, preserve the OpenCode user agent or add a stable client hint such as `x-synesis-client: opencode`.
 
-**Path duplication such as `repo/repo/file`**: Send explicit session execution context metadata or headers, or verify OpenCode is including `Working directory:` and `Workspace root folder:` lines that Yarn can parse.
+**Path duplication such as `repo/repo/file`**: Send explicit session execution context metadata or headers, or verify OpenCode is including `Working directory:` and `Workspace root folder:` lines that Relay can parse.

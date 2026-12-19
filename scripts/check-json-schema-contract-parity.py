@@ -12,13 +12,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PAIRS = [
     (
         REPO_ROOT / "base/planner-ts/src/json-schema-contract.ts",
-        REPO_ROOT / "base/yarn-ts/src/json-schema-contract.ts",
+        REPO_ROOT / "base/relay-ts/src/json-schema-contract.ts",
     ),
 ]
 MCP_CATALOG_SCHEMA_KEY_PAIRS = [
     (
         REPO_ROOT / "packages/synesis-mcp-tools/src/catalog.ts",
-        REPO_ROOT / "base/yarn-ts/src/mcp/tool-registry.ts",
+        REPO_ROOT / "base/relay-ts/src/mcp/tool-registry.ts",
     ),
 ]
 

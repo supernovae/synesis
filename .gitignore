@@ -20,7 +20,7 @@ packages/*/dist/
 base/synesis-mcp/dist/
 base/admin-mcp-ts/dist/
 base/planner-ts/dist/
-base/yarn-ts/dist/
+base/relay-ts/dist/
 
 # KFP compiled pipeline artifacts
 pipelines/*.yaml
@@ -106,7 +106,7 @@ state_review.md
 # Docs: track all documentation except experimental WIP under docs/wip/
 docs/wip/
 
-# base/yarn-ts: local eval/regression JSON dumps (CI emits artifacts; do not commit)
-base/yarn-ts/eval-governor-regression-phase*.json
-base/yarn-ts/eval-results*.json
-base/yarn-ts/eval-results-post-*.json
+# base/relay-ts: local eval/regression JSON dumps (CI emits artifacts; do not commit)
+base/relay-ts/eval-governor-regression-phase*.json
+base/relay-ts/eval-results*.json
+base/relay-ts/eval-results-post-*.json

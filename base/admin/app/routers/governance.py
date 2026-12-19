@@ -1325,7 +1325,7 @@ async def get_effective_governance(
     """Merged active constitutions + standalone policies for a given org/scope.
 
     Returns a flat, prioritized list of active rules. Supports ETag for
-    efficient polling by runtime consumers (Yarn, Planner, MCP-TS).
+    efficient polling by runtime consumers (Relay, Planner, MCP-TS).
     """
     org_id = _safe_optional_org_id(org_id)
     capability_matrix_payload: dict[str, Any]

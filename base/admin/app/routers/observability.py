@@ -126,7 +126,7 @@ async def token_economics_metrics(
     limit: int = Query(5000, ge=100, le=50000),
     _user: UserInfo = Depends(require_org_admin),
 ):
-    """Roll up Yarn token-economics and cache-policy decision events."""
+    """Roll up Relay token-economics and cache-policy decision events."""
     role = effective_role(_user)
     caller_org = (_user.org_id or "").strip()
     scope = "platform" if role >= Role.platform_admin else f"org:{caller_org or 'none'}"

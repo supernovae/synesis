@@ -1,4 +1,4 @@
-"""Yarn Ops API — RBAC-scoped endpoints for Yarn sessions, events, performance,
+"""Relay Ops API — RBAC-scoped endpoints for Relay sessions, events, performance,
 diagnostics, and verification checks."""
 
 from __future__ import annotations
@@ -77,12 +77,12 @@ class YarnOptimizationAssistRequest(BaseModel):
 
 
 def _scope(user: UserInfo) -> tuple[str, str, str]:
-    """Return (scope_user_id, scope_org_id, scope_tenant_id) for Yarn data filters."""
+    """Return (scope_user_id, scope_org_id, scope_tenant_id) for Relay data filters."""
     role = resolve_role(user)
     if role >= Role.platform_admin:
         return "", "", ""
     if role >= Role.org_admin:
-        return "", require_caller_org_id(user, surface="org-scoped Yarn access"), ""
+        return "", require_caller_org_id(user, surface="org-scoped Relay access"), ""
     tenant_ids = getattr(user, "tenant_ids", None) or []
     scope_tenant = ""
     if tenant_ids:
@@ -104,7 +104,7 @@ def _include_raw_metadata(user: UserInfo) -> bool:
 def _internal_headers() -> dict[str, str]:
     token = os.getenv("SYNESIS_INTERNAL_SERVICE_TOKEN", "").strip()
     if not token:
-        raise HTTPException(503, "SYNESIS_INTERNAL_SERVICE_TOKEN is required for Yarn runtime preferences")
+        raise HTTPException(503, "SYNESIS_INTERNAL_SERVICE_TOKEN is required for Relay runtime preferences")
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -204,9 +204,9 @@ async def get_runtime_preferences(user: UserInfo = Depends(get_current_user)):
                 params={"org_id": _user_pref_org_id(user)},
             )
     except httpx.RequestError as exc:
-        raise HTTPException(502, "Yarn runtime preferences service is unavailable") from exc
+        raise HTTPException(502, "Relay runtime preferences service is unavailable") from exc
     if resp.status_code >= 400:
-        raise HTTPException(resp.status_code, resp.text[:500] or "Yarn runtime preferences request failed")
+        raise HTTPException(resp.status_code, resp.text[:500] or "Relay runtime preferences request failed")
     return resp.json()
 
 
@@ -228,9 +228,9 @@ async def update_runtime_preferences(
                 json=body.model_dump(),
             )
     except httpx.RequestError as exc:
-        raise HTTPException(502, "Yarn runtime preferences service is unavailable") from exc
+        raise HTTPException(502, "Relay runtime preferences service is unavailable") from exc
     if resp.status_code >= 400:
-        raise HTTPException(resp.status_code, resp.text[:500] or "Yarn runtime preferences update failed")
+        raise HTTPException(resp.status_code, resp.text[:500] or "Relay runtime preferences update failed")
     return resp.json()
 
 
@@ -411,7 +411,7 @@ async def yarn_diagnostics(
     request_id: str = Path(..., min_length=1, max_length=128, pattern=SAFE_IDENTIFIER_PATTERN),
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Proxy diagnostics snapshot from Yarn service's Redis cache."""
+    """Proxy diagnostics snapshot from Relay service's Redis cache."""
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(
@@ -426,7 +426,7 @@ async def yarn_diagnostics(
         raise
     except Exception as exc:
         logger.warning("yarn_diagnostics_proxy_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not reach Yarn diagnostics endpoint")
+        raise HTTPException(status_code=502, detail="Could not reach Relay diagnostics endpoint")
 
 
 # ── Verification / Health ────────────────────────────────────────────────────
@@ -436,7 +436,7 @@ async def yarn_diagnostics(
 async def yarn_health(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Direct health probe of the Yarn service."""
+    """Direct health probe of the Relay service."""
     try:
         async with httpx.AsyncClient() as client:
             result = await probe_service(
@@ -449,14 +449,14 @@ async def yarn_health(
         return {"name": "synesis-yarn", "status": "degraded"}
     except Exception:
         logger.warning("yarn_health_probe_failed", exc_info=True)
-        raise HTTPException(status_code=502, detail="Could not probe Yarn health endpoint")
+        raise HTTPException(status_code=502, detail="Could not probe Relay health endpoint")
 
 
 @router.get("/runtime-telemetry")
 async def yarn_runtime_telemetry(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Proxy runtime telemetry from Yarn /health/telemetry."""
+    """Proxy runtime telemetry from Relay /health/telemetry."""
     try:
         headers: dict[str, str] = {}
         from ..deps import INTERNAL_SERVICE_TOKEN as _IST
@@ -469,7 +469,7 @@ async def yarn_runtime_telemetry(
             return resp.json()
     except Exception as exc:
         logger.warning("yarn_runtime_telemetry_proxy_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not reach Yarn telemetry endpoint")
+        raise HTTPException(status_code=502, detail="Could not reach Relay telemetry endpoint")
 
 
 @router.get("/reducer-telemetry-history")
@@ -477,9 +477,9 @@ async def yarn_reducer_telemetry_history(
     since_hours: int = Query(168, ge=1, le=720),
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Snapshots of Yarn reducer stats written by the admin telemetry scraper (~5 min).
+    """Snapshots of Relay reducer stats written by the admin telemetry scraper (~5 min).
 
-    Rollup sums positive deltas between consecutive snapshots (handles Yarn restarts).
+    Rollup sums positive deltas between consecutive snapshots (handles Relay restarts).
     """
     _ = user
     cutoff = datetime.now(UTC) - timedelta(hours=since_hours)
@@ -520,7 +520,7 @@ async def yarn_reducer_telemetry_history(
 async def yarn_language_packs(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Proxy language pack conformance matrix from Yarn /health/telemetry."""
+    """Proxy language pack conformance matrix from Relay /health/telemetry."""
     try:
         headers: dict[str, str] = {}
         from ..deps import INTERNAL_SERVICE_TOKEN as _IST
@@ -534,14 +534,14 @@ async def yarn_language_packs(
             return {"languagePacks": data.get("languagePacks", [])}
     except Exception as exc:
         logger.warning("yarn_language_packs_proxy_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not reach Yarn telemetry endpoint")
+        raise HTTPException(status_code=502, detail="Could not reach Relay telemetry endpoint")
 
 
 @router.post("/verify")
 async def yarn_verify(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Quick smoke test: call Yarn /v1/models to verify it responds."""
+    """Quick smoke test: call Relay /v1/models to verify it responds."""
     checks: list[dict] = []
     async with httpx.AsyncClient(timeout=10.0) as client:
         try:
@@ -667,48 +667,48 @@ async def yarn_safety_summary(
 async def yarn_diagnostics_recent(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Proxy recent request diagnostics from Yarn service."""
+    """Proxy recent request diagnostics from Relay service."""
     try:
         return await _fetch_yarn_recent_diagnostics()
     except Exception as exc:
         logger.warning("yarn_diagnostics_recent_proxy_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not reach Yarn diagnostics endpoint")
+        raise HTTPException(status_code=502, detail="Could not reach Relay diagnostics endpoint")
 
 
 @router.get("/model-architecture")
 async def yarn_model_architecture(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Proxy architecture-aware model mediation diagnostics from Yarn."""
+    """Proxy architecture-aware model mediation diagnostics from Relay."""
     try:
         return await _fetch_yarn_model_architecture_diagnostics()
     except Exception as exc:
         logger.warning("yarn_model_architecture_proxy_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not reach Yarn architecture diagnostics endpoint")
+        raise HTTPException(status_code=502, detail="Could not reach Relay architecture diagnostics endpoint")
 
 
 @router.get("/optimization-health")
 async def yarn_optimization_health(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """Aggregate recent Yarn cache-shape and stage timing diagnostics."""
+    """Aggregate recent Relay cache-shape and stage timing diagnostics."""
     try:
         return build_yarn_optimization_health(await _fetch_yarn_recent_diagnostics())
     except Exception as exc:
         logger.warning("yarn_optimization_health_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not summarize Yarn optimization diagnostics")
+        raise HTTPException(status_code=502, detail="Could not summarize Relay optimization diagnostics")
 
 
 @router.get("/optimization-watcher")
 async def yarn_optimization_watcher(
     user: UserInfo = Depends(require_org_admin),
 ):
-    """AI-ready watcher report for Yarn cache-shape and pipeline health."""
+    """AI-ready watcher report for Relay cache-shape and pipeline health."""
     try:
         return build_yarn_optimization_watcher(await _fetch_yarn_recent_diagnostics())
     except Exception as exc:
         logger.warning("yarn_optimization_watcher_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not summarize Yarn optimization diagnostics")
+        raise HTTPException(status_code=502, detail="Could not summarize Relay optimization diagnostics")
 
 
 @router.post("/optimization-watcher/assist")
@@ -723,7 +723,7 @@ async def yarn_optimization_watcher_assist(
         return {**watcher, "ai_assist": ai_assist}
     except Exception as exc:
         logger.warning("yarn_optimization_watcher_assist_error: %s", str(exc)[:120])
-        raise HTTPException(status_code=502, detail="Could not run Yarn optimization AI assist")
+        raise HTTPException(status_code=502, detail="Could not run Relay optimization AI assist")
 
 
 # ── User-scoped usage (for account page) ─────────────────────────────────────
@@ -735,7 +735,7 @@ async def yarn_user_usage(
     since_hours: int = Query(720, ge=1, le=8760),
     user: UserInfo = Depends(get_current_user),
 ):
-    """Return Yarn usage for the authenticated user."""
+    """Return Relay usage for the authenticated user."""
     uid = user.user_id or user.username
     return await yarn_service.get_user_yarn_usage(
         uid,

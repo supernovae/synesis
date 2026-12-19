@@ -1,6 +1,6 @@
-# Kimi adapter (Yarn `KimiAdapter`)
+# Kimi adapter (Relay `KimiAdapter`)
 
-Yarn routes Kimi / Moonshot / Kimi K2.x backends through a dedicated **`KimiAdapter`** (`base/yarn-ts/src/providers/model-adapter.ts`) instead of a generic OpenAI shim. Use it for **any provider** that serves Kimi models (Moonshot API, Kimi Code, OpenRouter, vLLM, LiteLLM passthrough, etc.).
+Relay routes Kimi / Moonshot / Kimi K2.x backends through a dedicated **`KimiAdapter`** (`base/relay-ts/src/providers/model-adapter.ts`) instead of a generic OpenAI shim. Use it for **any provider** that serves Kimi models (Moonshot API, Kimi Code, OpenRouter, vLLM, LiteLLM passthrough, etc.).
 
 ## When it applies
 
@@ -37,7 +37,7 @@ Per-tool suffixes on Read, Write, Edit, Bash, WebFetch, Grep, Glob (visible in t
 
 ### 4. Loop steering (same pipeline as Qwen)
 
-`KimiAdapter` is in `TOOL_LOOP_STEERING_FAMILIES`. Yarn runs:
+`KimiAdapter` is in `TOOL_LOOP_STEERING_FAMILIES`. Relay runs:
 
 - `getEarlyPivotPrompt` — Kimi-specific checks **first**, then Qwen delegate:
   - Path-not-found after repeated Reads
@@ -47,7 +47,7 @@ Per-tool suffixes on Read, Write, Edit, Bash, WebFetch, Grep, Glob (visible in t
 - `dampenConsecutiveSameTools` — WebFetch streaks + Qwen dampening for Read/Grep/Bash/Task tools
 - `detectQwenLoopRisk` — write-tool prioritization when loop risk is high
 
-Config knobs (shared with Qwen today): `SYNESIS_YARN_QWEN_STAGNATION_*`, `SYNESIS_YARN_QWEN_PLAN_NO_ACTION_LIMIT`, `SYNESIS_YARN_QWEN_EDIT_RETRY_LIMIT`.
+Config knobs (shared with Qwen today): `SYNESIS_RELAY_QWEN_STAGNATION_*`, `SYNESIS_RELAY_QWEN_PLAN_NO_ACTION_LIMIT`, `SYNESIS_RELAY_QWEN_EDIT_RETRY_LIMIT`.
 
 ### 5. Default sampling (fallback only)
 
@@ -55,7 +55,7 @@ Config knobs (shared with Qwen today): `SYNESIS_YARN_QWEN_STAGNATION_*`, `SYNESI
 
 ### 6. Thinking / reasoning
 
-`supportsThinking: true` — Kimi K2.x may return `reasoning_content`; Yarn’s OpenAI path can surface it when the upstream API does. No separate `reasoningParser` today (unlike DeepSeek R1).
+`supportsThinking: true` — Kimi K2.x may return `reasoning_content`; Relay’s OpenAI path can surface it when the upstream API does. No separate `reasoningParser` today (unlike DeepSeek R1).
 
 Kimi K2.7 Code is still treated as the same generic `kimi` adapter/preset family because the model card states that it keeps the K2.5/K2.6 architecture and deployment path. The important K2.7 operational differences are:
 
@@ -118,21 +118,21 @@ Endpoint transport: `kimi_coding` sets the required `User-Agent` for `https://ap
 
 ## Path governance interaction
 
-Yarn **still** repairs doubled cwd segments in `governToolCall` when `shell_cwd` is known (see path-governance tests). The Kimi adapter teaches the model; governance rewrites bad tool args before OpenCode executes them.
+Relay **still** repairs doubled cwd segments in `governToolCall` when `shell_cwd` is known (see path-governance tests). The Kimi adapter teaches the model; governance rewrites bad tool args before OpenCode executes them.
 
 Ensure `shell_cwd` is present via metadata, session persistence, or OpenCode system prompt extraction (including `Working directory:` outside `<user_info>`).
 
 ## Verification
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 npm test -- tests/model-adapter.test.ts tests/infer-model-family.test.ts
 ```
 
-Runtime: check Yarn logs for `adapter_pivot_*` events with `family: "kimi"` on long sessions.
+Runtime: check Relay logs for `adapter_pivot_*` events with `family: "kimi"` on long sessions.
 
 ## Related docs
 
 - [`opencode-compat.md`](opencode-compat.md) — OpenCode cwd / camelCase / tool_calls workarounds
 - [`OPENAI_TEST_HARNESSES.md`](OPENAI_TEST_HARNESSES.md) — `--cwd` metadata for harness runs
-- [`base/yarn-ts/README.md`](../../base/yarn-ts/README.md) — `model_family` + Admin Prompt Library
+- [`base/relay-ts/README.md`](../../base/relay-ts/README.md) — `model_family` + Admin Prompt Library

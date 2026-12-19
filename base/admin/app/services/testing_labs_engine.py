@@ -56,7 +56,7 @@ class RegressionReport:
 
 
 async def execute_run(run_id: str, yarn_url: str) -> dict[str, Any]:
-    """Execute a Testing Labs run: extract prompts from traces, replay against Yarn."""
+    """Execute a Testing Labs run: extract prompts from traces, replay against Relay."""
     async with async_session() as session:
         run = (
             await session.execute(select(TestingLabsRun).where(TestingLabsRun.run_id == run_id))
@@ -147,7 +147,7 @@ async def _replay_prompt(
     prompt_info: dict[str, Any],
     yarn_url: str,
 ) -> dict[str, Any]:
-    """Send prompt to Yarn, collect response metadata."""
+    """Send prompt to Relay, collect response metadata."""
     prompt_text = prompt_info["prompt_text"]
     headers: dict[str, str] = {"Content-Type": "application/json"}
     if INTERNAL_SERVICE_TOKEN:

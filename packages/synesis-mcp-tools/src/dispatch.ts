@@ -52,7 +52,7 @@ export const SYNESIS_MCP_TOOL_NAMES = [
   "synesis_terraform_plan_analyze",
   "synesis_ecma_environment_check",
   "synesis_ecma_package_risk_analyze",
-  /** Yarn UI name — same behavior as synesis_search */
+  /** Relay UI name — same behavior as synesis_search */
   "synesis_knowledge_search",
   "synesis_web_search",
   /** Alias for compatibility; canonical is synesis_web_search. */

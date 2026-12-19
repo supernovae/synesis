@@ -37,7 +37,7 @@ spec:
           protocol: TCP
         - port: 8080
           protocol: TCP
-    # Yarn runtime diagnostics and operations proxy
+    # Relay runtime diagnostics and operations proxy
     - to:
         - namespaceSelector:
             matchLabels:

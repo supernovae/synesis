@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Prefix cache experiment for Synesis Yarn — MiniMax coder-core.
+"""Prefix cache experiment for Synesis Relay — MiniMax coder-core.
 
-Sends identical payloads twice through Yarn to measure cached_tokens in
+Sends identical payloads twice through Relay to measure cached_tokens in
 the response. Tests both a small stable prefix (~1k tokens) and a large
 stable prefix (~8k tokens) to see if MiniMax caps prefix caching around
 ~3.1k or if a larger stable block actually extends the cache window.
@@ -383,7 +383,7 @@ def run_experiment(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Prefix cache experiment for Synesis Yarn",
+        description="Prefix cache experiment for Synesis Relay",
     )
     parser.add_argument(
         "--base-url",

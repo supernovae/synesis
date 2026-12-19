@@ -1,12 +1,12 @@
-# Yarn token economics hardening
+# Relay token economics hardening
 
-This note documents the first token-economics hardening slice for `base/yarn-ts`.
+This note documents the first token-economics hardening slice for `base/relay-ts`.
 The goal is to make provider-cache behavior observable before Synesis makes
 more aggressive compaction or premium-cache decisions.
 
 ## What changed
 
-Yarn now builds a normalized token-economics decision for provider calls. The
+Relay now builds a normalized token-economics decision for provider calls. The
 decision records:
 
 - provider cache strategy: explicit premium, explicit ephemeral, implicit prefix, reported-only, none, or unknown
@@ -17,11 +17,11 @@ decision records:
 
 Primary implementation:
 
-- `base/yarn-ts/src/telemetry/token-economics.ts`
-- `base/yarn-ts/src/telemetry/cache-policy-controller.ts`
-- `base/yarn-ts/src/providers/usage-telemetry-fetch.ts`
-- `base/yarn-ts/src/providers/endpoint-capabilities/dashscope.ts`
-- `base/yarn-ts/src/index.ts`
+- `base/relay-ts/src/telemetry/token-economics.ts`
+- `base/relay-ts/src/telemetry/cache-policy-controller.ts`
+- `base/relay-ts/src/providers/usage-telemetry-fetch.ts`
+- `base/relay-ts/src/providers/endpoint-capabilities/dashscope.ts`
+- `base/relay-ts/src/index.ts`
 - `packages/synesis-telemetry/src/usage-extract.ts`
 
 ## Runtime behavior
@@ -42,7 +42,7 @@ The wrapper preserves upstream responses:
 ### DashScope premium cache safety
 
 DashScope explicit cache markers are still gated by mode (`off`, `canary`,
-`auto`) and the prefix optimizer. When explicit markers are applied, Yarn logs:
+`auto`) and the prefix optimizer. When explicit markers are applied, Relay logs:
 
 - `dashscope_explicit_cache_markers_applied`
 - marker count and marker indices
@@ -50,7 +50,7 @@ DashScope explicit cache markers are still gated by mode (`off`, `canary`,
 - `cache_strategy: explicit_premium`
 - `recommendation: observe_provider_cache_hits`
 
-When markers are skipped, Yarn logs `dashscope_explicit_cache_decision` with a
+When markers are skipped, Relay logs `dashscope_explicit_cache_decision` with a
 skip reason such as:
 
 - `max_markers_zero`
@@ -67,13 +67,13 @@ where cache creation is happening without downstream cache reads.
 The Cache Policy Controller consumes the previous turn's token-economics state
 from session metadata and chooses the next request's cache/efficiency posture:
 
-- `preserve_cache`: provider cache hits were observed, so Yarn uses minimal
+- `preserve_cache`: provider cache hits were observed, so Relay uses minimal
   compaction and protects stable prefixes.
 - `safe_efficiency`: cache is unavailable, unreported, or repeatedly missing,
-  and the agent flow is stable, so Yarn may use aggressive context-budget
+  and the agent flow is stable, so Relay may use aggressive context-budget
   compaction to reduce token demand.
 - `safety_backoff`: cache is unavailable but the agent shows retry-loop or
-  comprehension-risk signals, so Yarn falls back to minimal compaction to avoid
+  comprehension-risk signals, so Relay falls back to minimal compaction to avoid
   making the model's recovery context harder to understand.
 - `observe`: insufficient signal or controller disabled; use configured
   compaction behavior.
@@ -90,35 +90,35 @@ For explicit premium cache providers such as DashScope, repeated cache writes
 without reads suppress explicit cache markers for that session. This avoids
 paying for cache creation when the host is not producing useful hits.
 
-Yarn also aggregates provider cache observations into short-lived
+Relay also aggregates provider cache observations into short-lived
 org/provider/client windows. These windows let the controller distinguish a
 single noisy session from a provider and harness combination that is
 consistently returning cache hits, missing cache hits, or failing to report
 usable cache telemetry. If the window shows known-good provider cache hits,
-Yarn preserves stable prefixes. If the window shows enough misses, telemetry
-gaps, or premium writes without reads, Yarn can pivot toward safe
+Relay preserves stable prefixes. If the window shows enough misses, telemetry
+gaps, or premium writes without reads, Relay can pivot toward safe
 token-efficiency mode unless the session is showing retry-loop or
 comprehension-risk signals.
 
 Controller knobs:
 
-- `SYNESIS_YARN_CACHE_POLICY_CONTROLLER_ENABLED` default `true`
-- `SYNESIS_YARN_CACHE_POLICY_MISS_STREAK_THRESHOLD` default `2`
-- `SYNESIS_YARN_CACHE_POLICY_TELEMETRY_MISSING_THRESHOLD` default `2`
-- `SYNESIS_YARN_CACHE_POLICY_PREMIUM_WRITE_STREAK_THRESHOLD` default `2`
-- `SYNESIS_YARN_CACHE_POLICY_RETRY_RISK_STAGNANT_CYCLES` default `2`
-- `SYNESIS_YARN_CACHE_POLICY_PROVIDER_WINDOW_HOURS` default `24`
-- `SYNESIS_YARN_CACHE_POLICY_PROVIDER_WINDOW_MIN_REQUESTS` default `8`
+- `SYNESIS_RELAY_CACHE_POLICY_CONTROLLER_ENABLED` default `true`
+- `SYNESIS_RELAY_CACHE_POLICY_MISS_STREAK_THRESHOLD` default `2`
+- `SYNESIS_RELAY_CACHE_POLICY_TELEMETRY_MISSING_THRESHOLD` default `2`
+- `SYNESIS_RELAY_CACHE_POLICY_PREMIUM_WRITE_STREAK_THRESHOLD` default `2`
+- `SYNESIS_RELAY_CACHE_POLICY_RETRY_RISK_STAGNANT_CYCLES` default `2`
+- `SYNESIS_RELAY_CACHE_POLICY_PROVIDER_WINDOW_HOURS` default `24`
+- `SYNESIS_RELAY_CACHE_POLICY_PROVIDER_WINDOW_MIN_REQUESTS` default `8`
 
 ### User runtime controls
 
 Logged-in users can set runtime preferences from their account page. The admin
-API proxies these settings to Yarn internal endpoints:
+API proxies these settings to Relay internal endpoints:
 
 - `GET /api/v1/yarn/runtime-preferences`
 - `PUT /api/v1/yarn/runtime-preferences`
 
-Yarn stores the normalized preferences in Redis under a TTL, then applies them
+Relay stores the normalized preferences in Redis under a TTL, then applies them
 to subsequent requests for that user. Supported controls:
 
 - loop break mode: `standard`, `assertive`, or `hands_off`
@@ -128,16 +128,16 @@ to subsequent requests for that user. Supported controls:
 
 This keeps the default policy protective while giving advanced users a way to
 choose sharper loop breaking, cache-first behavior, or hands-off behavior when
-Yarn cannot infer the right preference safely.
+Relay cannot infer the right preference safely.
 
 Runtime preference knobs:
 
-- `SYNESIS_YARN_USER_RUNTIME_PREFERENCES_ENABLED` default `true`
-- `SYNESIS_YARN_USER_RUNTIME_PREFERENCES_TTL_MS` default `2592000000`
+- `SYNESIS_RELAY_USER_RUNTIME_PREFERENCES_ENABLED` default `true`
+- `SYNESIS_RELAY_USER_RUNTIME_PREFERENCES_TTL_MS` default `2592000000`
 
 ### Hashed cache debug traces
 
-Set `SYNESIS_YARN_CACHE_DEBUG_TRACE=hashed` to emit one hashed-only
+Set `SYNESIS_RELAY_CACHE_DEBUG_TRACE=hashed` to emit one hashed-only
 `provider_cache_debug_trace` record for each provider request that returns
 usage telemetry. The trace includes provider/model/client context, stable
 prefix bytes, shared prefix bytes with the previous request in the same
@@ -176,11 +176,11 @@ unreported, or backing off compaction because the session shows retry-loop risk.
 
 ### Provider cache canaries
 
-`base/yarn-ts` includes offline provider-cache canaries that can run in CI
+`base/relay-ts` includes offline provider-cache canaries that can run in CI
 without provider credentials or token spend:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 npm run verify:cache-canaries
 ```
 
@@ -202,7 +202,7 @@ This is the CI-safe contract. Live provider canaries reuse the same packets but
 are disabled unless the caller opts into cost-bearing upstream calls:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 SYNESIS_CACHE_CANARY_LIVE=1 \
 SYNESIS_CACHE_CANARY_ACK_COST=1 \
 SYNESIS_CACHE_CANARY_ALLOW=openrouter \
@@ -215,7 +215,7 @@ To probe the currently configured provider before the built-in provider cases,
 provide the `current` endpoint and allow-list it:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 SYNESIS_CACHE_CANARY_LIVE=1 \
 SYNESIS_CACHE_CANARY_ACK_COST=1 \
 SYNESIS_CACHE_CANARY_ALLOW=current \
@@ -294,7 +294,7 @@ efficiency and developer flow.
 Focused test command:
 
 ```bash
-cd base/yarn-ts
+cd base/relay-ts
 npm run test:token-economics
 ```
 
@@ -322,7 +322,7 @@ cd packages/synesis-telemetry
 npm run typecheck
 npm run build
 
-cd ../../base/yarn-ts
+cd ../../base/relay-ts
 npm run typecheck
 npm run build
 npm run test:token-economics

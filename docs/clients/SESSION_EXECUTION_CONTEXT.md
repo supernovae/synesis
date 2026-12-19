@@ -1,8 +1,8 @@
 # Session Execution Context
 
-Session execution context is the client-to-Yarn contract for describing where a coding session is running: the workspace root, the current shell directory, runtime hints, and optional git state.
+Session execution context is the client-to-Relay contract for describing where a coding session is running: the workspace root, the current shell directory, runtime hints, and optional git state.
 
-This exists because OpenAI Chat Completions and Anthropic Messages are model APIs, not IDE protocols. They do not define standard fields for "the user's project root", "the current terminal directory", "the active git branch", or "the shell this client is using". Those details usually live in the local client, editor, terminal, or agent harness. Yarn needs a small explicit metadata layer so server-side prompt guidance, path guards, tool behavior, telemetry, and session continuity can agree on the same workspace facts.
+This exists because OpenAI Chat Completions and Anthropic Messages are model APIs, not IDE protocols. They do not define standard fields for "the user's project root", "the current terminal directory", "the active git branch", or "the shell this client is using". Those details usually live in the local client, editor, terminal, or agent harness. Relay needs a small explicit metadata layer so server-side prompt guidance, path guards, tool behavior, telemetry, and session continuity can agree on the same workspace facts.
 
 ## Why It Matters
 
@@ -14,33 +14,33 @@ Without a reliable execution context, coding models tend to make expensive path 
 - They read guessed files in empty workspaces before confirming what exists.
 - They run build/test commands from the wrong shell directory.
 
-Yarn uses this context to add a `<SESSION_EXECUTION_CONTEXT>` system block, check lexical path boundaries when configured, recover session path hints across turns, and provide git context. These are client-reported hints, not permission grants or filesystem proof.
+Relay uses this context to add a `<SESSION_EXECUTION_CONTEXT>` system block, check lexical path boundaries when configured, recover session path hints across turns, and provide git context. These are client-reported hints, not permission grants or filesystem proof.
 
 ## Source Priority
 
-Yarn can learn workspace context from several places. Explicit client metadata is the preferred source.
+Relay can learn workspace context from several places. Explicit client metadata is the preferred source.
 
-| Source | Reliability | How Yarn Uses It |
+| Source | Reliability | How Relay Uses It |
 |--------|-------------|------------------|
 | Request `metadata` | Best | Flat `synesis_*` fields are parsed directly from OpenAI-compatible or Anthropic-compatible request metadata. |
 | HTTP headers | Best | Used when metadata is absent. Useful for reverse proxies and clients that cannot alter request bodies. |
-| ACP bridge metadata | Best | The Synesis ACP bridge converts ACP session `cwd`, `additionalDirectories`, and safe `_meta` hints into the flat Yarn metadata keys. |
-| Client system-message extraction | Fallback | Yarn can parse common environment blocks such as `Workspace Path:`, `Working directory:`, `OS Version:`, and `Shell:` from prior client messages. |
-| Persisted session metadata | Fallback | Once a workspace context is known, Yarn can rehydrate it from session metadata on later turns. |
-| Prior tool evidence | Last resort | Yarn can infer a root from a successful `pwd`, an absolute `cd`, or a duplicated absolute path shown in a file error. |
-| `<PATH_HYGIENE>` fallback | Guardrail only | If no facts are known for a coder client, Yarn adds generic path hygiene guidance. This block does not contain real workspace facts. |
+| ACP bridge metadata | Best | The Synesis ACP bridge converts ACP session `cwd`, `additionalDirectories`, and safe `_meta` hints into the flat Relay metadata keys. |
+| Client system-message extraction | Fallback | Relay can parse common environment blocks such as `Workspace Path:`, `Working directory:`, `OS Version:`, and `Shell:` from prior client messages. |
+| Persisted session metadata | Fallback | Once a workspace context is known, Relay can rehydrate it from session metadata on later turns. |
+| Prior tool evidence | Last resort | Relay can infer a root from a successful `pwd`, an absolute `cd`, or a duplicated absolute path shown in a file error. |
+| `<PATH_HYGIENE>` fallback | Guardrail only | If no facts are known for a coder client, Relay adds generic path hygiene guidance. This block does not contain real workspace facts. |
 
-Synthetic workspace handshakes are currently disabled by default in Yarn. Clients should not rely on Yarn automatically asking the model to run `pwd` or `git rev-parse`; send metadata or headers whenever the client knows the workspace.
+Synthetic workspace handshakes are currently disabled by default in Relay. Clients should not rely on Relay automatically asking the model to run `pwd` or `git rev-parse`; send metadata or headers whenever the client knows the workspace.
 
 ## Core Concepts
 
 `project_root` is the stable workspace or repository boundary for the session. It should be an absolute path and should not change during a session unless the user actually moves to a different project.
 
-`shell_cwd` is the reported execution directory for shell commands. Each native file tool defines its own path semantics; this field does not redefine its root. It may be the same as `project_root` or a subdirectory inside it. Yarn drops `shell_cwd` if it is outside `project_root`.
+`shell_cwd` is the reported execution directory for shell commands. Each native file tool defines its own path semantics; this field does not redefine its root. It may be the same as `project_root` or a subdirectory inside it. Relay drops `shell_cwd` if it is outside `project_root`.
 
 `synesis_runtime` is optional prompt/debug context about the client runtime. It is not a security boundary.
 
-Git facts are optional. Structured git fields are preferred, but Yarn can infer branch, dirty, untracked, ahead, and behind hints from a short `git status -sb` style summary.
+Git facts are optional. Structured git fields are preferred, but Relay can infer branch, dirty, untracked, ahead, and behind hints from a short `git status -sb` style summary.
 
 ## Transport Contract
 
@@ -54,7 +54,7 @@ Send flat metadata keys when possible. Metadata wins over headers for `project_r
 | Project root alias | n/a | `x-synesis-workspace-root` | Legacy header alias. Used only when `x-synesis-project-root` is absent. |
 | Shell cwd | `synesis_shell_cwd` | `x-synesis-shell-cwd` | Absolute path. Ignored when outside `project_root`. |
 
-Use the flat keys above for direct Yarn requests. Older nested forms such as `synesis.projectRoot` are not part of the current direct request contract. Some bridge-specific `_meta` inputs, such as ACP `_meta`, may be normalized before Yarn sends the request to itself, but clients and proxies should emit the flat keys.
+Use the flat keys above for direct Relay requests. Older nested forms such as `synesis.projectRoot` are not part of the current direct request contract. Some bridge-specific `_meta` inputs, such as ACP `_meta`, may be normalized before Relay sends the request to itself, but clients and proxies should emit the flat keys.
 
 ### Runtime Hints
 
@@ -91,7 +91,7 @@ When structured facts are unavailable, clients may send:
 
 ## Normalization And Safety
 
-Yarn normalizes path hints before using them:
+Relay normalizes path hints before using them:
 
 - Paths must be strings, absolute, non-empty, non-root, free of control characters, and no longer than the server limit.
 - POSIX paths are resolved with POSIX semantics; Windows absolute paths are normalized with Windows semantics.
@@ -101,9 +101,9 @@ Yarn normalizes path hints before using them:
 
 These fields improve model behavior and server-side guardrails, but they are not authorization by themselves. Access control still depends on the authenticated user, route authorization, MCP/tool validation, file-tool governance, and the deployment sandbox.
 
-## What Yarn Does With It
+## What Relay Does With It
 
-When any session execution field resolves, Yarn appends:
+When any session execution field resolves, Relay appends:
 
 ```text
 <SESSION_EXECUTION_CONTEXT>
@@ -113,22 +113,22 @@ shell_cwd: /repo/project/packages/api
 </SESSION_EXECUTION_CONTEXT>
 ```
 
-When path facts are present, Yarn also includes a `<FILE_PATH_RESOLUTION>` section that tells models how client-native file tools resolve paths. The practical rule is:
+When path facts are present, Relay also includes a `<FILE_PATH_RESOLUTION>` section that tells models how client-native file tools resolve paths. The practical rule is:
 
 - Use paths relative to `shell_cwd` when `shell_cwd` is set.
 - Otherwise use paths relative to `project_root`.
 - Do not prepend `project_root` or `shell_cwd` to a relative file path.
 - Do not guess sibling checkout names or parent directories.
 
-Yarn also uses session execution context for:
+Relay also uses session execution context for:
 
 - Rehydrating workspace hints from persisted session metadata.
 - Blocking or rewriting risky file and shell tool calls when path governance is enabled.
 - Resolving project-bound MCP tool arguments.
-- Adding git policy guidance when `SYNESIS_YARN_GIT_POLICY_MODE` is `advisory` or `enforced`.
+- Adding git policy guidance when `SYNESIS_RELAY_GIT_POLICY_MODE` is `advisory` or `enforced`.
 - Optionally echoing path hints inside `<WORKING_FRAME>` for model continuity.
 
-If no path facts are known and the client is recognized as a coder harness such as Claude Code, OpenCode, or Synesis ACP, Yarn adds `<PATH_HYGIENE>` instead. That fallback contains generic advice only; it does not prove where the user's files are.
+If no path facts are known and the client is recognized as a coder harness such as Claude Code, OpenCode, or Synesis ACP, Relay adds `<PATH_HYGIENE>` instead. That fallback contains generic advice only; it does not prove where the user's files are.
 
 ## Client Integration Patterns
 
@@ -152,13 +152,13 @@ Claude Code hooks cannot add HTTP headers or request `metadata` to outbound `/v1
 - `synesis-context-hook.sh` writes `.claude/synesis-context.json` on `SessionStart` and `CwdChanged`.
 - `synesis-anthropic-proxy.mjs` listens locally, reads that sidecar file, and merges the flat `synesis_*` keys into each request body.
 
-The hook can add `additionalContext` to the transcript, but transcript text is not a substitute for request metadata. Metadata is what Yarn can parse before building adapter blocks, route enrichment, and path-governance decisions.
+The hook can add `additionalContext` to the transcript, but transcript text is not a substitute for request metadata. Metadata is what Relay can parse before building adapter blocks, route enrichment, and path-governance decisions.
 
 ### Other Clients And Proxies
 
-For OpenAI-compatible clients, add the flat fields to request body `metadata` at the adapter or reverse-proxy layer. For Anthropic-compatible clients, add request `metadata` when the SDK and endpoint preserve it; otherwise inject the fields in a local proxy before the request reaches Yarn.
+For OpenAI-compatible clients, add the flat fields to request body `metadata` at the adapter or reverse-proxy layer. For Anthropic-compatible clients, add request `metadata` when the SDK and endpoint preserve it; otherwise inject the fields in a local proxy before the request reaches Relay.
 
-Some upstream SDKs and gateways drop unknown provider fields. Verify that the request reaching Yarn still contains the metadata or headers.
+Some upstream SDKs and gateways drop unknown provider fields. Verify that the request reaching Relay still contains the metadata or headers.
 
 ## Examples
 
@@ -194,7 +194,7 @@ Some upstream SDKs and gateways drop unknown provider fields. Verify that the re
   ],
   "metadata": {
     "synesis_project_root": "/home/alex/work/synesis",
-    "synesis_shell_cwd": "/home/alex/work/synesis/base/yarn-ts",
+    "synesis_shell_cwd": "/home/alex/work/synesis/base/relay-ts",
     "synesis_git_is_repo": true,
     "synesis_git_branch": "main",
     "synesis_git_dirty": true
@@ -206,7 +206,7 @@ Some upstream SDKs and gateways drop unknown provider fields. Verify that the re
 
 ```http
 x-synesis-project-root: /home/alex/work/synesis
-x-synesis-shell-cwd: /home/alex/work/synesis/base/yarn-ts
+x-synesis-shell-cwd: /home/alex/work/synesis/base/relay-ts
 x-synesis-git-is-repo: true
 x-synesis-git-branch: main
 x-synesis-git-dirty: true
@@ -216,20 +216,20 @@ x-synesis-git-dirty: true
 
 | Variable | Default | Effect |
 |----------|---------|--------|
-| `SYNESIS_YARN_SESSION_PATH_HINTS_IN_WORKING_FRAME` | `true` | Echoes `project_root` and `shell_cwd` inside `<WORKING_FRAME>` when present. |
-| `SYNESIS_YARN_FILE_TOOL_PROJECT_ROOT_ENFORCE` | `true` | Constrains file-tool paths to the known project root or shell cwd. |
-| `SYNESIS_YARN_BASH_PATH_DRIFT_BLOCK_ENABLED` | `true` | Blocks duplicate-segment shell path drift patterns. |
-| `SYNESIS_YARN_GIT_POLICY_MODE` | `advisory` | Adds git workflow guidance and can tighten guarded git tool behavior when set to `enforced`. |
+| `SYNESIS_RELAY_SESSION_PATH_HINTS_IN_WORKING_FRAME` | `true` | Echoes `project_root` and `shell_cwd` inside `<WORKING_FRAME>` when present. |
+| `SYNESIS_RELAY_FILE_TOOL_PROJECT_ROOT_ENFORCE` | `true` | Constrains file-tool paths to the known project root or shell cwd. |
+| `SYNESIS_RELAY_BASH_PATH_DRIFT_BLOCK_ENABLED` | `true` | Blocks duplicate-segment shell path drift patterns. |
+| `SYNESIS_RELAY_GIT_POLICY_MODE` | `advisory` | Adds git workflow guidance and can tighten guarded git tool behavior when set to `enforced`. |
 
 ## Troubleshooting
 
-If Yarn ignores `shell_cwd`, confirm it is absolute and inside `synesis_project_root`.
+If Relay ignores `shell_cwd`, confirm it is absolute and inside `synesis_project_root`.
 
 If a client sends nested metadata and no context appears, switch to the flat `synesis_project_root` and `synesis_shell_cwd` keys.
 
-If the model still duplicates workspace paths, inspect the actual request that reaches Yarn. The most common cause is a proxy or SDK dropping `metadata`.
+If the model still duplicates workspace paths, inspect the actual request that reaches Relay. The most common cause is a proxy or SDK dropping `metadata`.
 
-If Yarn blocks an absolute file path with `missing_workspace_context_absolute_path`, send explicit metadata or headers. Prior tool evidence can help later turns, but it is not a reliable substitute for a client-supplied workspace root.
+If Relay blocks an absolute file path with `missing_workspace_context_absolute_path`, send explicit metadata or headers. Prior tool evidence can help later turns, but it is not a reliable substitute for a client-supplied workspace root.
 
 If Claude Code shows only transcript-level additional context, make sure the local proxy is running and that `.claude/synesis-context.json` is being merged into the HTTP request body.
 
@@ -237,9 +237,9 @@ If Claude Code shows only transcript-level additional context, make sure the loc
 
 See [the harness review](HARNESS_COMPATIBILITY.md) for upstream evidence and supported client identifiers.
 
-- Preserve native absolute paths. Yarn no longer strips Linux home prefixes, Windows drives, or repeated directory names, and no longer converts absolute paths to relative paths. Correct a path using observed evidence after an error.
+- Preserve native absolute paths. Relay no longer strips Linux home prefixes, Windows drives, or repeated directory names, and no longer converts absolute paths to relative paths. Correct a path using observed evidence after an error.
 - ACP relative file paths require a valid session cwd/root. The bridge never falls back to the proxy cwd. Its explicit resolution contract remains cwd first, workspace boundary second.
 - Open/recent editor files no longer establish a workspace boundary from their common ancestor.
-- When Yarn's optional lexical sandbox is enabled, its default allows the project tree only (plus the null sink). Proxy HOME/TMPDIR, harness settings, credentials, plan directories and scratch directories are not implicit grants. Trusted deployment code may pass explicit `homeDir`, `allowedReadGlobs`, `allowedWriteGlobs`, and `blockedGlobs` to `buildDefaultPolicy`; request metadata must not become trusted grants. Explicit denies take precedence.
+- When Relay's optional lexical sandbox is enabled, its default allows the project tree only (plus the null sink). Proxy HOME/TMPDIR, harness settings, credentials, plan directories and scratch directories are not implicit grants. Trusted deployment code may pass explicit `homeDir`, `allowedReadGlobs`, `allowedWriteGlobs`, and `blockedGlobs` to `buildDefaultPolicy`; request metadata must not become trusted grants. Explicit denies take precedence.
 - The execution host must enforce filesystem permissions, symlink resolution, mounts and approval rules. The proxy cannot validate remote realpaths or fully sandbox arbitrary shell programs. Prefer absolute native file paths when enforcing the proxy's lexical policy; relative paths in that policy resolve against its configured project root.
-- A working directory outside the declared project root is still excluded from Yarn's workspace hints. For multi-root work, use distinct project sessions or explicit trusted policy grants; do not widen the root to a common home directory.
+- A working directory outside the declared project root is still excluded from Relay's workspace hints. For multi-root work, use distinct project sessions or explicit trusted policy grants; do not widen the root to a common home directory.

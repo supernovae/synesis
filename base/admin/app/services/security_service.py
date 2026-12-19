@@ -118,7 +118,7 @@ async def resolve_event(
 
 
 async def ingest_event(data: dict[str, Any]) -> str:
-    """Write a SecurityEvent from Planner/Yarn webhook payload."""
+    """Write a SecurityEvent from Planner/Relay webhook payload."""
     async with async_session() as session:
         row = SecurityEvent(
             event_id=str(data.get("event_id", ""))[:64],

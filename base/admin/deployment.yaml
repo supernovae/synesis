@@ -106,7 +106,7 @@ spec:
                   name: synesis-internal-service-auth
                   key: token
                   optional: true
-            # ── Planner-TS / Yarn-TS telemetry scraping URLs ──
+            # ── Planner-TS / Relay-TS telemetry scraping URLs ──
             - name: SYNESIS_PLANNER_TS_URL
               value: "http://synesis-planner-ts.synesis-planner.svc.cluster.local:8080"
             # Open WebUI feedback export (Chat Feedback → Sync from Open WebUI).

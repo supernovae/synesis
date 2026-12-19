@@ -45,7 +45,7 @@ async def conformance_history(
 async def trigger_scrape(
     _user: UserInfo = Depends(require_platform_admin),
 ):
-    """Manually trigger a Yarn telemetry scrape (platform-admin only)."""
+    """Manually trigger a Relay telemetry scrape (platform-admin only)."""
     result = await conformance_tracker.scrape_yarn_telemetry()
     if result.get("status") == "error":
         logger.warning("conformance_scrape_failed", extra={"status": result.get("status")})

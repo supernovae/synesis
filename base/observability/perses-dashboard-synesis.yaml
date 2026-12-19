@@ -22,7 +22,7 @@ metadata:
 spec:
   display:
     name: Synesis - LLM Assistant Overview
-    description: Planner-ts, Yarn, sandbox, and model serving metrics
+    description: Planner-ts, Relay, sandbox, and model serving metrics
   duration: 1h
   refreshInterval: 30s
   layouts:
@@ -70,7 +70,7 @@ spec:
     - kind: Grid
       spec:
         display:
-          title: Yarn
+          title: Relay
         items:
           - x: 0
             y: 0
@@ -308,12 +308,12 @@ spec:
                         name: prometheus-datasource
                       query: sum(rate(synesis_planner_compaction_total[5m])) by (type)
                   seriesNameFormat: "{{type}}"
-    # ── Yarn (synesis_yarn_* from @synesis/telemetry) ────────────────────
+    # ── Relay (synesis_yarn_* from @synesis/telemetry) ────────────────────
     yarn-latency:
       kind: Panel
       spec:
         display:
-          name: Yarn Request Latency (p95/p50)
+          name: Relay Request Latency (p95/p50)
         plugin:
           kind: TimeSeriesChart
           spec:
@@ -346,7 +346,7 @@ spec:
       kind: Panel
       spec:
         display:
-          name: Yarn Request Rate
+          name: Relay Request Rate
         plugin:
           kind: TimeSeriesChart
           spec:
@@ -368,7 +368,7 @@ spec:
       kind: Panel
       spec:
         display:
-          name: Yarn Token Throughput
+          name: Relay Token Throughput
         plugin:
           kind: TimeSeriesChart
           spec:
@@ -390,7 +390,7 @@ spec:
       kind: Panel
       spec:
         display:
-          name: Yarn Estimated Cost (USD)
+          name: Relay Estimated Cost (USD)
         plugin:
           kind: TimeSeriesChart
           spec:
@@ -412,7 +412,7 @@ spec:
       kind: Panel
       spec:
         display:
-          name: Yarn Prefix Cache Hit Ratio
+          name: Relay Prefix Cache Hit Ratio
         plugin:
           kind: GaugeChart
           spec:

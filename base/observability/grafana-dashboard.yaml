@@ -148,7 +148,7 @@ data:
           }
         },
         {
-          "title": "Yarn Request Latency (p95/p50)",
+          "title": "Relay Request Latency (p95/p50)",
           "type": "timeseries",
           "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
           "targets": [
@@ -168,7 +168,7 @@ data:
           }
         },
         {
-          "title": "Yarn Request Rate",
+          "title": "Relay Request Rate",
           "type": "timeseries",
           "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
           "targets": [
@@ -179,7 +179,7 @@ data:
           ]
         },
         {
-          "title": "Yarn Token Throughput",
+          "title": "Relay Token Throughput",
           "type": "timeseries",
           "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
           "targets": [
@@ -190,7 +190,7 @@ data:
           ]
         },
         {
-          "title": "Yarn Estimated Cost (USD)",
+          "title": "Relay Estimated Cost (USD)",
           "type": "timeseries",
           "gridPos": { "h": 8, "w": 12, "x": 12, "y": 32 },
           "targets": [
@@ -201,7 +201,7 @@ data:
           ]
         },
         {
-          "title": "Yarn Prefix Cache Hit Ratio",
+          "title": "Relay Prefix Cache Hit Ratio",
           "type": "gauge",
           "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
           "targets": [
