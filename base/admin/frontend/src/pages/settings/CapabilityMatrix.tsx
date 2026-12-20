@@ -7,7 +7,7 @@ import {
   useRoleAssignments,
   useUpdateCapabilityMatrixGlobal,
   useUpdateCapabilityMatrixOverride,
-  useYarnRuntimeTelemetry,
+  useRelayRuntimeTelemetry,
 } from "../../api/hooks";
 import type {
   CapabilityMatrixEffective,
@@ -27,13 +27,13 @@ const SELECTOR_LABELS: Record<CapabilitySelectorType, string> = {
 };
 
 const CAPABILITY_LABELS: Record<string, string> = {
-  "yarn.reducers_enabled": "Yarn reducers",
-  "yarn.transcript_prune_enabled": "Yarn transcript prune",
-  "yarn.phase_execution_policy_enabled": "Yarn phase policy",
-  "yarn.json_compaction_enabled": "Yarn JSON compaction",
-  "yarn.content_dedupe_enabled": "Yarn content dedupe",
-  "yarn.response_dedupe_enabled": "Yarn response dedupe",
-  "yarn.historical_normalize_enabled": "Yarn historical normalize",
+  "yarn.reducers_enabled": "Relay reducers",
+  "yarn.transcript_prune_enabled": "Relay transcript prune",
+  "yarn.phase_execution_policy_enabled": "Relay phase policy",
+  "yarn.json_compaction_enabled": "Relay JSON compaction",
+  "yarn.content_dedupe_enabled": "Relay content dedupe",
+  "yarn.response_dedupe_enabled": "Relay response dedupe",
+  "yarn.historical_normalize_enabled": "Relay historical normalize",
   "planner.context_optimizer_enabled": "Planner context optimizer",
   "webui.builtin_tools_enabled": "WebUI builtin tools",
   "webui.file_context_enabled": "WebUI file context",
@@ -385,7 +385,7 @@ export default function CapabilityMatrixPage() {
     data: runtimeTelemetry,
     isLoading: runtimeTelemetryLoading,
     error: runtimeTelemetryError,
-  } = useYarnRuntimeTelemetry();
+  } = useRelayRuntimeTelemetry();
   const updateGlobal = useUpdateCapabilityMatrixGlobal();
   const createOverride = useCreateCapabilityMatrixOverride();
   const updateOverride = useUpdateCapabilityMatrixOverride();
@@ -465,7 +465,7 @@ export default function CapabilityMatrixPage() {
       return {
         status: "pending",
         label: "Checking runtime",
-        detail: "Querying live Yarn telemetry to confirm capability-matrix enforcement is active.",
+        detail: "Querying live Relay telemetry to confirm capability-matrix enforcement is active.",
         metrics: [{ label: "Telemetry", value: "Loading..." }],
       };
     }
@@ -473,7 +473,7 @@ export default function CapabilityMatrixPage() {
       return {
         status: "warning",
         label: "Telemetry unavailable",
-        detail: "Could not verify runtime enforcement. Capability matrix may be configured but not currently active in Yarn.",
+        detail: "Could not verify runtime enforcement. Capability matrix may be configured but not currently active in Relay.",
         metrics: [{ label: "Telemetry", value: "Unavailable" }],
       };
     }
@@ -495,9 +495,9 @@ export default function CapabilityMatrixPage() {
     if (!governanceFlag) {
       return {
         status: "error",
-        label: "Disabled in Yarn runtime",
+        label: "Disabled in Relay runtime",
         detail:
-          "SYNESIS_YARN_GOVERNANCE_ENABLED is OFF on the running Yarn pod. Capability overrides will not be enforced.",
+          "SYNESIS_YARN_GOVERNANCE_ENABLED is OFF on the running Relay pod. Capability overrides will not be enforced.",
         metrics: baseMetrics,
       };
     }
@@ -515,7 +515,7 @@ export default function CapabilityMatrixPage() {
         status: "error",
         label: "Governance client inactive",
         detail:
-          "Yarn runtime did not start governance polling. Capability matrix entries are present but not currently consumed by the runtime.",
+          "Relay runtime did not start governance polling. Capability matrix entries are present but not currently consumed by the runtime.",
         metrics: baseMetrics,
       };
     }
@@ -530,9 +530,9 @@ export default function CapabilityMatrixPage() {
     }
     return {
       status: "ok",
-      label: "Active in Yarn runtime",
+      label: "Active in Relay runtime",
       detail:
-        "Capability matrix governance is enabled and polling in the active Yarn runtime. Overrides shown on this page are now enforceable.",
+        "Capability matrix governance is enabled and polling in the active Relay runtime. Overrides shown on this page are now enforceable.",
       metrics: baseMetrics,
     };
   }, [runtimeTelemetry, runtimeTelemetryLoading, runtimeTelemetryError]);
@@ -1015,7 +1015,7 @@ export default function CapabilityMatrixPage() {
           Global OFF posture with explicit model/family/path capability overrides.
         </p>
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          Capability toggles are enforced only when Yarn runtime governance is enabled and actively polling this matrix.
+          Capability toggles are enforced only when Relay runtime governance is enabled and actively polling this matrix.
         </p>
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
           Selector picklists come from Model Registry assignments; legacy override cleanup is handled below.

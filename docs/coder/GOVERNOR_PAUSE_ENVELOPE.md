@@ -1,7 +1,7 @@
 # Governor Pause Envelope
 
 The execution governor can hard-pause a session when repeated recovery rewrites are ignored.  
-To keep this behavior portable across IDEs and agent clients, Yarn now emits a structured, transport-agnostic pause contract named `synesis_governor_pause`.
+To keep this behavior portable across IDEs and agent clients, Relay now emits a structured, transport-agnostic pause contract named `synesis_governor_pause`.
 
 This contract is intended for:
 
@@ -103,7 +103,7 @@ These fields are derived from the first-class `ChatState` and `FileState` adapte
 
 ## Transport placement
 
-Yarn includes `synesis_governor_pause` in both protocol families.
+Relay includes `synesis_governor_pause` in both protocol families.
 
 - **OpenAI-compatible**
   - non-streaming: top-level response field
@@ -136,9 +136,9 @@ if response.synesis_governor_pause?.status == "paused":
 
 ## Producer locations
 
-- Envelope shape/builders: `base/yarn-ts/src/governance/execution-governor.ts`
+- Envelope shape/builders: `base/relay-ts/src/governance/execution-governor.ts`
   - `buildExecutionGovernorPauseEnvelope(...)`
-- Hard-stop emission wiring: `base/yarn-ts/src/index.ts`
+- Hard-stop emission wiring: `base/relay-ts/src/index.ts`
   - OpenAI soft-fail sender
   - Claude soft-fail sender
 

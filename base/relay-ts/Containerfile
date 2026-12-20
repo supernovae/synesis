@@ -1,0 +1,32 @@
+ARG BASE_IMAGE=ghcr.io/supernovae/synesis/synesis-base-node-workspace:latest
+FROM ${BASE_IMAGE} AS builder
+
+USER 0
+WORKDIR /opt/app-root/src
+
+COPY base/relay-ts/tsconfig.json base/relay-ts/
+COPY base/relay-ts/src base/relay-ts/src
+RUN npm run build --workspace=base/relay-ts
+
+RUN npm prune --omit=dev
+
+FROM registry.access.redhat.com/ubi10/nodejs-24-minimal:latest
+
+USER 1001
+WORKDIR /opt/app-root/src
+
+COPY --from=builder /opt/app-root/src/node_modules ./node_modules
+COPY --from=builder /opt/app-root/src/packages ./packages
+COPY --from=builder /opt/app-root/src/base/relay-ts/node_modules base/relay-ts/node_modules
+COPY --from=builder /opt/app-root/src/base/relay-ts/package.json base/relay-ts/package.json
+COPY --from=builder /opt/app-root/src/base/relay-ts/bin base/relay-ts/bin
+COPY --from=builder /opt/app-root/src/base/relay-ts/dist base/relay-ts/dist
+
+RUN node -e "const { createRequire } = require('node:module'); createRequire(process.cwd() + '/base/relay-ts/dist/relay-server.js').resolve('@fastify/rate-limit')"
+
+EXPOSE 8000
+
+ENV NODE_ENV=production
+ENV PORT=8000
+
+CMD ["node", "--enable-source-maps", "base/relay-ts/dist/index.js"]

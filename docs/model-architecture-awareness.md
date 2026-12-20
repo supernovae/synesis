@@ -1,9 +1,9 @@
 # Model Architecture Awareness
 
-Synesis Yarn is an OpenAI-compatible control layer above heterogeneous model
+Synesis Relay is an OpenAI-compatible control layer above heterogeneous model
 runtimes. It does not change model internals, attention kernels, MoE routing,
 or speculative decoding behavior in vLLM, SGLang, or hosted providers. Instead,
-Yarn preserves model protocol requirements and applies configured harness policy
+Relay preserves model protocol requirements and applies configured harness policy
 for the model behind the endpoint.
 
 ## Evidence and limits
@@ -26,7 +26,7 @@ based on model branding.
 ## Mediation Modes
 
 Architecture policy is deterministic and can be dialed per deployment or per
-request. The deployment default is `adaptive`, which preserves normal Yarn
+request. The deployment default is `adaptive`, which preserves normal Relay
 developer-harness behavior while enabling bounded state reinforcement for
 models that benefit from it. Requests can override it with the
 `x-synesis-context-mediation` header or nested OpenAI metadata:
@@ -62,7 +62,7 @@ architecture benefits from it.
 
 ## Durable Work Packets
 
-When the selected policy requests state reinforcement, Yarn can derive compact
+When the selected policy requests state reinforcement, Relay can derive compact
 active-state artifacts from existing session signals. Architecture names alone
 do not establish a need for these artifacts.
 The artifacts are not hidden model memory and do not override filesystem/tool
@@ -90,7 +90,7 @@ Synesis memory**. The persisted preference is `synesisMemoryMode` with values
 `off`, `observe`, `safe`, `adaptive`, or `aggressive`; request metadata remains
 the highest-precedence override for a single run.
 
-Yarn emits a `current_work_packet_v1` session event with the packet hash, token
+Relay emits a `current_work_packet_v1` session event with the packet hash, token
 estimate, source sections, policy reasons, and injected/observed mode. Admin
 session detail renders the latest packet so operators can see exactly what the
 upper harness believed and why it replayed that state.
@@ -109,7 +109,7 @@ POST /v1/claude/commands/execute
 Accepted inspection aliases are `memory`, `show_memory`,
 `current_work_packet`, and `work_packet`. Accepted clear aliases are
 `clear_memory`, `clear_work_packet`, and `reset_memory`. Clearing removes the
-persisted packet summary from the Yarn session; later requests may rebuild a
+persisted packet summary from the Relay session; later requests may rebuild a
 new packet from current tool truth and session events. Admin MCP exposes the
 same read-only view as `yarn_current_work_packet`.
 
@@ -164,7 +164,7 @@ with an override. Architectural facts alone do not establish these limits.
 
 ## Operator Diagnostics
 
-Yarn exposes the selected profile and derived execution policy through the
+Relay exposes the selected profile and derived execution policy through the
 internal diagnostics surface:
 
 ```text

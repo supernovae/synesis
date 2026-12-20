@@ -12,7 +12,7 @@ Each offering has one of two routing modes:
    - Reuses URL + API key routing from a canonical coder role (`route_via_role`).
    - Optional `backend_model_override` can change only the wire model id.
 2. **`standalone`**
-   - Uses offering-level Yarn connection fields:
+   - Uses offering-level Relay connection fields:
      - `standalone_provider`
      - `standalone_endpoint`
      - `standalone_api_key_env`
@@ -24,20 +24,20 @@ Each offering has one of two routing modes:
 - **Admin**: Models & costs → **Model Registry**.
   - Canonical mapping table: role assignments.
   - New Model modal: create offerings, exposure flags, connection mode.
-- **Yarn** and **Planner** poll the admin internal API for offerings.
+- **Relay** and **Planner** poll the admin internal API for offerings.
   - Planner poll cadence is about 2 minutes.
-  - Yarn follows tier refresh cadence.
+  - Relay follows tier refresh cadence.
 
 ## Exposure flags
 
-- **Expose to Yarn**: list + route in `yarn-ts` (`/v1/models`, chat completions).
+- **Expose to Relay**: list + route in `relay-ts` (`/v1/models`, chat completions).
 - **Expose to Planner**: list + tier behavior in `planner-ts`.
 
 Reserved names like `pulse`, `core`, `horizon`, `auto`, internal role ids, and other internal model ids remain blocked.
 
 ## Traces
 
-- **Yarn**: trace `model` prefers client-requested id; `trace_context` includes `client_requested_model`, `resolved_backend_model`, and `registry_tier_id`.
+- **Relay**: trace `model` prefers client-requested id; `trace_context` includes `client_requested_model`, `resolved_backend_model`, and `registry_tier_id`.
 - **Planner**: traces prefer `requested_model`; `trace_context` can include `registry_writer_role`, `resolved_backend_model`, `client_requested_model`, and `architecture_mediation` with the selected mediation mode, architecture profile, chat profile, hygiene score, active-state hash, fact-pin count, evidence-manifest count, and verification warnings.
 
 ## Planner architecture mediation
@@ -68,7 +68,7 @@ the mode contract and model-family defaults.
 
 ## Requirements
 
-- Yarn and Planner require internal service auth to call:
+- Relay and Planner require internal service auth to call:
   - `GET /api/v1/models/public-offerings/internal?for=yarn|planner`
   - Planner also calls `GET /api/v1/models/roles/internal` for fallback role model lookups.
-- For standalone Yarn offerings, `standalone_api_key_env` must exist in the Yarn runtime environment.
+- For standalone Relay offerings, `standalone_api_key_env` must exist in the Relay runtime environment.

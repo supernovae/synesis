@@ -1,7 +1,7 @@
-"""Tests for Yarn Ops API (`/api/v1/yarn/*`).
+"""Tests for Relay Ops API (`/api/v1/yarn/*`).
 
-Mocks the Yarn service layer and auth so tests run without Postgres or Yarn.
-Yarn routes use ``app.dependency_overrides`` (restored after each test) so this file
+Mocks the Relay service layer and auth so tests run without Postgres or Relay.
+Relay routes use ``app.dependency_overrides`` (restored after each test) so this file
 does not fight the ``monkeypatch`` of ``app.auth.get_current_user`` in ``test_quality_smoke``.
 When running a subset of modules together, list ``test_quality_smoke.py`` before this file
 so patches apply before ``app`` first imports the routers.
@@ -23,7 +23,7 @@ from fastapi import HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from fastapi.testclient import TestClient
 
-# Per-test user for Yarn routes. Combined with ``app.dependency_overrides`` so this file
+# Per-test user for Relay routes. Combined with ``app.dependency_overrides`` so this file
 # coexists with other tests that patch ``app.auth.get_current_user`` before ``app`` loads.
 _auth_ctx: dict[str, object] = {"user": None}
 

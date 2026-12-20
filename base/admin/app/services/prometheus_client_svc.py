@@ -67,7 +67,7 @@ async def _fetch_service_metrics(url: str) -> dict[str, Any]:
 
 
 async def _fetch_service_health(url: str, path: str = "/health") -> dict[str, Any]:
-    """Scrape a service's health endpoint (Yarn /health/telemetry requires internal Bearer)."""
+    """Scrape a service's health endpoint (Relay /health/telemetry requires internal Bearer)."""
     headers: dict[str, str] = {}
     if INTERNAL_SERVICE_TOKEN and path != "/health":
         headers["Authorization"] = f"Bearer {INTERNAL_SERVICE_TOKEN}"
@@ -177,7 +177,7 @@ async def get_extended_cache_metrics() -> dict[str, Any]:
         "estimated_savings_usd": _savings_proxy(p_cached, p_prompt, p["estimated_cost_usd"]),
     }
 
-    # Extract Yarn optimization stats from telemetry health
+    # Extract Relay optimization stats from telemetry health
     yarn_optimizations: dict[str, Any] = {}
     if isinstance(yarn_health, dict):
         tp = yarn_health.get("transcriptPruning")
@@ -458,7 +458,7 @@ async def fetch_yarn_metrics() -> dict[str, Any]:
 
 
 async def get_yarn_live_metrics() -> dict[str, Any]:
-    """Fetch live Prometheus counters from the Yarn /metrics endpoint."""
+    """Fetch live Prometheus counters from the Relay /metrics endpoint."""
     raw = await fetch_yarn_metrics()
     if not raw:
         return {}

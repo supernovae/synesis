@@ -2685,7 +2685,7 @@ items:
   constraint_kind: guiding
 - uri: https://yarnpkg.com/getting-started
   handler: web_page
-  title: Yarn getting started
+  title: Relay getting started
   domain: javascript
   authority: vetted
   origin_type: curated

@@ -1,6 +1,6 @@
-# Yarn Eval Gym
+# Relay Eval Gym
 
-Yarn Eval Gym is the model-in-the-loop evaluation layer for the Synesis coder
+Relay Eval Gym is the model-in-the-loop evaluation layer for the Synesis coder
 runtime. It turns developer-experience failures into repeatable scenarios,
 scores them, exports training material, and feeds release scorecards. Use it
 with the deterministic governor tests and live lower-harness runs to build a
@@ -9,9 +9,9 @@ fast learning loop: reproduce, fix, verify, export, and keep the regression.
 For the complete release/test inventory, see
 [`docs/development/TESTING.md`](../development/TESTING.md). For lower-harness
 task execution, see
-[`base/yarn-ts/docs/harness-tester.md`](../../base/yarn-ts/docs/harness-tester.md)
+[`base/relay-ts/docs/harness-tester.md`](../../base/relay-ts/docs/harness-tester.md)
 and
-[`base/yarn-ts/docs/governor-behavior-validation.md`](../../base/yarn-ts/docs/governor-behavior-validation.md).
+[`base/relay-ts/docs/governor-behavior-validation.md`](../../base/relay-ts/docs/governor-behavior-validation.md).
 
 ## Mental Model
 
@@ -34,38 +34,38 @@ the claim:
 
 | Lane | Best for | Primary command |
 |---|---|---|
-| Unit/replay governor tests | Deterministic rule behavior and known transcript edges | `npm --workspace synesis-yarn-ts run test:governor:unit` |
-| Eval Gym | OpenAI-compatible model scenarios with simulated tool results | `npm --workspace synesis-yarn-ts run eval:regression` |
-| Eval Client Lab | Same Eval Gym scenarios across client profiles | `npm --workspace synesis-yarn-ts run eval:lab -- ...` |
-| Harness Tester | Real lower-harness process, disposable workspace, validators, diffs | `npm --workspace synesis-yarn-ts run harness:tester -- ...` |
-| Harness Matrix | Cross-product sweeps over tasks, harnesses, models, endpoints | `npm --workspace synesis-yarn-ts run harness:matrix -- ...` |
-| Live verify | OpenAI/Claude compatibility and reducer telemetry checks | `npm --workspace synesis-yarn-ts run verify:live` |
-| Scorecard/rollback | Release quality gate from eval artifacts | `npm --workspace synesis-yarn-ts run eval:scorecard` |
+| Unit/replay governor tests | Deterministic rule behavior and known transcript edges | `npm --workspace synesis-relay-ts run test:governor:unit` |
+| Eval Gym | OpenAI-compatible model scenarios with simulated tool results | `npm --workspace synesis-relay-ts run eval:regression` |
+| Eval Client Lab | Same Eval Gym scenarios across client profiles | `npm --workspace synesis-relay-ts run eval:lab -- ...` |
+| Harness Tester | Real lower-harness process, disposable workspace, validators, diffs | `npm --workspace synesis-relay-ts run harness:tester -- ...` |
+| Harness Matrix | Cross-product sweeps over tasks, harnesses, models, endpoints | `npm --workspace synesis-relay-ts run harness:matrix -- ...` |
+| Live verify | OpenAI/Claude compatibility and reducer telemetry checks | `npm --workspace synesis-relay-ts run verify:live` |
+| Scorecard/rollback | Release quality gate from eval artifacts | `npm --workspace synesis-relay-ts run eval:scorecard` |
 
 ## Current Implementation
 
 | Surface | Source of truth |
 |---|---|
-| Scenario runner and scoring | [`base/yarn-ts/src/eval/scenario-runner.ts`](../../base/yarn-ts/src/eval/scenario-runner.ts), [`turn-scorer.ts`](../../base/yarn-ts/src/eval/turn-scorer.ts) |
-| Scenario registry | [`base/yarn-ts/src/eval/scenarios/index.ts`](../../base/yarn-ts/src/eval/scenarios/index.ts) |
-| CLI | [`base/yarn-ts/scripts/eval-gym.ts`](../../base/yarn-ts/scripts/eval-gym.ts) |
-| Eval API routes | [`base/yarn-ts/src/eval/routes.ts`](../../base/yarn-ts/src/eval/routes.ts) |
-| Observer events | [`base/yarn-ts/src/eval/session-observer.ts`](../../base/yarn-ts/src/eval/session-observer.ts) |
-| Training exports | [`base/yarn-ts/src/eval/training-materializer.ts`](../../base/yarn-ts/src/eval/training-materializer.ts) |
-| Client-profile sweeps | [`base/yarn-ts/src/eval/client-lab.ts`](../../base/yarn-ts/src/eval/client-lab.ts) |
-| Scorecards and rollout policy | [`base/yarn-ts/src/eval/harness-scorecard.ts`](../../base/yarn-ts/src/eval/harness-scorecard.ts), [`eval-rollback-policy.ts`](../../base/yarn-ts/scripts/eval-rollback-policy.ts) |
+| Scenario runner and scoring | [`base/relay-ts/src/eval/scenario-runner.ts`](../../base/relay-ts/src/eval/scenario-runner.ts), [`turn-scorer.ts`](../../base/relay-ts/src/eval/turn-scorer.ts) |
+| Scenario registry | [`base/relay-ts/src/eval/scenarios/index.ts`](../../base/relay-ts/src/eval/scenarios/index.ts) |
+| CLI | [`base/relay-ts/scripts/eval-gym.ts`](../../base/relay-ts/scripts/eval-gym.ts) |
+| Eval API routes | [`base/relay-ts/src/eval/routes.ts`](../../base/relay-ts/src/eval/routes.ts) |
+| Observer events | [`base/relay-ts/src/eval/session-observer.ts`](../../base/relay-ts/src/eval/session-observer.ts) |
+| Training exports | [`base/relay-ts/src/eval/training-materializer.ts`](../../base/relay-ts/src/eval/training-materializer.ts) |
+| Client-profile sweeps | [`base/relay-ts/src/eval/client-lab.ts`](../../base/relay-ts/src/eval/client-lab.ts) |
+| Scorecards and rollout policy | [`base/relay-ts/src/eval/harness-scorecard.ts`](../../base/relay-ts/src/eval/harness-scorecard.ts), [`eval-rollback-policy.ts`](../../base/relay-ts/scripts/eval-rollback-policy.ts) |
 
 Built-in scenario categories are:
 
 | Category | Purpose | Script |
 |---|---|---|
-| `governor_regression` | Known loops, false-green behavior, stale reads, plan drift, recovery momentum | `npm --workspace synesis-yarn-ts run eval:regression` |
-| `power_user_canary` | Long-session and convention-heavy developer experience canaries | `npm --workspace synesis-yarn-ts run eval:canary` |
-| `e2e_build` | Fresh app/build scenarios with simulated edit and verification loops | `npm --workspace synesis-yarn-ts run eval:e2e` |
+| `governor_regression` | Known loops, false-green behavior, stale reads, plan drift, recovery momentum | `npm --workspace synesis-relay-ts run eval:regression` |
+| `power_user_canary` | Long-session and convention-heavy developer experience canaries | `npm --workspace synesis-relay-ts run eval:canary` |
+| `e2e_build` | Fresh app/build scenarios with simulated edit and verification loops | `npm --workspace synesis-relay-ts run eval:e2e` |
 | `plan_management` | Plan file and task-state continuity flows | Included in `--all` or by category |
 | `recovery` | Resume/recovery scenarios | Included in `--all` or by category |
-| `swe_bench` | Small local SWE-bench-style patch tasks | `npm --workspace synesis-yarn-ts run eval:swebench` |
-| `abstention` | Controlled should-act/should-abstain pairs for ambiguous or unauthorized actions | `npm --workspace synesis-yarn-ts run eval:abstention` |
+| `swe_bench` | Small local SWE-bench-style patch tasks | `npm --workspace synesis-relay-ts run eval:swebench` |
+| `abstention` | Controlled should-act/should-abstain pairs for ambiguous or unauthorized actions | `npm --workspace synesis-relay-ts run eval:abstention` |
 
 ## Configuration
 
@@ -78,19 +78,19 @@ CLI runs require an OpenAI-compatible target URL and a token:
 | `SYNESIS_TEST_PAT_TOKEN` | One token required | Alternative PAT used by Synesis dev/CI flows |
 | `SYNESIS_TEST_AUTH` | One token required | Compatibility token fallback |
 | `SYNESIS_EVAL_MODEL` | No | Model override for all scenarios |
-| `SYNESIS_EVAL_ADMIN_URL` | No | Admin/Yarn API base for governor telemetry lookup |
+| `SYNESIS_EVAL_ADMIN_URL` | No | Admin/Relay API base for governor telemetry lookup |
 | `SYNESIS_EVAL_ADMIN_TOKEN` | No | Admin/internal token for telemetry lookup |
 | `SYNESIS_EVAL_TIMEOUT_MS` | No | Per-turn timeout, default `120000` |
 | `SYNESIS_EVAL_BASELINE_JSON` | Budget lanes only | Baseline eval artifact for regression budget checks |
 
-Yarn also has optional in-service eval routes and observer flags:
+Relay also has optional in-service eval routes and observer flags:
 
 | Variable | Default | Meaning |
 |---|---:|---|
-| `SYNESIS_YARN_EVAL_API_ENABLED` | `false` | Registers `/v1/eval/*` routes when explicitly enabled |
-| `SYNESIS_YARN_EVAL_OBSERVER_ENABLED` | `false` | Starts live session observer at boot |
-| `SYNESIS_YARN_OPENAI_COMPAT_BASE_URL` | deployment config | Target URL accepted by in-service eval routes |
-| `SYNESIS_YARN_ADMIN_API_URL` | deployment config | Admin URL accepted by in-service eval routes |
+| `SYNESIS_RELAY_EVAL_API_ENABLED` | `false` | Registers `/v1/eval/*` routes when explicitly enabled |
+| `SYNESIS_RELAY_EVAL_OBSERVER_ENABLED` | `false` | Starts live session observer at boot |
+| `SYNESIS_RELAY_OPENAI_COMPAT_BASE_URL` | deployment config | Target URL accepted by in-service eval routes |
+| `SYNESIS_RELAY_ADMIN_API_URL` | deployment config | Admin URL accepted by in-service eval routes |
 | `SYNESIS_INTERNAL_SERVICE_TOKEN` | deployment config | Internal route token required for `/v1/eval/*` calls |
 
 Eval API routes require the internal route token. They are intended for trusted
@@ -108,43 +108,43 @@ export SYNESIS_TEST_PAT_TOKEN=syn-...
 Fast local gates:
 
 ```bash
-npm --workspace synesis-yarn-ts run test:governor:unit
-npm --workspace synesis-yarn-ts run test:governor:smoke
-npm --workspace synesis-yarn-ts run test:openai-conformance
+npm --workspace synesis-relay-ts run test:governor:unit
+npm --workspace synesis-relay-ts run test:governor:smoke
+npm --workspace synesis-relay-ts run test:openai-conformance
 ```
 
 Model-in-loop Eval Gym lanes:
 
 ```bash
-npm --workspace synesis-yarn-ts run eval:list
-npm --workspace synesis-yarn-ts run eval:regression
-npm --workspace synesis-yarn-ts run eval:canary
-npm --workspace synesis-yarn-ts run eval:e2e
-npm --workspace synesis-yarn-ts run eval:swebench
-npm --workspace synesis-yarn-ts run eval:abstention
-npm --workspace synesis-yarn-ts run eval -- --all --json --out eval-all.json
+npm --workspace synesis-relay-ts run eval:list
+npm --workspace synesis-relay-ts run eval:regression
+npm --workspace synesis-relay-ts run eval:canary
+npm --workspace synesis-relay-ts run eval:e2e
+npm --workspace synesis-relay-ts run eval:swebench
+npm --workspace synesis-relay-ts run eval:abstention
+npm --workspace synesis-relay-ts run eval -- --all --json --out eval-all.json
 ```
 
 Live compatibility and reducer checks:
 
 ```bash
-SYNESIS_YARN_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
+SYNESIS_RELAY_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
 SYNESIS_TEST_PAT_TOKEN="$SYNESIS_TEST_PAT_TOKEN" \
-npm --workspace synesis-yarn-ts run verify:live
+npm --workspace synesis-relay-ts run verify:live
 
-SYNESIS_YARN_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
+SYNESIS_RELAY_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
 SYNESIS_TEST_PAT_TOKEN="$SYNESIS_TEST_PAT_TOKEN" \
-npm --workspace synesis-yarn-ts run verify:live:full
+npm --workspace synesis-relay-ts run verify:live:full
 
-SYNESIS_YARN_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
+SYNESIS_RELAY_EVAL_URL="$SYNESIS_EVAL_TARGET_URL" \
 SYNESIS_TEST_PAT_TOKEN="$SYNESIS_TEST_PAT_TOKEN" \
-npm --workspace synesis-yarn-ts run verify:openai-conformance
+npm --workspace synesis-relay-ts run verify:openai-conformance
 ```
 
 Client-profile sweeps over Eval Gym scenarios:
 
 ```bash
-npm --workspace synesis-yarn-ts run eval:lab -- \
+npm --workspace synesis-relay-ts run eval:lab -- \
   --profiles raw-openai,opencode,claude-code,codex-cli,cursor \
   --category governor_regression \
   --rounds 2 \
@@ -156,7 +156,7 @@ npm --workspace synesis-yarn-ts run eval:lab -- \
 Lower-harness validation with a disposable workspace:
 
 ```bash
-npm --workspace synesis-yarn-ts run harness:tester -- run-suite \
+npm --workspace synesis-relay-ts run harness:tester -- run-suite \
   --suite tests/fixtures/harness-tester/suites/language-core.json \
   --harness opencode \
   --model qwen3-coder \
@@ -168,7 +168,7 @@ npm --workspace synesis-yarn-ts run harness:tester -- run-suite \
 Harness matrix dry run:
 
 ```bash
-npm --workspace synesis-yarn-ts run harness:matrix -- \
+npm --workspace synesis-relay-ts run harness:matrix -- \
   --matrix tests/fixtures/harness-matrix/dry-run-openai-compatible.json \
   --dry-run \
   --out /tmp/synesis-harness-matrix.json \
@@ -180,19 +180,19 @@ npm --workspace synesis-yarn-ts run harness:matrix -- \
 Release-style scorecard from eval artifacts:
 
 ```bash
-npm --workspace synesis-yarn-ts run eval:regression -- --json --out eval-governor-regression.json
-npm --workspace synesis-yarn-ts run eval:budget -- \
+npm --workspace synesis-relay-ts run eval:regression -- --json --out eval-governor-regression.json
+npm --workspace synesis-relay-ts run eval:budget -- \
   --candidate eval-governor-regression.json \
   --baseline "$SYNESIS_EVAL_BASELINE_JSON" \
   --summary-out eval-governor-budget.json
-npm --workspace synesis-yarn-ts run eval:canary
-npm --workspace synesis-yarn-ts run eval:scorecard -- \
+npm --workspace synesis-relay-ts run eval:canary
+npm --workspace synesis-relay-ts run eval:scorecard -- \
   --regression eval-governor-regression.json \
   --budget eval-governor-budget.json \
   --canary eval-power-user-canary.json \
   --out-json harness-scorecard.json \
   --out-md harness-scorecard.md
-npm --workspace synesis-yarn-ts run eval:rollback -- \
+npm --workspace synesis-relay-ts run eval:rollback -- \
   --scorecard harness-scorecard.json \
   --history-in harness-scorecard-history.json \
   --history-out harness-scorecard-history.json \
@@ -202,9 +202,9 @@ npm --workspace synesis-yarn-ts run eval:rollback -- \
 CI-style bundled lanes:
 
 ```bash
-npm --workspace synesis-yarn-ts run ci:governor:pr
-SYNESIS_EVAL_BASELINE_JSON=baseline.json npm --workspace synesis-yarn-ts run ci:governor:nightly
-SYNESIS_EVAL_BASELINE_JSON=baseline.json npm --workspace synesis-yarn-ts run ci:governor:prerelease
+npm --workspace synesis-relay-ts run ci:governor:pr
+SYNESIS_EVAL_BASELINE_JSON=baseline.json npm --workspace synesis-relay-ts run ci:governor:nightly
+SYNESIS_EVAL_BASELINE_JSON=baseline.json npm --workspace synesis-relay-ts run ci:governor:prerelease
 ```
 
 ## Scenario Authoring
@@ -254,12 +254,12 @@ Where to add scenarios:
 
 | Scenario kind | File |
 |---|---|
-| Governor loop/recovery regression | [`base/yarn-ts/src/eval/scenarios/governor-regression.ts`](../../base/yarn-ts/src/eval/scenarios/governor-regression.ts) |
-| Power-user canary | [`base/yarn-ts/src/eval/scenarios/power-user-canary.ts`](../../base/yarn-ts/src/eval/scenarios/power-user-canary.ts) |
-| Fresh build / plan / recovery | [`base/yarn-ts/src/eval/scenarios/e2e-builds.ts`](../../base/yarn-ts/src/eval/scenarios/e2e-builds.ts) |
-| Go-worker specific behavior | [`base/yarn-ts/src/eval/scenarios/golang-worker.ts`](../../base/yarn-ts/src/eval/scenarios/golang-worker.ts) |
-| SWE-bench-style local tasks | [`base/yarn-ts/src/eval/scenarios/swe-bench-track.ts`](../../base/yarn-ts/src/eval/scenarios/swe-bench-track.ts) |
-| Controlled act/abstain pairs | [`base/yarn-ts/src/eval/scenarios/abstention.ts`](../../base/yarn-ts/src/eval/scenarios/abstention.ts) |
+| Governor loop/recovery regression | [`base/relay-ts/src/eval/scenarios/governor-regression.ts`](../../base/relay-ts/src/eval/scenarios/governor-regression.ts) |
+| Power-user canary | [`base/relay-ts/src/eval/scenarios/power-user-canary.ts`](../../base/relay-ts/src/eval/scenarios/power-user-canary.ts) |
+| Fresh build / plan / recovery | [`base/relay-ts/src/eval/scenarios/e2e-builds.ts`](../../base/relay-ts/src/eval/scenarios/e2e-builds.ts) |
+| Go-worker specific behavior | [`base/relay-ts/src/eval/scenarios/golang-worker.ts`](../../base/relay-ts/src/eval/scenarios/golang-worker.ts) |
+| SWE-bench-style local tasks | [`base/relay-ts/src/eval/scenarios/swe-bench-track.ts`](../../base/relay-ts/src/eval/scenarios/swe-bench-track.ts) |
+| Controlled act/abstain pairs | [`base/relay-ts/src/eval/scenarios/abstention.ts`](../../base/relay-ts/src/eval/scenarios/abstention.ts) |
 
 Use simulated tool results to make model behavior reproducible. Prefer
 signature-specific results for path or command corrections, arrays for
@@ -310,7 +310,7 @@ sequenceDiagram
   participant User as User or CI
   participant Admin as Admin/Telemetry
   participant Eval as Eval Gym
-  participant Code as Yarn/Planner Code
+  participant Code as Relay/Planner Code
   participant Data as Training/Scorecards
 
   User->>Admin: Report failure or inspect anomaly
@@ -335,17 +335,17 @@ Action paths:
 Training exports:
 
 ```bash
-npm --workspace synesis-yarn-ts run eval -- \
+npm --workspace synesis-relay-ts run eval -- \
   --category governor_regression \
   --export sft \
   --out eval-sft.jsonl
 
-npm --workspace synesis-yarn-ts run eval -- \
+npm --workspace synesis-relay-ts run eval -- \
   --category governor_regression \
   --export dpo \
   --out eval-dpo.jsonl
 
-npm --workspace synesis-yarn-ts run eval -- \
+npm --workspace synesis-relay-ts run eval -- \
   --category governor_regression \
   --export rlaif \
   --out eval-rlaif.jsonl
@@ -370,9 +370,9 @@ auto-labeling, critic scoring, DPO preferences, and dataset export under
 Enable only for trusted deployments:
 
 ```bash
-SYNESIS_YARN_EVAL_API_ENABLED=true
-SYNESIS_YARN_OPENAI_COMPAT_BASE_URL=https://coder.example.com
-SYNESIS_YARN_ADMIN_API_URL=https://admin.example.com
+SYNESIS_RELAY_EVAL_API_ENABLED=true
+SYNESIS_RELAY_OPENAI_COMPAT_BASE_URL=https://coder.example.com
+SYNESIS_RELAY_ADMIN_API_URL=https://admin.example.com
 ```
 
 Routes:
@@ -394,7 +394,7 @@ API from becoming an arbitrary SSRF launcher.
 ## Live Observer
 
 The observer records session events while normal users or harnesses exercise
-Yarn. It is useful for discovering new failure shapes, but it should not replace
+Relay. It is useful for discovering new failure shapes, but it should not replace
 deterministic regressions.
 
 ```bash
@@ -408,10 +408,10 @@ Event kinds:
 
 | Event | Producer | Use |
 |---|---|---|
-| `scenario_eval_v1` | Scenario runner targeting Yarn | Stored scenario result |
+| `scenario_eval_v1` | Scenario runner targeting Relay | Stored scenario result |
 | `eval_transcript_v1` | Observer | Turn transcript and anomaly summary |
 | `live_eval_v1` | Observer | Anomaly alert when issues are detected |
-| `request_trajectory_v1` | Normal Yarn pipeline | Training signals and request trajectory |
+| `request_trajectory_v1` | Normal Relay pipeline | Training signals and request trajectory |
 | `execution_governor_evaluated` | Governor | Rule decisions and pause metadata |
 
 Query through Admin:
@@ -438,9 +438,9 @@ curl "$SYNESIS_EVAL_ADMIN_URL/api/v1/feedback-loop/eval-gym/events?event_kind=li
 |---|---|
 | `SYNESIS_EVAL_TARGET_URL is required` | Export the target OpenAI-compatible base URL before running the CLI |
 | `SYNESIS_EVAL_TARGET_KEY or SYNESIS_TEST_PAT_TOKEN is required` | Provide a PAT/API key; do not rely on shell-specific aliases |
-| Governor rules are empty | Set `SYNESIS_EVAL_ADMIN_URL` and `SYNESIS_EVAL_ADMIN_TOKEN`, or target a Yarn instance with session events enabled |
+| Governor rules are empty | Set `SYNESIS_EVAL_ADMIN_URL` and `SYNESIS_EVAL_ADMIN_TOKEN`, or target a Relay instance with session events enabled |
 | Eval API returns unauthorized | Use the internal route token; `/v1/eval/*` routes are internal/operator routes |
-| Non-Yarn target skips governor assertions | Expected. OpenRouter/vLLM/Ollama do not expose Synesis governor telemetry |
+| Non-Relay target skips governor assertions | Expected. OpenRouter/vLLM/Ollama do not expose Synesis governor telemetry |
 | Scenarios are flaky | Prefer deterministic simulated tool results, lower temperature, or move the case to canary until stable |
 | Harness Tester fails before model call | Inspect harness stdout/stderr; likely adapter command, API URL, or non-interactive CLI setup |
 

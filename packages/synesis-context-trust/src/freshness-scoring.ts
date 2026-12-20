@@ -1,7 +1,7 @@
 /**
  * Freshness scoring utilities for retrieval ranking.
  *
- * Shared across planner-ts, admin, and future Yarn MCP retrieval paths.
+ * Shared across planner-ts, admin, and future Relay MCP retrieval paths.
  * Freshness is a soft preference signal — it never overrides trust or
  * safety constraints (flagged/rejected content is never boosted).
  */

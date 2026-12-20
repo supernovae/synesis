@@ -106,7 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     session = root.add_parser("session", help="Session inspection commands")
     session_sub = session.add_subparsers(dest="session_cmd", required=True)
-    session_inspect = session_sub.add_parser("inspect", help="Inspect a Yarn session detail")
+    session_inspect = session_sub.add_parser("inspect", help="Inspect a Relay session detail")
     _add_common(session_inspect)
     session_inspect.add_argument("--session-key", required=True)
     session_inspect.set_defaults(func=cmd_session_inspect)

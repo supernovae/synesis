@@ -1,7 +1,7 @@
 [project]
 name = "synesis-guardrails-core"
 version = "0.1.0"
-description = "Shared low-latency guardrails for Synesis Planner and Yarn"
+description = "Shared low-latency guardrails for Synesis Planner and Relay"
 requires-python = ">=3.11"
 dependencies = []
 

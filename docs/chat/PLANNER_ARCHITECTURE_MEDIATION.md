@@ -1,6 +1,6 @@
 # Planner Architecture Mediation
 
-Planner can now use the same shared architecture policy layer as Yarn through
+Planner can now use the same shared architecture policy layer as Relay through
 `@synesis/upper-harness`, with Planner-specific mediation for long Open WebUI
 chat, roleplay, tutoring, advisory, and RAG-grounded sessions.
 
@@ -33,7 +33,7 @@ Intended evaluation scenarios include:
 
 ## Request Controls
 
-Planner accepts the same canonical mediation controls as Yarn.
+Planner accepts the same canonical mediation controls as Relay.
 
 HTTP headers:
 
@@ -115,7 +115,7 @@ configuration.
 
 ## Model-family defaults
 
-Planner shares the audited architecture resolver with Yarn. Verified attention
+Planner shares the audited architecture resolver with Relay. Verified attention
 labels are descriptive; they do not apply arbitrary context discounts, shorter
 turns, governor bias or repair passes. Unknown quality and serving behavior stay
 unknown. Adaptive mode uses configured state reinforcement; multipass requires
@@ -148,7 +148,7 @@ Recommended configuration path:
 6. Use request metadata/header overrides for one-off testing.
 
 For this Planner release, architecture-profile admin overrides are shared with
-the Yarn upper-harness policy library at the code level. Public API behavior is
+the Relay upper-harness policy library at the code level. Public API behavior is
 additive: OpenAI-compatible request/response envelopes and SSE chunks remain
 unchanged unless mediation is explicitly enabled by mode/config.
 

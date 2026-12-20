@@ -1,6 +1,6 @@
 # Pi With Synesis Coder
 
-Use this guide to connect an OIDC-capable Pi harness to the Synesis **coder frontend** (`yarn-ts`).
+Use this guide to connect an OIDC-capable Pi harness to the Synesis **coder frontend** (`relay-ts`).
 
 Pi should authenticate with the identity provider, not with a long-lived Synesis PAT, when it supports OIDC. Synesis validates Pi's OIDC access token against the Keycloak `synesis` realm and the public client `synesis-harness`.
 
@@ -12,7 +12,7 @@ Pi should authenticate with the identity provider, not with a long-lived Synesis
   - `synesis-user`
   - `synesis-org-admin`
   - `synesis-admin`
-- Yarn configured with OIDC validation.
+- Relay configured with OIDC validation.
 
 ## Endpoints
 
@@ -50,10 +50,10 @@ https://<keycloak-host>/realms/synesis/.well-known/openid-configuration
 | Client secret | none |
 | Flow | Authorization Code + PKCE (`S256`) or Device Authorization Grant |
 | Redirect URI | Loopback URI, for example `http://127.0.0.1/<callback>` |
-| Token sent to Yarn | Access token as `Authorization: Bearer <token>` |
+| Token sent to Relay | Access token as `Authorization: Bearer <token>` |
 | Required role | `synesis-user`, `synesis-org-admin`, or `synesis-admin` |
 
-Do not send an ID token to Yarn. Yarn expects an access token whose issuer is:
+Do not send an ID token to Relay. Relay expects an access token whose issuer is:
 
 ```text
 https://<keycloak-host>/realms/synesis
@@ -66,9 +66,9 @@ http://127.0.0.1/*
 http://localhost/*
 ```
 
-## Yarn OIDC Requirements
+## Relay OIDC Requirements
 
-Yarn accepts Pi OIDC bearer tokens only when OIDC validation is enabled.
+Relay accepts Pi OIDC bearer tokens only when OIDC validation is enabled.
 
 ```yaml
 SYNESIS_OIDC_ISSUER_URL: https://<keycloak-host>/realms/synesis
@@ -77,7 +77,7 @@ SYNESIS_OIDC_ALLOWED_CLIENT_IDS: synesis-harness
 SYNESIS_OIDC_REQUIRED_ROLES: synesis-user,synesis-org-admin,synesis-admin
 ```
 
-`SYNESIS_OIDC_ISSUER_URL` must match the JWT `iss` claim exactly. `SYNESIS_OIDC_INTERNAL_ISSUER_URL` is optional and lets in-cluster Yarn fetch JWKS from the internal Keycloak service while still validating the public issuer.
+`SYNESIS_OIDC_ISSUER_URL` must match the JWT `iss` claim exactly. `SYNESIS_OIDC_INTERNAL_ISSUER_URL` is optional and lets in-cluster Relay fetch JWKS from the internal Keycloak service while still validating the public issuer.
 
 PAT authentication remains available for clients that cannot do OIDC, but Pi should prefer the identity-provider flow.
 
@@ -152,10 +152,10 @@ curl -sS "https://<coder-host>/v1/chat/completions" \
 
 **401 Invalid OIDC token**: Confirm Pi is sending an access token from realm `synesis`, not an ID token or a token from `master`.
 
-**401 Invalid client**: Confirm the token was issued to client ID `synesis-harness`, and Yarn includes `synesis-harness` in `SYNESIS_OIDC_ALLOWED_CLIENT_IDS`.
+**401 Invalid client**: Confirm the token was issued to client ID `synesis-harness`, and Relay includes `synesis-harness` in `SYNESIS_OIDC_ALLOWED_CLIENT_IDS`.
 
 **401 Missing role**: Assign one of the accepted realm roles to the user in Keycloak realm `synesis`.
 
-**Discovery works but Yarn token validation fails**: Confirm Yarn can reach the JWKS endpoint. In Kubernetes, set `SYNESIS_OIDC_INTERNAL_ISSUER_URL` to the internal Keycloak service URL when public DNS is not reachable from the pod.
+**Discovery works but Relay token validation fails**: Confirm Relay can reach the JWKS endpoint. In Kubernetes, set `SYNESIS_OIDC_INTERNAL_ISSUER_URL` to the internal Keycloak service URL when public DNS is not reachable from the pod.
 
 **Cloudflare returns HTML to Pi**: The OIDC endpoint is probably behind a browser challenge or WAF rule. Exempt the public OIDC realm endpoints listed above.

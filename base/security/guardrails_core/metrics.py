@@ -1,6 +1,6 @@
 """Prometheus metrics for guardrail detections and policy actions.
 
-Both Planner and Yarn import this; counters/histograms are shared
+Both Planner and Relay import this; counters/histograms are shared
 across the process. Safe to import even when prometheus_client is
 not installed (degrades to no-ops).
 """

@@ -1,6 +1,6 @@
 ---
-description: Keep Yarn governor tool semantics aligned with MCP tool contracts and aliases
-globs: base/yarn-ts/src/governance/execution-governor.ts,base/yarn-ts/src/mcp/index.ts,base/yarn-ts/src/mcp/handlers/coding-tools.ts,base/yarn-ts/src/eval/scenario-runner.ts,base/yarn-ts/src/eval/turn-scorer.ts,packages/synesis-mcp-tools/src/dispatch.ts,packages/synesis-mcp-tools/src/register-synesis-tools.ts,packages/synesis-mcp-tools/src/catalog.ts,base/yarn-ts/tests/execution-governor.test.ts,base/yarn-ts/tests/eval-scenario-runner.test.ts,base/yarn-ts/tests/eval-turn-scorer.test.ts
+description: Keep Relay governor tool semantics aligned with MCP tool contracts and aliases
+globs: base/relay-ts/src/governance/execution-governor.ts,base/relay-ts/src/mcp/index.ts,base/relay-ts/src/mcp/handlers/coding-tools.ts,base/relay-ts/src/eval/scenario-runner.ts,base/relay-ts/src/eval/turn-scorer.ts,packages/synesis-mcp-tools/src/dispatch.ts,packages/synesis-mcp-tools/src/register-synesis-tools.ts,packages/synesis-mcp-tools/src/catalog.ts,base/relay-ts/tests/execution-governor.test.ts,base/relay-ts/tests/eval-scenario-runner.test.ts,base/relay-ts/tests/eval-turn-scorer.test.ts
 alwaysApply: false
 ---
 
@@ -12,23 +12,23 @@ When adding, renaming, aliasing, or reclassifying tools, keep these surfaces syn
    - `packages/synesis-mcp-tools/src/dispatch.ts` (`SYNESIS_MCP_TOOL_NAMES` + `dispatchSynesisTool`)
    - `packages/synesis-mcp-tools/src/register-synesis-tools.ts`
    - `packages/synesis-mcp-tools/src/catalog.ts`
-2. **Yarn MCP exposure/governance**:
-   - `base/yarn-ts/src/mcp/index.ts` (`SYNESIS_PLATFORM_TOOL_SET`, allowlists, route behavior)
-   - `base/yarn-ts/src/mcp/handlers/coding-tools.ts` (native tool names/schemas)
+2. **Relay MCP exposure/governance**:
+   - `base/relay-ts/src/mcp/index.ts` (`SYNESIS_PLATFORM_TOOL_SET`, allowlists, route behavior)
+   - `base/relay-ts/src/mcp/handlers/coding-tools.ts` (native tool names/schemas)
 3. **Governor behavior mapping**:
-   - `base/yarn-ts/src/governance/execution-governor.ts`
+   - `base/relay-ts/src/governance/execution-governor.ts`
    - Update `parseArgsToCommand()` normalization for new names/arg keys.
    - Update discovery classification (`isBroadDiscoveryCommand`, exploration/read/search detection) for new discovery tools.
 4. **Eval harness parity**:
-   - `base/yarn-ts/src/eval/scenario-runner.ts` alias resolution for simulated tool results.
-   - `base/yarn-ts/src/eval/turn-scorer.ts` edit-tool detection (`contains_edit` + waffling suppression).
+   - `base/relay-ts/src/eval/scenario-runner.ts` alias resolution for simulated tool results.
+   - `base/relay-ts/src/eval/turn-scorer.ts` edit-tool detection (`contains_edit` + waffling suppression).
 
 ## Required verification when tool mappings change
 
 - Add/update deterministic tests in:
-  - `base/yarn-ts/tests/execution-governor.test.ts`
-  - `base/yarn-ts/tests/eval-scenario-runner.test.ts`
-  - `base/yarn-ts/tests/eval-turn-scorer.test.ts`
+  - `base/relay-ts/tests/execution-governor.test.ts`
+  - `base/relay-ts/tests/eval-scenario-runner.test.ts`
+  - `base/relay-ts/tests/eval-turn-scorer.test.ts`
 - Run:
   - `npm run test -- tests/execution-governor.test.ts tests/eval-turn-scorer.test.ts tests/eval-scenario-runner.test.ts`
 

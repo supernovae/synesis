@@ -5,7 +5,7 @@ using user-facing terminology.
 
 ## Frontend names (recommended)
 
-- **Coder frontend**: `yarn-ts` for coding/agent IDE clients.
+- **Coder frontend**: `relay-ts` for coding/agent IDE clients.
 - **Chat frontend**: planner OpenAI-compatible chat surface for conversational UIs.
 
 Use these terms in user docs and product-facing setup instructions.
@@ -24,13 +24,13 @@ Use these terms in user docs and product-facing setup instructions.
 
 ## Endpoint mapping
 
-### Coder frontend (`yarn-ts`)
+### Coder frontend (`relay-ts`)
 
 - Anthropic-compatible: `POST /v1/messages`
 - OpenAI-compatible: `POST /v1/chat/completions`
 - Also available: `GET /v1/models`, `GET /health`, `GET /metrics`
 
-**Model reasoning (thinking):** For tiers that support it, clients can send **`enable_thinking`** (and Anthropic `thinking` on `/v1/messages`). Yarn streams reasoning separately from the final answer: on **`/v1/messages`**, as SSE `thinking` / `thinking_delta` blocks; on **`/v1/chat/completions`**, as OpenAI-style **`reasoning_content`** on stream chunks and optional **`message.reasoning_content`** on non-stream completions. The ACP stdio bridge (`synesis-yarn-acp`) uses non-stream OpenAI only; it surfaces returned **`reasoning_content`** in the transcript when enabled — see [ACP_SYNESIS.md](ACP_SYNESIS.md).
+**Model reasoning (thinking):** For tiers that support it, clients can send **`enable_thinking`** (and Anthropic `thinking` on `/v1/messages`). Relay streams reasoning separately from the final answer: on **`/v1/messages`**, as SSE `thinking` / `thinking_delta` blocks; on **`/v1/chat/completions`**, as OpenAI-style **`reasoning_content`** on stream chunks and optional **`message.reasoning_content`** on non-stream completions. The ACP stdio bridge (`synesis-relay-acp`) uses non-stream OpenAI only; it surfaces returned **`reasoning_content`** in the transcript when enabled — see [ACP_SYNESIS.md](ACP_SYNESIS.md).
 
 ### Chat frontend (planner)
 
@@ -39,7 +39,7 @@ Use these terms in user docs and product-facing setup instructions.
 
 ## Auth model
 
-- **Coder frontend**: PAT with `coder` scope, or OIDC bearer tokens issued by realm `synesis` to client `synesis-harness` when Yarn is configured with `SYNESIS_OIDC_ISSUER_URL`.
+- **Coder frontend**: PAT with `coder` scope, or OIDC bearer tokens issued by realm `synesis` to client `synesis-harness` when Relay is configured with `SYNESIS_OIDC_ISSUER_URL`.
 - **Chat frontend**: planner auth policy (Bearer mode or deployment policy defaults).
 
 ## Naming guidance for docs/UI
@@ -49,7 +49,7 @@ Use these terms in user docs and product-facing setup instructions.
   - "Connect your chat app to the **chat frontend**"
 - Avoid backend-internal labels in user docs:
   - "planner" (unless writing internal architecture docs)
-  - "yarn-ts" (unless writing implementation docs)
+  - "relay-ts" (unless writing implementation docs)
 
 ## Client-specific docs
 
@@ -61,4 +61,4 @@ Use these terms in user docs and product-facing setup instructions.
 - [HTTPS-first clients (no ACP)](ACP_HTTP_CLIENTS.md) — Cursor, VS Code agents, Roo, etc.
 - [Structured clarification metadata](SYNESIS_CLARIFICATION.md)
 - [Chat OpenAI compatibility (planner-ts)](../chat/PLANNER_OPENAI_COMPATIBILITY.md)
-- [Yarn runtime details](../../base/yarn-ts/README.md)
+- [Relay runtime details](../../base/relay-ts/README.md)

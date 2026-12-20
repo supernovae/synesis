@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define how Synesis Coder/Yarn uses constraints to improve reliability and precision without reducing developer flexibility.
+Define how Synesis Coder/Relay uses constraints to improve reliability and precision without reducing developer flexibility.
 
 ## Operating Posture
 
@@ -33,8 +33,8 @@ Required runtime behavior:
 ## Governance Precedence
 
 1. Safety/compliance hard constraints
-2. **Filesystem sandbox** — project-root boundary, cross-project config isolation, system path blocking. See [`YARN_PATH_SANDBOX.md`](YARN_PATH_SANDBOX.md).
-3. **Proportionality governance** — detects when agent changes exceed user intent scope; nudges, guides, or pauses before disproportionate actions (e.g., deleting features instead of fixing them). See [`YARN_PROPORTIONALITY_GOVERNANCE.md`](YARN_PROPORTIONALITY_GOVERNANCE.md).
+2. **Filesystem sandbox** — project-root boundary, cross-project config isolation, system path blocking. See [`RELAY_PATH_SANDBOX.md`](RELAY_PATH_SANDBOX.md).
+3. **Proportionality governance** — detects when agent changes exceed user intent scope; nudges, guides, or pauses before disproportionate actions (e.g., deleting features instead of fixing them). See [`RELAY_PROPORTIONALITY_GOVERNANCE.md`](RELAY_PROPORTIONALITY_GOVERNANCE.md).
 4. Active org/tenant constitutions
 5. Team/project constitutions
 6. Local tool rules (`AGENTS.md`, tool-local config, prompt guidance)

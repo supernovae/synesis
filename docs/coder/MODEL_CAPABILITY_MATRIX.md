@@ -1,7 +1,7 @@
 # Model Capability Matrix
 
 This document defines the canonical capability matrix contract used by
-`yarn-ts`, `planner-ts`, and `webui`.
+`relay-ts`, `planner-ts`, and `webui`.
 
 The design goal is:
 
@@ -76,7 +76,7 @@ Conflict resolution inside the same tier:
 
 ## Capability Keys (v1)
 
-- Yarn
+- Relay
   - `yarn.reducers_enabled`
   - `yarn.transcript_prune_enabled`
   - `yarn.phase_execution_policy_enabled`

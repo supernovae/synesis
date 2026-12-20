@@ -1,4 +1,4 @@
-"""Yarn cache-shape and pipeline optimization summaries for operators."""
+"""Relay cache-shape and pipeline optimization summaries for operators."""
 
 from __future__ import annotations
 
@@ -155,7 +155,7 @@ def _hash_stability(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 
 
 def build_yarn_optimization_health(payload: Any) -> dict[str, Any]:
-    """Build a compact operator summary from Yarn recent diagnostics."""
+    """Build a compact operator summary from Relay recent diagnostics."""
     records = _records(payload)
     sample_count = len(records)
     source = payload.get("source") if isinstance(payload, dict) else None
@@ -182,8 +182,8 @@ def build_yarn_optimization_health(payload: Any) -> dict[str, Any]:
                 "warning",
                 "no_diagnostics",
                 "No recent request diagnostics",
-                "Yarn did not return recent request diagnostics, so cache and stage health cannot be inferred.",
-                recommended_action="Verify the Yarn diagnostics ring is enabled and that the admin API can reach /v1/diagnostics/recent.",
+                "Relay did not return recent request diagnostics, so cache and stage health cannot be inferred.",
+                recommended_action="Verify the Relay diagnostics ring is enabled and that the admin API can reach /v1/diagnostics/recent.",
             )
         )
     elif prompt_tokens > 0:
@@ -306,20 +306,20 @@ def build_yarn_optimization_health(payload: Any) -> dict[str, Any]:
 
 
 def build_yarn_optimization_watcher(payload: Any) -> dict[str, Any]:
-    """Return an AI-ready watcher report from recent Yarn diagnostics."""
+    """Return an AI-ready watcher report from recent Relay diagnostics."""
     health = build_yarn_optimization_health(payload)
     findings = health["findings"]
     top_finding = findings[0] if findings else None
     status = str(health["status"])
     sample_count = int(health["summary"]["sample_count"])
     if status == "unknown":
-        summary = "No recent Yarn diagnostics are available for cache or pipeline analysis."
+        summary = "No recent Relay diagnostics are available for cache or pipeline analysis."
     elif status == "healthy":
-        summary = f"Yarn cache/pipeline diagnostics look stable across {sample_count} recent samples."
+        summary = f"Relay cache/pipeline diagnostics look stable across {sample_count} recent samples."
     elif top_finding:
-        summary = f"Yarn optimization watcher is {status}: {top_finding['title']}."
+        summary = f"Relay optimization watcher is {status}: {top_finding['title']}."
     else:
-        summary = f"Yarn optimization watcher is {status}."
+        summary = f"Relay optimization watcher is {status}."
 
     return {
         **health,
@@ -330,7 +330,7 @@ def build_yarn_optimization_watcher(payload: Any) -> dict[str, Any]:
             "next_actions": health["next_actions"],
             "model_assist_ready": True,
             "model_assist_prompt": (
-                "Summarize these Yarn cache-shape and stage-timing findings for an operator. "
+                "Summarize these Relay cache-shape and stage-timing findings for an operator. "
                 "Focus on likely causes, evidence, and the safest next diagnostic action."
             ),
         },
@@ -370,7 +370,7 @@ def build_yarn_optimization_ai_messages(
             "role": "system",
             "content": (
                 "You are the Synesis optimization watcher. Analyze only the supplied "
-                "Yarn cache-shape and pipeline timing telemetry. Do not invent missing "
+                "Relay cache-shape and pipeline timing telemetry. Do not invent missing "
                 "data. Be concise, evidence-based, and practical. Prioritize likely "
                 "causes of cache misses, unstable prompt prefixes, tool schema churn, "
                 "provider option churn, and slow pipeline stages. Return Markdown with "
@@ -379,6 +379,6 @@ def build_yarn_optimization_ai_messages(
         },
         {
             "role": "user",
-            "content": "Yarn optimization watcher telemetry:\n" + json.dumps(sanitized, sort_keys=True, default=str),
+            "content": "Relay optimization watcher telemetry:\n" + json.dumps(sanitized, sort_keys=True, default=str),
         },
     ]

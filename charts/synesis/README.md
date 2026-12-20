@@ -51,7 +51,7 @@ KV:
 
 - `kv.mode=redkey` creates a configurable Valkey/RedKey-style custom resource
   and writes the Redis-compatible connection URL to `synesis-redis` Secrets in
-  the RAG, planner, and Yarn namespaces.
+  the RAG, planner, and Relay namespaces.
 - `kv.mode=external` writes your managed Redis-compatible/Valkey URL to the
   same namespace-local `synesis-redis` Secrets.
 - `kv.mode=azureRedis` builds a TLS `rediss://` URL for Azure Cache for Redis.
@@ -216,7 +216,7 @@ generation, or set explicitly during planned credential rotation.
 Provider-backed role mappings (`synesis-router`, `synesis-planner`,
 `synesis-writer`, `synesis-ambiguity-scorer`, `synesis-critic`, coder tiers,
 summarizer, and enrichment roles) are seeded into the Admin database on first
-startup. Planner and Yarn read those Admin registry routes directly. Change role
+startup. Planner and Relay read those Admin registry routes directly. Change role
 providers/models in Admin rather than editing Helm model lists.
 
 The content-pack installer is enabled by default. To enable the broader queued

@@ -23,6 +23,10 @@ This example comes from the [paired architecture trial](evals/conversational-rec
 
 ## How it works
 
+[**Synesis Relay**](packages/synesis-upper-harness/README.md) shares context and safety logic across two runtimes. **Chat** can ask what would change the answer. **Coder** works inside your IDE or agent, using available project context and versioned evidence to avoid unnecessary interruptions. Both keep their existing OpenAI-compatible APIs.
+
+### Chat workflow
+
 1. **Plan.** The [Planner](docs/chat/WORKFLOW_PLANNER.MD) identifies goals, constraints, dependencies, and open decisions. It can ask one round of up to three questions when the answers would change the plan.
 2. **Find evidence.** Search a specific source revision locally or follow relationships across enriched knowledge packs. Citations let you check the original text.
 3. **Write and review.** Use one model throughout or route planning, writing, and critique to different models. Compare quality and cost on the same tasks before choosing a routing strategy.
@@ -64,7 +68,7 @@ Each format has its own importer. Keep the source revision fixed when comparing 
 | Goal | Start here |
 | --- | --- |
 | Run a conversation | [Local setup and authorization](docs/CONVERSATIONAL_RECOVERY.md) · [Model compatibility](docs/model-compatibility.md) |
-| Connect an IDE or coding agent | [Yarn runtime](base/yarn-ts/README.md) · [Client guides](docs/clients/CLIENTS.md) |
+| Connect an IDE or coding agent | [Relay Coder](base/relay-ts/README.md) · [Client guides](docs/clients/CLIENTS.md) |
 | Run a shared stack | [Compose](docs/LOCAL_COMPOSE.md) · [Helm](docs/HELM_INSTALL.md) · [Security](docs/SECURITY.md) · [Observability](docs/OBSERVABILITY.md) |
 | Evaluate or contribute | [Design hypotheses](docs/DESIGN_THEORY.md) · [Testing and CI coverage](docs/development/TESTING.md) · [Contribution guide](CONTRIBUTING.md) |
 

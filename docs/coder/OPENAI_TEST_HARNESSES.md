@@ -1,6 +1,6 @@
 # OpenAI Test Harnesses
 
-This repo now has three harnesses for validating the Yarn OpenAI-compatible
+This repo now has three harnesses for validating the Relay OpenAI-compatible
 interface without depending on a single client implementation.
 
 ## Why these harnesses exist
@@ -8,7 +8,7 @@ interface without depending on a single client implementation.
 When debugging client-specific behavior (opencode, Cursor, Claude Code bridge,
 etc.), we need a baseline to answer:
 
-- Is Yarn itself working?
+- Is Relay itself working?
 - Is the issue specific to one client's transport/session behavior?
 - Which headers/metadata/session fields materially change behavior?
 
@@ -18,7 +18,7 @@ These harnesses provide that baseline.
 
 ## 1) TypeScript conformance harness (contract checks)
 
-Path: `base/yarn-ts/scripts/openai-conformance.ts`
+Path: `base/relay-ts/scripts/openai-conformance.ts`
 
 Use this to validate API shape/contract behavior:
 
@@ -30,8 +30,8 @@ Use this to validate API shape/contract behavior:
 Run:
 
 ```bash
-cd base/yarn-ts
-SYNESIS_YARN_EVAL_URL="https://<yarn-host>" \
+cd base/relay-ts
+SYNESIS_RELAY_EVAL_URL="https://<yarn-host>" \
 SYNESIS_TEST_PAT_TOKEN="<token>" \
 SYNESIS_VERIFY_MODEL="synesis-core" \
 npm run verify:openai-conformance

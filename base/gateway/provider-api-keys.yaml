@@ -1,7 +1,7 @@
 # Provider API keys — all LLM provider credentials in one secret.
 #
 # NOT listed in kustomization.yaml: applying an empty Secret would clear
-# existing keys on every `oc apply`. Yarn and Planner consume synced
+# existing keys on every `oc apply`. Relay and Planner consume synced
 # copies with envFrom optional: true.
 #
 # Create/update via:

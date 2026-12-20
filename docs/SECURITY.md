@@ -1,8 +1,8 @@
 # Security Posture
 
-Synesis employs defense-in-depth against prompt injection across both **planner-ts** (RAG-grounded knowledge pipeline) and **yarn-ts** (IDE/agent completion runtime). Both runtimes share a unified trust envelope based on `TrustPacketV1` JSON packets from the `@synesis/context-trust` shared package.
+Synesis employs defense-in-depth against prompt injection across both **planner-ts** (RAG-grounded knowledge pipeline) and **relay-ts** (IDE/agent completion runtime). Both runtimes share a unified trust envelope based on `TrustPacketV1` JSON packets from the `@synesis/context-trust` shared package.
 
-For internet exposure and edge controls, see [`docs/CLOUDFLARE_EDGE_HARDENING.md`](./CLOUDFLARE_EDGE_HARDENING.md). For yarn-ts specifics, see [`docs/coder/YARN_TS_CONTEXT_TRUST.md`](./coder/YARN_TS_CONTEXT_TRUST.md).
+For internet exposure and edge controls, see [`docs/CLOUDFLARE_EDGE_HARDENING.md`](./CLOUDFLARE_EDGE_HARDENING.md). For relay-ts specifics, see [`docs/coder/RELAY_TS_CONTEXT_TRUST.md`](./coder/RELAY_TS_CONTEXT_TRUST.md).
 
 Open work is tracked separately in [`security_todo.md`](security_todo.md). Keep that file limited to actionable, retirable security tasks; when all items are complete, delete it and update this document.
 
@@ -24,8 +24,8 @@ Any of these can carry indirect prompt injection payloads — instructions embed
 | Direct jailbreak / instruction override | `scanUserInput()` and `TrustPacketV1` wrapping | `TRUST_POLICY_COMPACT`, sandwich reminders, security ingest |
 | Indirect RAG / web injection | `scanWebContent()` at retrieval and index-time `scan_chunk_text()` | Trust packets with attribution and review status |
 | Obfuscated injection | Confusable normalization, zero-width stripping, base64 probing | Shared TS/Python scanner fixtures |
-| Tool manipulation / exfiltration | Upper Harness shell/path safety | Yarn path sandbox and write-capable tool policy |
-| Prompt or secret leakage in output | `scanModelOutput()` and Yarn `guardModelOutputText()` | Generic replacement text and scrubbed audit events |
+| Tool manipulation / exfiltration | Upper Harness shell/path safety | Relay path sandbox and write-capable tool policy |
+| Prompt or secret leakage in output | `scanModelOutput()` and Relay `guardModelOutputText()` | Generic replacement text and scrubbed audit events |
 | Persistent/multi-turn attacks | Conversation-history scan and trust-packet transcript wrapping | Security events scoped by request/session/org |
 
 ## Current Security Claims And Operator Verification
@@ -89,7 +89,7 @@ Authentication and authorization normalization is centralized in
 | `@synesis/oidc-auth` | OIDC compact JWT parsing, RS256-only signature verification, JWKS caching, issuer check, expiration/nbf validation, allowed client checks, required role checks, and org claim extraction. |
 
 This package split keeps shared safety behavior out of individual services and
-reduces drift between planner, Yarn, MCP, and admin integrations.
+reduces drift between planner, Relay, MCP, and admin integrations.
 
 ## Trust Envelope — TrustPacketV1
 
@@ -182,7 +182,7 @@ Scan points:
 |----------|-------|------------------------------|---------|
 | `scanUserInput()` | API entry: latest user message + prior **user** turns only | **Core (Tier 1)** via `scanText` — not WEB tier, no base64/confusable pass on chat | planner-ts |
 | `scanWebContent()` | After web fetch in retrieval | **Core + WEB (Tier 1–2)**, confusable normalization, base64 probe | planner-ts |
-| `scanText()` / `scanWebContent()` | User + tool messages in transcript pipeline | Yarn config chooses path; can apply web-tier scanning where enabled | yarn-ts |
+| `scanText()` / `scanWebContent()` | User + tool messages in transcript pipeline | Relay config chooses path; can apply web-tier scanning where enabled | relay-ts |
 | `scan_chunk_text()` | Index-time ingestion | Aligned with guardrails scanner tiers | indexer (Python) |
 | `scanModelOutput()` | Final (and streamed) assistant content | **Output (Tier 3)** compliance patterns | planner-ts |
 
@@ -191,7 +191,7 @@ Scan points:
 Configuration:
 
 - **Planner:** `SYNESIS_INJECTION_SCAN_ENABLED` (default `true`), `SYNESIS_INJECTION_ACTION` (`reduce` | `block` | `log`), `SYNESIS_INJECTION_REQUIRE_DUAL_SIGNAL` (default `false`)
-- **Yarn:** `SYNESIS_YARN_INJECTION_SCAN_ENABLED` (default `true`), `SYNESIS_YARN_INJECTION_SCAN_ACTION` (`log` | `reduce` | `block`), `SYNESIS_YARN_SECURITY_INGEST_ENABLED` (default `true`)
+- **Relay:** `SYNESIS_RELAY_INJECTION_SCAN_ENABLED` (default `true`), `SYNESIS_RELAY_INJECTION_SCAN_ACTION` (`log` | `reduce` | `block`), `SYNESIS_RELAY_SECURITY_INGEST_ENABLED` (default `true`)
 - **Optional semantic scorer (both):** `SYNESIS_INJECTION_SCORER_URL` (empty/disabled), `SYNESIS_INJECTION_SCORER_TOKEN`, `SYNESIS_INJECTION_SCORER_MODEL` (default `meta-llama/Llama-Prompt-Guard-2-86M`), `SYNESIS_INJECTION_SCORER_THRESHOLD` (default `0.8`), `SYNESIS_INJECTION_SCORER_TIMEOUT_MS` (default `1000`)
 
 #### Planner: `SYNESIS_INJECTION_ACTION` and false positives
@@ -215,7 +215,7 @@ See also: [Optional second-stage PI scorer](chat/PLANNER_PROMPT_INJECTION_SCORER
 All untrusted content is wrapped in `TrustPacketV1` JSON envelopes before entering any LLM prompt. This follows the Spotlighting approach — explicit delimiters help instruction-tuned models distinguish data from instructions.
 
 - **Planner-ts:** Evidence wrapped via `makeUntrustedEvidence()` with full `AttributionV1` metadata. Applied in writer evidence scaffolding.
-- **Yarn-ts:** User and tool messages wrapped via `makeUntrusted()` in the `applyTrustPackets` transcript pipeline. Assistant messages pass through unwrapped to prevent model mimicry of the envelope format.
+- **Relay-ts:** User and tool messages wrapped via `makeUntrusted()` in the `applyTrustPackets` transcript pipeline. Assistant messages pass through unwrapped to prevent model mimicry of the envelope format.
 
 ### Layer 3: Trust Policies (Instruction Hierarchy)
 
@@ -299,7 +299,7 @@ them.
 User-facing error messages never expose internal trust metadata, scan patterns, confidence scores, or event types. Both runtimes enforce centralized error sanitization:
 
 - **Planner-ts:** `sanitizeErrorMessage()` maps all non-whitelisted errors to generic messages.
-- **Yarn-ts:** `sanitizeUpstreamError()` for model call failures; trust pipeline blocks return a fixed generic message. Internal scan details (`blockDetail`) are routed only to logs and security event ingest.
+- **Relay-ts:** `sanitizeUpstreamError()` for model call failures; trust pipeline blocks return a fixed generic message. Internal scan details (`blockDetail`) are routed only to logs and security event ingest.
 - **MCP routes:** Tool errors return fixed `"Tool execution failed"` messages regardless of internal error detail.
 
 ## Authority Hierarchy
@@ -341,7 +341,7 @@ The boost is applied multiplicatively: `score * (1 + freshnessWeight * freshness
 
 ### Shared implementation
 
-`freshnessScore()` and `freshnessBoost()` are exported from `@synesis/context-trust` (`packages/synesis-context-trust/src/freshness-scoring.ts`). All RAG consumers — planner retrieval, admin review queue, and future Yarn MCP paths — import from the same shared package. The `FreshnessBoostable` interface allows any result type carrying `score`, `scan_status`, `approval_status`, `effective_at_epoch`, and `crawl_timestamp` fields to be boosted with a single call.
+`freshnessScore()` and `freshnessBoost()` are exported from `@synesis/context-trust` (`packages/synesis-context-trust/src/freshness-scoring.ts`). All RAG consumers — planner retrieval, admin review queue, and future Relay MCP paths — import from the same shared package. The `FreshnessBoostable` interface allows any result type carrying `score`, `scan_status`, `approval_status`, `effective_at_epoch`, and `crawl_timestamp` fields to be boosted with a single call.
 
 ### Admin review pivots
 
@@ -407,14 +407,14 @@ Known limitations are tracked as actionable items in
 | `base/planner-ts/src/contracts/schemas.ts` | `EvidenceSourceSchema` with `AttributionV1` |
 | `base/planner-ts/src/app.ts` | Input scan (block/reduce), output guardrail, error sanitization |
 
-### Yarn-ts
+### Relay-ts
 
 | File | Purpose |
 |------|---------|
-| `base/yarn-ts/src/security/transcript-trust.ts` | Trust pipeline — wraps messages in `TrustPacketV1`, runs scanner, emits security events |
-| `base/yarn-ts/src/index.ts` | Error sanitization (`sanitizeUpstreamError`), generic trust-block responses |
-| `base/yarn-ts/src/mcp/index.ts` | MCP tool error sanitization |
-| `base/yarn-ts/src/config.ts` | Trust/scan env vars |
+| `base/relay-ts/src/security/transcript-trust.ts` | Trust pipeline — wraps messages in `TrustPacketV1`, runs scanner, emits security events |
+| `base/relay-ts/src/index.ts` | Error sanitization (`sanitizeUpstreamError`), generic trust-block responses |
+| `base/relay-ts/src/mcp/index.ts` | MCP tool error sanitization |
+| `base/relay-ts/src/config.ts` | Trust/scan env vars |
 
 ### Platform services
 

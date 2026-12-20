@@ -11,9 +11,9 @@ kind: Kustomization
 
 resources:
   - ../../base/core
-  # Synesis MCP (hosted) + Yarn IDE path; depend on planner/redis from core.
+  # Synesis MCP (hosted) + Relay IDE path; depend on planner/redis from core.
   - ../../base/synesis-mcp
-  - ../../base/yarn-ts
+  - ../../base/relay-ts
   - ../../base/ast-mcp
   - ../../base/vision-worker
 

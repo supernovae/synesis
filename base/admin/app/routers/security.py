@@ -154,12 +154,12 @@ async def resolve_event(
     return result
 
 
-# ── Ingest (internal webhook from Planner/Yarn) ──────────────────────────────
+# ── Ingest (internal webhook from Planner/Relay) ──────────────────────────────
 
 
 @router.post("/events/ingest")
 async def ingest_event(request: Request, body: SecurityIngestRequest):
-    """Accept security event payloads from Planner or Yarn.
+    """Accept security event payloads from Planner or Relay.
 
     Service-to-service only; callers must present the configured internal token.
     """

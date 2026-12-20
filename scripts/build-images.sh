@@ -101,7 +101,7 @@ SERVICE_IMAGES=(
     "open-webui|base/webui/Dockerfile|base/webui"
     "synesis-mcp|base/synesis-mcp/Containerfile|."
     "admin-mcp-ts|base/admin-mcp-ts/Containerfile|."
-    "yarn-ts|base/yarn-ts/Containerfile|."
+    "yarn-ts|base/relay-ts/Containerfile|."
 )
 
 if [[ "$BASES_ONLY" == "true" ]]; then

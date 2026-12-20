@@ -945,7 +945,7 @@ workloads:
     image:
       repository: ghcr.io/supernovae/synesis/yarn-ts
       tag: latest
-    # Yarn now persists full SessionState (history, governor counters) to Redis
+    # Relay now persists full SessionState (history, governor counters) to Redis
     # on every request via saveSessionState and rehydrates on pod migration.
     # Structural index, file snapshots, and dedup caches start cold after migration
     # but rebuild incrementally from tool traffic. Session affinity (below) is

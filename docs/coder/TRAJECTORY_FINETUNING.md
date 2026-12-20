@@ -26,13 +26,13 @@ into training-ready datasets for SFT and DPO.
 
 | Component | Location | Status |
 |-----------|----------|--------|
-| Training materializer (SFT, DPO, RLAIF from eval gym) | `base/yarn-ts/src/eval/training-materializer.ts` | Implemented |
-| Training types (`SftExample`, `DpoExample`, `RlaifExample`) | `base/yarn-ts/src/eval/types.ts` | Implemented |
+| Training materializer (SFT, DPO, RLAIF from eval gym) | `base/relay-ts/src/eval/training-materializer.ts` | Implemented |
+| Training types (`SftExample`, `DpoExample`, `RlaifExample`) | `base/relay-ts/src/eval/types.ts` | Implemented |
 | Feedback loop export API | `GET /runs/{id}/dataset?dataset_type=eval_gym` | Implemented |
 | CLI export (`feedback-loop-runner.py`) | `scripts/feedback-loop-runner.py` | Implemented |
-| `training_signals` on `request_trajectory_v1` | `base/yarn-ts/src/index.ts` | Implemented |
-| `evidence_delta` (improved/changed/stalled/regressed) | `base/yarn-ts/src/governance/evidence-delta.ts` | Implemented |
-| Governor telemetry (phase, guards, matched rules) | `base/yarn-ts/src/governance/execution-governor.ts` | Implemented |
+| `training_signals` on `request_trajectory_v1` | `base/relay-ts/src/index.ts` | Implemented |
+| `evidence_delta` (improved/changed/stalled/regressed) | `base/relay-ts/src/governance/evidence-delta.ts` | Implemented |
+| Governor telemetry (phase, guards, matched rules) | `base/relay-ts/src/governance/execution-governor.ts` | Implemented |
 | Cursor agent transcript capture | `agent-transcripts/<uuid>.jsonl` | Implemented |
 | Trace-to-training conversion for live sessions | — | **Not implemented** |
 | Paired bad/good trace alignment | — | **Not implemented** |
@@ -279,7 +279,7 @@ TRL-compatible training data.
 - Validate tool call argument JSON is well-formed
 
 **Location:** `scripts/trace-to-training.ts` (TypeScript, reuses
-existing types from `base/yarn-ts/src/eval/types.ts`)
+existing types from `base/relay-ts/src/eval/types.ts`)
 
 ### Curation Workflow
 

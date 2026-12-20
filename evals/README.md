@@ -131,7 +131,7 @@ Track and gate on:
 3. commit preflight hygiene (`git_commit_guarded` with non-empty staged set, no blocked staged paths),
 4. stall rate and latency (no regression >1pp stall, >10% p95 latency unless quality improves).
 
-For hybrid-safe rollout, also monitor Yarn context admission telemetry:
+For hybrid-safe rollout, also monitor Relay context admission telemetry:
 
 - `contextAdmission.warned` should rise before rejects during tuning,
 - `contextAdmission.rejected` should stay low and produce actionable recovery hints,

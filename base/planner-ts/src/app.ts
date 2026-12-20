@@ -1811,7 +1811,7 @@ export function buildApp(config: AppConfig): FastifyInstance {
   );
 
   // -----------------------------------------------------------------------
-  // Web search — planner-owned route for MCP/Yarn/OpenWebUI attribution
+  // Web search — planner-owned route for MCP/Relay/OpenWebUI attribution
   // -----------------------------------------------------------------------
   app.post(
     "/v1/web/search",

@@ -43,7 +43,7 @@ export default tseslint.config(
   {
     files: [
       "packages/**/*.ts",
-      "base/yarn-ts/**/*.ts",
+      "base/relay-ts/**/*.ts",
       "base/planner-ts/**/*.ts",
       "base/synesis-mcp/**/*.ts",
       "base/admin-mcp-ts/**/*.ts",

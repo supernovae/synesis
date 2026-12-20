@@ -60,7 +60,7 @@ def _trace_service_filter(service: str):
 
 
 def _pipeline_traces_only_clause():
-    """Exclude Yarn service traces (Yarn metering is yarn_usage_log)."""
+    """Exclude Relay service traces (Relay metering is yarn_usage_log)."""
     svc_col = Trace.full_record["service"].astext
     return sa.or_(svc_col.is_(None), svc_col == "", svc_col != "yarn")
 

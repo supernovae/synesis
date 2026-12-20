@@ -15,7 +15,7 @@ import {
   useCacheHistory,
   useCacheCanaryReport,
   useTokenEconomicsMetrics,
-  useYarnReducerTelemetryHistory,
+  useRelayReducerTelemetryHistory,
 } from "../../api/hooks";
 import MetricCard from "../../components/common/MetricCard";
 import ChartCard from "../../components/common/ChartCard";
@@ -366,7 +366,7 @@ function TokenEconomicsCard({ metrics }: { metrics: TokenEconomicsObservability 
         </>
       ) : (
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          No token-economics or cache-policy controller events in this window. Events appear after Yarn emits
+          No token-economics or cache-policy controller events in this window. Events appear after Relay emits
           request trajectories, token warning events, or controller decisions.
         </p>
       )}
@@ -520,7 +520,7 @@ export default function CachePerformance() {
   const { data: tokenEconomics, isError: isTokenEconomicsError, error: tokenEconomicsError } =
     useTokenEconomicsMetrics(period);
   const { data: cacheCanaryReport, isError: isCacheCanaryError, error: cacheCanaryError } = useCacheCanaryReport();
-  const { data: reducerHistory } = useYarnReducerTelemetryHistory(period);
+  const { data: reducerHistory } = useRelayReducerTelemetryHistory(period);
 
   const initialLoading = isLoading && cache === undefined && !isError;
   if (initialLoading) {
@@ -543,11 +543,11 @@ export default function CachePerformance() {
           Prefix Cache Performance
         </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Prometheus counters from the Chat service (planner-ts) and Coder runtime (yarn-ts) at /metrics, plus live
+          Prometheus counters from the Chat service (planner-ts) and Coder runtime (relay-ts) at /metrics, plus live
           session stats from /health. Coder token-efficiency metrics combine live /health/telemetry with DB-backed
           reducer snapshots (same source as{" "}
-          <Link to="/yarn/reducers" className="text-blue-600 hover:underline dark:text-blue-400">
-            Yarn → Reducers
+          <Link to="/relay/reducers" className="text-blue-600 hover:underline dark:text-blue-400">
+            Relay → Reducers
           </Link>
           ). Charts use periodic Postgres snapshots when the telemetry scraper is enabled.
         </p>
@@ -585,12 +585,12 @@ export default function CachePerformance() {
         <EmptyState
           title="No prefix-cache scrape yet"
           icon={Database}
-          description="The admin API could not read planner-ts / yarn-ts metrics, or counters are still zero. Verify SYNESIS_PLANNER_TS_URL, SYNESIS_YARN_TS_URL, and network from admin to those services."
+          description="The admin API could not read planner-ts / relay-ts metrics, or counters are still zero. Verify SYNESIS_PLANNER_TS_URL, SYNESIS_YARN_TS_URL, and network from admin to those services."
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {data?.planner && <PrefixCacheCard label="Chat (planner-ts)" metrics={data.planner} />}
-          {data?.yarn && <PrefixCacheCard label="Coder (yarn-ts)" metrics={data.yarn} />}
+          {data?.yarn && <PrefixCacheCard label="Coder (relay-ts)" metrics={data.yarn} />}
         </div>
       )}
 
@@ -607,7 +607,7 @@ export default function CachePerformance() {
           <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
             Totals sum monotonic deltas between telemetry snapshots (Coder restarts handled). Δ is change across the
             selected window. For live process-only counters, see &quot;Coder token efficiency&quot; below or{" "}
-            <Link to="/yarn/reducers" className="text-blue-600 hover:underline dark:text-blue-400">
+            <Link to="/relay/reducers" className="text-blue-600 hover:underline dark:text-blue-400">
               Reducers
             </Link>
             .
@@ -661,14 +661,14 @@ export default function CachePerformance() {
       ) : hasCoderEfficiencyDb ? (
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Live coder token-efficiency (transcript pruning, feature flags) needs{" "}
-          <code className="text-[0.7rem]">yarn-ts /health/telemetry</code> from admin. Persisted reducer char totals in
+          <code className="text-[0.7rem]">relay-ts /health/telemetry</code> from admin. Persisted reducer char totals in
           this window are shown above.
         </p>
       ) : (
         <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50/80 p-4 dark:border-gray-600 dark:bg-gray-900/40">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             <strong className="font-medium">Coder token efficiency</strong> (live transcript pruning, reducers, flags)
-            appears when the admin API can read <code className="text-xs">yarn-ts /health/telemetry</code> with{" "}
+            appears when the admin API can read <code className="text-xs">relay-ts /health/telemetry</code> with{" "}
             <code className="text-xs">INTERNAL_SERVICE_TOKEN</code>. Persisted reducer totals appear once the telemetry
             scraper stores snapshots.
           </p>
@@ -718,7 +718,7 @@ export default function CachePerformance() {
         >
           <p className="text-sm text-gray-500 dark:text-gray-400">
             No prefix-cache snapshots in this window. The admin telemetry job must write{" "}
-            <code className="text-xs">PrefixCacheSnapshot</code> rows (planner-ts and yarn-ts reachable from admin).
+            <code className="text-xs">PrefixCacheSnapshot</code> rows (planner-ts and relay-ts reachable from admin).
           </p>
         </ChartCard>
       )}

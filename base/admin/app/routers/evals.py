@@ -49,7 +49,7 @@ async def run_eval(
     body: RunEvalRequest,
     _user: UserInfo = Depends(require_platform_admin),
 ):
-    """Execute an eval suite against Yarn. Platform-admin only."""
+    """Execute an eval suite against Relay. Platform-admin only."""
     suite = BUILTIN_SUITES.get(body.suite_name)
     if not suite:
         raise HTTPException(404, f"Suite '{body.suite_name}' not found. Available: {list(BUILTIN_SUITES.keys())}")

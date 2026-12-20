@@ -407,25 +407,25 @@ async def seed_default_prompt_profiles() -> int:
             (
                 "yarn",
                 YARN_BASE_PROFILE_NAME,
-                "Yarn: default catch-all system prompt (IDE agent baseline for this service).",
+                "Relay: default catch-all system prompt (IDE agent baseline for this service).",
                 YARN_BASE_PROMPT,
             ),
             (
                 "yarn",
                 YARN_QWEN_PROFILE_NAME,
-                "Yarn: overlay for model_family qwen3-coder (stricter operational / anti-lazy contract).",
+                "Relay: overlay for model_family qwen3-coder (stricter operational / anti-lazy contract).",
                 YARN_QWEN_PROMPT,
             ),
             (
                 "yarn",
                 YARN_DEEPSEEK_PROFILE_NAME,
-                "Yarn: overlay for model_family deepseek (explicit state, strict tool validation, V4 Flash/Pro habits).",
+                "Relay: overlay for model_family deepseek (explicit state, strict tool validation, V4 Flash/Pro habits).",
                 YARN_DEEPSEEK_PROMPT,
             ),
             (
                 "yarn",
                 YARN_XIAOMI_PROFILE_NAME,
-                "Yarn: overlay for model_family xiaomi (MiMo path discipline, task-state cadence, short recovery loops).",
+                "Relay: overlay for model_family xiaomi (MiMo path discipline, task-state cadence, short recovery loops).",
                 YARN_XIAOMI_PROMPT,
             ),
             (

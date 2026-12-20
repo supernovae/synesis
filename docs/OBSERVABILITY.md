@@ -28,7 +28,7 @@ running the Grafana Operator.
 
 ## Metrics Source
 
-Planner-ts and yarn-ts both use the shared `@synesis/telemetry` package (`packages/synesis-telemetry/src/metrics.ts`) which registers a standardized metric set. All planner metrics use the `synesis_planner_*` prefix; all Yarn metrics use `synesis_yarn_*`. The same `createServiceMetrics()` factory ensures consistent naming, labels, and types across both runtimes.
+Planner-ts and relay-ts both use the shared `@synesis/telemetry` package (`packages/synesis-telemetry/src/metrics.ts`) which registers a standardized metric set. All planner metrics use the `synesis_planner_*` prefix; all Relay metrics use `synesis_yarn_*`. The same `createServiceMetrics()` factory ensures consistent naming, labels, and types across both runtimes.
 
 ## What's Monitored
 
@@ -43,11 +43,11 @@ Planner-ts and yarn-ts both use the shared `@synesis/telemetry` package (`packag
 | Prefix Cache Hit Ratio | `synesis_planner_cache_hit_ratio` | Rolling cache hit ratio per model |
 | Compaction Events | `sum(rate(synesis_planner_compaction_total[5m])) by (type)` | Session compaction events |
 
-### Yarn (synesis_yarn_*)
+### Relay (synesis_yarn_*)
 
 | Panel | PromQL | Description |
 |-------|--------|-------------|
-| Request Latency (p95/p50) | `histogram_quantile(0.95, rate(synesis_yarn_request_duration_seconds_bucket[5m]))` | End-to-end Yarn request latency |
+| Request Latency (p95/p50) | `histogram_quantile(0.95, rate(synesis_yarn_request_duration_seconds_bucket[5m]))` | End-to-end Relay request latency |
 | Request Rate | `sum(rate(synesis_yarn_request_total[5m])) by (status)` | Request rate by status (ok/error) |
 | Token Throughput | `sum(rate(synesis_yarn_token_total[5m])) by (direction)` | Tokens/sec by direction (in/out) |
 | Estimated Cost | `sum(rate(synesis_yarn_cost_estimated_usd_total[5m])) by (model)` | Estimated USD/sec by model |
@@ -80,17 +80,17 @@ Admin API note:
 
 **Trace redaction:** optional `SYNESIS_TRACE_REDACT_PATTERNS` (pipe-separated regexes) augments default redaction for persisted trace JSON.
 
-## OTEL Tracing Guide (planner/yarn/mcp)
+## OTEL Tracing Guide (Chat, Coder and MCP)
 
 This section defines the target operating pattern for end-to-end OpenTelemetry
 across planner, yarn, and MCP request paths.
 
 ### Current state
 
-- `yarn-ts` has optional OTEL bootstrap in `base/yarn-ts/src/telemetry/otel.ts`.
+- `relay-ts` has optional OTEL bootstrap in `base/relay-ts/src/telemetry/otel.ts`.
 - `planner-ts` now has optional OTEL bootstrap in `base/planner-ts/src/telemetry/otel.ts` and request span coverage on `/v1/chat/completions`.
 - `planner-ts` also continues to emit structured traces via `@synesis/telemetry` + `emitTrace` for admin ingestion.
-- MCP activity in TypeScript is routed through `yarn-ts` (`base/yarn-ts/src/mcp/`) and should be correlated with yarn request IDs.
+- MCP activity in TypeScript is routed through `relay-ts` (`base/relay-ts/src/mcp/`) and should be correlated with yarn request IDs.
 
 ### End-to-end trace contract
 
@@ -146,7 +146,7 @@ All Synesis components read `SYNESIS_LOG_LEVEL` from the environment:
 **Components that respect `SYNESIS_LOG_LEVEL`:**
 
 - Planner-ts (`base/planner-ts/src/config.ts`)
-- Yarn-ts (`base/yarn-ts/src/index.ts`)
+- Relay-ts (`base/relay-ts/src/index.ts`)
 - Health Monitor (`base/planner-ts/src/diagnostics/health-monitor.ts`)
 - synesis-mcp (`base/synesis-mcp/src/index.ts`)
 - Admin Service (`base/admin/app/main.py`)
@@ -167,7 +167,7 @@ This triggers a rolling restart. To revert, redeploy the overlay.
 | ServiceMonitor | Namespace | Targets | Interval |
 |---------------|-----------|---------|----------|
 | synesis-planner-ts | synesis-planner | Planner-ts API `/metrics` | 15s |
-| synesis-yarn | synesis-yarn | Yarn-ts API `/metrics` | 15s |
+| synesis-yarn | synesis-yarn | Relay-ts API `/metrics` | 15s |
 | synesis-health-monitor | synesis-planner | Health monitor `/metrics` | 15s |
 | synesis-models | synesis-models | All vLLM model pods `/metrics` | 30s |
 
@@ -183,7 +183,7 @@ No dashboard changes are needed when you change resource footprints.
 
 ## Adding New Metrics
 
-For planner-ts or yarn-ts, add metrics to the shared `@synesis/telemetry` package (`packages/synesis-telemetry/src/metrics.ts`) using the `createServiceMetrics()` factory:
+For planner-ts or relay-ts, add metrics to the shared `@synesis/telemetry` package (`packages/synesis-telemetry/src/metrics.ts`) using the `createServiceMetrics()` factory:
 
 ```typescript
 // In packages/synesis-telemetry/src/metrics.ts — ServiceMetrics interface
@@ -307,7 +307,7 @@ Run this after every indexer pipeline completion to close the feedback loop betw
 
 ## Future Enhancements
 
-- **PrometheusRule alerting**: Planner/Yarn latency p95 > 60s, circuit breaker open,
+- **PrometheusRule alerting**: Planner/Relay latency p95 > 60s, circuit breaker open,
   cost anomaly detection, model pod restarts
 - **Perses datasource TLS**: Enable if Thanos Querier enforces mTLS on your cluster
   (uncomment TLS section in `base/observability/perses-datasource.yaml`)

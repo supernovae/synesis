@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Synesis session context for Claude Code hooks (SessionStart, CwdChanged).
-# Writes Yarn-compatible metadata keys to .claude/synesis-context.json for use
+# Writes Relay-compatible metadata keys to .claude/synesis-context.json for use
 # with synesis-anthropic-proxy.mjs. Requires: jq, git (optional).
 set -euo pipefail
 

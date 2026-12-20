@@ -743,7 +743,7 @@ class PersonalAccessToken(Base):
 
     Scopes control which service endpoints the token may reach:
       - ``model``  → Planner / front-door LLM API
-      - ``coder``  → Yarn developer fabric
+      - ``coder``  → Relay developer fabric
     Access level per scope: ``readonly`` (default) or ``readwrite``.
     Legacy tokens (pre-scope migration) have scopes=NULL and are treated as
     ``["model:readonly"]`` for backward compatibility.
@@ -890,7 +890,7 @@ class FeedbackReview(Base):
 
 
 class SecurityEvent(Base):
-    """Guardrail detection events — written by Planner/Yarn, read by admin safety console."""
+    """Guardrail detection events — written by Planner/Relay, read by admin safety console."""
 
     __tablename__ = "security_events"
 
@@ -1031,7 +1031,7 @@ class ModelPolicy(Base):
 
 
 class PromptProfile(Base):
-    """Prompt library profile used by Yarn/Planner runtime composition."""
+    """Prompt library profile used by Relay/Planner runtime composition."""
 
     __tablename__ = "prompt_profiles"
 
@@ -1111,7 +1111,7 @@ class CompactionSnapshot(Base):
 
 
 class YarnReducerTelemetrySnapshot(Base):
-    """Point-in-time toolResultReduction stats scraped from Yarn /health/telemetry (~5 min cadence)."""
+    """Point-in-time toolResultReduction stats scraped from Relay /health/telemetry (~5 min cadence)."""
 
     __tablename__ = "yarn_reducer_telemetry_snapshots"
 
@@ -1323,7 +1323,7 @@ class PatternEntry(Base):
 
 
 class ConformanceRollup(Base):
-    """Periodic conformance snapshot from Yarn telemetry or trace aggregation."""
+    """Periodic conformance snapshot from Relay telemetry or trace aggregation."""
 
     __tablename__ = "conformance_rollups"
 

@@ -151,7 +151,7 @@ Classify custom loads with the same fields the indexer and planner understand:
 
 Use `coder_enriched` for source code, API references, compiler/runtime errors,
 toolchain docs, platform standards, and implementation runbooks. Use `general`
-for broader business/domain knowledge. Use `hybrid` when Planner, Yarn/Coder,
+for broader business/domain knowledge. Use `hybrid` when Planner, Relay/Coder,
 and MCP callers should all consider the content useful.
 
 Scope intranet content deliberately:

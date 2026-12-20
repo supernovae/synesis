@@ -1,7 +1,7 @@
 """Reconcile actual costs with provider APIs (OpenRouter, DeepInfra).
 
 Queries provider APIs using request IDs and updates stored actual_cost_usd values
-for Yarn and planner usage logs plus top-level traces.
+for Relay and planner usage logs plus top-level traces.
 """
 
 import logging

@@ -68,7 +68,7 @@ const EFFORT_PROFILE_OPTIONS = [
 
 const CONNECTION_MODE_OPTIONS = [
   { value: "role_clone", short: "Canonical role clone" },
-  { value: "standalone", short: "Standalone Yarn connection" },
+  { value: "standalone", short: "Standalone Relay connection" },
 ] as const;
 
 function routeViaLabel(role: string | null | undefined, effortFallback: string): string {
@@ -96,9 +96,9 @@ const CANONICAL_ROLE_ORDER = [
 ] as const;
 
 const ROLE_ROW_TITLE: Partial<Record<string, string>> = {
-  "coder-pulse": "Yarn / IDE — fast tier",
-  "coder-core": "Yarn / IDE — default tier",
-  "coder-horizon": "Yarn / IDE — deep tier",
+  "coder-pulse": "Relay / IDE — fast tier",
+  "coder-core": "Relay / IDE — default tier",
+  "coder-horizon": "Relay / IDE — deep tier",
 };
 
 function sortRolesForCanonicalTable(a: ModelDeployment, b: ModelDeployment): number {
@@ -400,7 +400,7 @@ function normalizeConnectionMode(v: string | null | undefined): OfferingConnecti
 
 function connectionModeLabel(mode: string | null | undefined): string {
   return normalizeConnectionMode(mode) === "standalone"
-    ? "Standalone Yarn connection"
+    ? "Standalone Relay connection"
     : "Canonical role clone";
 }
 
@@ -548,7 +548,7 @@ function ExtraPublicOfferingCard({
         </span>
         {o.expose_yarn && (
           <span className="rounded bg-blue-100 px-1.5 py-0.5 font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-            Yarn
+            Relay
           </span>
         )}
         {o.expose_planner && (
@@ -601,7 +601,7 @@ function ExtraPublicOfferingCard({
         <>
           <div className="mt-2 rounded border border-violet-200 bg-white/70 p-2 dark:border-violet-900/40 dark:bg-violet-950/20">
             <p className="text-[10px] font-medium text-violet-700 dark:text-violet-300">
-              Standalone Yarn connection
+              Standalone Relay connection
             </p>
             <label className="mt-1 block text-[11px] text-gray-500 dark:text-gray-400">
               Provider key
@@ -635,7 +635,7 @@ function ExtraPublicOfferingCard({
             </label>
           </div>
           <p className="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
-            Planner uses Admin registry routes directly; standalone connection fields are used by Yarn.
+            Planner uses Admin registry routes directly; standalone connection fields are used by Relay.
           </p>
         </>
       ) : (
@@ -685,7 +685,7 @@ function ExtraPublicOfferingCard({
             checked={o.expose_yarn}
             onChange={(e) => onPatch({ id: o.id, expose_yarn: e.target.checked })}
           />
-          Yarn
+          Relay
         </label>
         <label className="flex items-center gap-1">
           <input
@@ -914,15 +914,15 @@ export default function ModelRegistry() {
     const mode = newOffering.connection_mode;
     if (mode === "standalone" && newOffering.expose_yarn) {
       if (!newOffering.standalone_provider.trim()) {
-        setNewModelError("Standalone Yarn mode requires a provider key.");
+        setNewModelError("Standalone Relay mode requires a provider key.");
         return;
       }
       if (!newOffering.standalone_endpoint.trim()) {
-        setNewModelError("Standalone Yarn mode requires an endpoint.");
+        setNewModelError("Standalone Relay mode requires an endpoint.");
         return;
       }
       if (!newOffering.standalone_api_key_env.trim()) {
-        setNewModelError("Standalone Yarn mode requires an API key env var name.");
+        setNewModelError("Standalone Relay mode requires an API key env var name.");
         return;
       }
     }
@@ -979,7 +979,7 @@ export default function ModelRegistry() {
           The <strong>canonical mapping</strong> table is one row per internal role (e.g.{" "}
           <span className="font-mono text-xs">writer-core</span>, <span className="font-mono text-xs">planner</span>
           ). Multiple roles can point at the same provider/model — you do not need a separate physical deployment per
-          role. Extra client-visible model names below can either clone canonical role routing or use standalone Yarn
+          role. Extra client-visible model names below can either clone canonical role routing or use standalone Relay
           connection details, without renaming those roles.
         </p>
       </div>
@@ -1005,7 +1005,7 @@ export default function ModelRegistry() {
                 <div>
                   <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Canonical mapping</h2>
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Each role is how Yarn and Planner identify a runtime slot. Assign the same upstream model to several
+                    Each role is how Relay and Planner identify a runtime slot. Assign the same upstream model to several
                     roles when it should serve more than one slot.
                   </p>
                 </div>
@@ -1148,7 +1148,7 @@ export default function ModelRegistry() {
             <p className="mt-1 max-w-3xl text-xs text-gray-500 dark:text-gray-400">
               Add additional <code className="rounded bg-gray-100 px-1 dark:bg-gray-800">model</code> strings clients can
               select (e.g. <span className="font-mono">kimi</span>, <span className="font-mono">minimax</span>). Choose
-              whether each entry clones a canonical role connection or has standalone Yarn connection details. Planner
+              whether each entry clones a canonical role connection or has standalone Relay connection details. Planner
               uses Admin registry routes directly and can apply an optional wire-model override.
             </p>
           </div>
@@ -1156,7 +1156,7 @@ export default function ModelRegistry() {
 
         <div className="mt-4 flex flex-col gap-2 rounded-lg border border-dashed border-indigo-200 bg-indigo-50/40 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-indigo-900 dark:text-indigo-200">
-            Add a new client-selectable model name for Yarn, Planner, or both without changing pulse/core/horizon.
+            Add a new client-selectable model name for Relay, Planner, or both without changing pulse/core/horizon.
           </p>
           <button
             type="button"
@@ -1382,7 +1382,7 @@ function NewPublicOfferingModal({
           {isStandalone ? (
             <div className="rounded border border-indigo-200 bg-indigo-50/50 p-3 dark:border-indigo-900/40 dark:bg-indigo-950/20">
               <p className="mb-2 text-xs font-medium text-indigo-900 dark:text-indigo-200">
-                Standalone Yarn connection fields
+                Standalone Relay connection fields
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs text-gray-600 dark:text-gray-400">
@@ -1420,7 +1420,7 @@ function NewPublicOfferingModal({
                 />
               </label>
               <p className="mt-2 text-[11px] text-gray-500 dark:text-gray-400">
-                Standalone provider, endpoint, and key apply directly to Planner and Yarn runtime calls.
+                Standalone provider, endpoint, and key apply directly to Planner and Relay runtime calls.
               </p>
             </div>
           ) : (
@@ -1452,7 +1452,7 @@ function NewPublicOfferingModal({
                 checked={draft.expose_yarn}
                 onChange={(e) => setDraft({ ...draft, expose_yarn: e.target.checked })}
               />
-              Expose in Yarn / Coder
+              Expose in Relay / Coder
             </label>
             <label className="inline-flex items-center gap-1">
               <input

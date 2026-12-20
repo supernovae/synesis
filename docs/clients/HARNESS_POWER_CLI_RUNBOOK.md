@@ -13,7 +13,7 @@ This runbook describes how to operate `synesis-power-cli` for routine harness fe
 - CLI package: `tools/synesis-power-cli`
 - Base guide: `docs/clients/HARNESS_POWER_CLI.md`
 - Canary pack: `docs/clients/CANARY_PROMPT_PACK.md`
-- KPI SQL reference: `docs/clients/YARN_KPI_ALERT_PACK.md`
+- KPI SQL reference: `docs/clients/RELAY_KPI_ALERT_PACK.md`
 
 ## Preconditions
 
@@ -77,7 +77,7 @@ What to watch:
 
 ### 2) Identify candidate sessions
 
-- Use Admin UI Yarn Overview + Sessions to find outliers (high errors, high latency, high block rates).
+- Use Admin UI Relay Overview + Sessions to find outliers (high errors, high latency, high block rates).
 - Pick 2-5 representative session keys.
 
 ### 3) Inspect sessions
@@ -132,7 +132,7 @@ Investigate immediately when any condition persists for more than one review win
 - `first_pass_verify_rate` drops by `>= 20%` from baseline
 - `structured_error_coverage < 0.35`
 
-Use `docs/clients/YARN_KPI_ALERT_PACK.md` for SQL-level cross-checks.
+Use `docs/clients/RELAY_KPI_ALERT_PACK.md` for SQL-level cross-checks.
 
 ## Artifact Convention
 
@@ -155,4 +155,4 @@ This makes weekly trend diffs straightforward.
   - Confirm admin service health.
 - Empty data:
   - Increase `--since-hours` (for example, 72).
-  - Verify recent Yarn activity exists in the environment.
+  - Verify recent Relay activity exists in the environment.

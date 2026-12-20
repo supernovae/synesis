@@ -1,6 +1,6 @@
 # Master Harness
 
-The Master Harness is the model-agnostic control layer for Synesis Yarn. It is
+The Master Harness is the model-agnostic control layer for Synesis Relay. It is
 where systemic behavior lives: safety, token budgets, tracing contracts, and
 cross-model tool governance.
 
@@ -9,7 +9,7 @@ does not.
 
 These proxy checks are defense in depth. The native execution environment owns
 filesystem permissions, process isolation and approval enforcement. See the
-[current path policy](YARN_PATH_SANDBOX.md) and [model compatibility guide](../model-compatibility.md).
+[current path policy](RELAY_PATH_SANDBOX.md) and [model compatibility guide](../model-compatibility.md).
 
 ## Goals
 
@@ -131,7 +131,7 @@ It currently provides:
 - universal shell safety and token budget evaluation
 - universal path-prefix and parent-traversal safety
 
-Runtime integration now runs through `base/yarn-ts/src/upper-harness/bridge.ts`.
+Runtime integration now runs through `base/relay-ts/src/upper-harness/bridge.ts`.
 The OpenAI-compatible and Claude message paths build one harness context per
 request, apply card repair and universal safety to every outbound client tool
 call, and emit `upper_harness_decision_v1` session events for budget decisions
@@ -139,6 +139,6 @@ and non-allow tool decisions. The ACP bridge applies the same universal safety
 gate before local filesystem or terminal execution.
 
 Open item: retire duplicated adapter-level argument alias maps after parity is
-proven. File-state telemetry already exists in Yarn; the remaining work is to
+proven. File-state telemetry already exists in Relay; the remaining work is to
 make the Master Harness consume that telemetry directly so stale-write and
 plan-stub blocking use one fact source across OpenAI, Claude, and ACP paths.

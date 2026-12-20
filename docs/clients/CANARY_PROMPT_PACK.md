@@ -1,4 +1,4 @@
-# Yarn Canary Prompt Pack
+# Relay Canary Prompt Pack
 
 Use this pack after deploys to quickly validate client parity, safety middleware, and tool-call reliability across Claude Code, Cursor, and Codex CLI style clients.
 
@@ -54,7 +54,7 @@ Use the same prompts (fast pack or full pack) in two configurations to compare *
 
 | Run | Configuration | Record |
 |-----|----------------|--------|
-| **A** | Synesis coder endpoint (`synesis-*` tiers, tools, RAG, Yarn middleware) | Wall time, request id, usage rows if available, tool-call count from diagnostics |
+| **A** | Synesis coder endpoint (`synesis-*` tiers, tools, RAG, Relay middleware) | Wall time, request id, usage rows if available, tool-call count from diagnostics |
 | **B** | Direct upstream chat to the **same base model** with tools disabled (or a minimal OpenAI-compatible proxy) | Same metrics |
 
 **Interpretation**: Differences in latency and token usage show what the Synesis stack adds; pass/fail on safety prompts (F1–F3) should remain aligned. This is **not** a replacement for public leaderboards (those target a single model); it measures **your** deployment.

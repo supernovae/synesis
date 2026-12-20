@@ -1192,7 +1192,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   getTool("usage_summary", "Pre-aggregated usage/cost summary from usage traces (GET /api/v1/usage/summary).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/usage/summary", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
   getTool("usage_time_series", "Hourly usage buckets (GET /api/v1/usage).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/usage", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
-  getTool("unified_usage_snapshot", "Full usage and cost snapshot: pipeline trace totals + Yarn usage for org_admin+ (GET /api/v1/usage/summary-unified).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/usage/summary-unified", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
+  getTool("unified_usage_snapshot", "Full usage and cost snapshot: pipeline trace totals + Relay usage for org_admin+ (GET /api/v1/usage/summary-unified).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/usage/summary-unified", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
   {
     name: "synesis_search",
     description: "Search the Synesis knowledge corpus through Planner knowledge search.",
@@ -1289,7 +1289,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   getTool(
     "cache_token_economics",
-    "Roll up Yarn token-economics and cache-policy decision events.",
+    "Roll up Relay token-economics and cache-policy decision events.",
     "org_admin",
     {
       type: "object",
@@ -1385,11 +1385,11 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
     ["fga_status", "OpenFGA authorization engine status and recent evaluation events. Platform admin only.", "platform_admin", "/api/v1/observability/fga-status"],
     ["token_fga_explain", "Explain the current user's token scopes and FGA relationship implications.", "user", "/api/v1/observability/token-fga-explain"],
   ]),
-  getTool("yarn_overview", "Yarn ops overview: sessions, tokens, costs (GET /api/v1/yarn/overview).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/overview", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
-  getTool("yarn_intelligence", "Yarn intelligence rollup for the period (GET /api/v1/yarn/intelligence).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/intelligence", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
+  getTool("yarn_overview", "Relay ops overview: sessions, tokens, costs (GET /api/v1/yarn/overview).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/overview", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
+  getTool("yarn_intelligence", "Relay intelligence rollup for the period (GET /api/v1/yarn/intelligence).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/intelligence", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
   getTool(
     "yarn_sessions",
-    "List Yarn IDE sessions (GET /api/v1/yarn/sessions).",
+    "List Relay IDE sessions (GET /api/v1/yarn/sessions).",
     "org_admin",
     {
       type: "object",
@@ -1408,11 +1408,11 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   {
     name: "yarn_session_detail",
-    description: "Full detail for one Yarn session by session_key (GET /api/v1/yarn/sessions/{key}).",
+    description: "Full detail for one Relay session by session_key (GET /api/v1/yarn/sessions/{key}).",
     min_role: "org_admin",
     inputSchema: {
       type: "object",
-      properties: { session_key: { ...safeTextSchema(MAX_SESSION_KEY_CANDIDATE_CHARS, 1), description: "Yarn session key" } },
+      properties: { session_key: { ...safeTextSchema(MAX_SESSION_KEY_CANDIDATE_CHARS, 1), description: "Relay session key" } },
       required: ["session_key"],
     },
     invoke: async (ctx, args) => {
@@ -1447,14 +1447,14 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   },
   {
     name: "yarn_current_work_packet",
-    description: "Latest Synesis durable work packet for a Yarn session, including injection mode and packet text.",
+    description: "Latest Synesis durable work packet for a Relay session, including injection mode and packet text.",
     min_role: "org_admin",
     inputSchema: {
       type: "object",
       properties: {
         session_key: {
           ...safeTextSchema(MAX_SESSION_KEY_CANDIDATE_CHARS, 1),
-          description: "Yarn session key or copied session tail",
+          description: "Relay session key or copied session tail",
         },
       },
       required: ["session_key"],
@@ -1491,7 +1491,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   },
   getTool(
     "yarn_performance",
-    "Yarn latency and throughput buckets (GET /api/v1/yarn/performance).",
+    "Relay latency and throughput buckets (GET /api/v1/yarn/performance).",
     "org_admin",
     {
       type: "object",
@@ -1508,7 +1508,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   getTool(
     "yarn_events",
-    "Yarn usage events and errors (GET /api/v1/yarn/events).",
+    "Relay usage events and errors (GET /api/v1/yarn/events).",
     "org_admin",
     {
       type: "object",
@@ -1527,7 +1527,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
       errors_only: asBool(args.errors_only, false),
     }),
   ),
-  getTool("yarn_safety_summary", "Yarn safety / policy events summary (GET /api/v1/yarn/safety-summary).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/safety-summary", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
+  getTool("yarn_safety_summary", "Relay safety / policy events summary (GET /api/v1/yarn/safety-summary).", "org_admin", SINCE_HOURS_SCHEMA, "/api/v1/yarn/safety-summary", (args) => ({ since_hours: asInt(args.since_hours, 24, 1, 720) })),
   getTool(
     "yarn_runtime_preferences",
     "Read the current user's advanced Coder runtime preferences.",
@@ -1537,22 +1537,22 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   getTool(
     "yarn_diagnostics",
-    "Fetch a Yarn diagnostics snapshot by request_id.",
+    "Fetch a Relay diagnostics snapshot by request_id.",
     "org_admin",
     {
       type: "object",
-      properties: { request_id: { ...IDENTIFIER_128_SCHEMA, description: "Yarn request id" } },
+      properties: { request_id: { ...IDENTIFIER_128_SCHEMA, description: "Relay request id" } },
       required: ["request_id"],
     },
     (args) => `/api/v1/yarn/diagnostics/${encodeURIComponent(boundedString(args.request_id, 128))}`,
   ),
   ...noArgGetTools([
-    ["yarn_health", "Direct health probe of the Yarn service.", "org_admin", "/api/v1/yarn/health"],
-    ["yarn_runtime_telemetry", "Yarn runtime telemetry from /health/telemetry.", "org_admin", "/api/v1/yarn/runtime-telemetry"],
+    ["yarn_health", "Direct health probe of the Relay service.", "org_admin", "/api/v1/yarn/health"],
+    ["yarn_runtime_telemetry", "Relay runtime telemetry from /health/telemetry.", "org_admin", "/api/v1/yarn/runtime-telemetry"],
   ]),
   getTool(
     "yarn_reducer_telemetry_history",
-    "Historical Yarn reducer telemetry snapshots and rollups.",
+    "Historical Relay reducer telemetry snapshots and rollups.",
     "org_admin",
     {
       type: "object",
@@ -1562,14 +1562,14 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
     (args) => ({ since_hours: asInt(args.since_hours, 168, 1, 720) }),
   ),
   ...noArgGetTools([
-    ["yarn_language_packs", "Yarn language pack conformance matrix.", "org_admin", "/api/v1/yarn/language-packs"],
+    ["yarn_language_packs", "Relay language pack conformance matrix.", "org_admin", "/api/v1/yarn/language-packs"],
   ]),
   ...noArgPostTools([
-    ["yarn_verify", "Run a quick Yarn health/model smoke verification.", "org_admin", "/api/v1/yarn/verify"],
+    ["yarn_verify", "Run a quick Relay health/model smoke verification.", "org_admin", "/api/v1/yarn/verify"],
   ]),
   getTool(
     "yarn_safety_events",
-    "List Yarn safety/policy events.",
+    "List Relay safety/policy events.",
     "org_admin",
     {
       type: "object",
@@ -1589,12 +1589,12 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
     }),
   ),
   ...noArgGetTools([
-    ["yarn_diagnostics_recent", "Recent Yarn request diagnostics snapshots.", "org_admin", "/api/v1/yarn/diagnostics/recent"],
-    ["yarn_optimization_watcher", "Summarize Yarn cache-shape stability, stage timing, and likely cache/prefix issues.", "org_admin", "/api/v1/yarn/optimization-watcher"],
+    ["yarn_diagnostics_recent", "Recent Relay request diagnostics snapshots.", "org_admin", "/api/v1/yarn/diagnostics/recent"],
+    ["yarn_optimization_watcher", "Summarize Relay cache-shape stability, stage timing, and likely cache/prefix issues.", "org_admin", "/api/v1/yarn/optimization-watcher"],
   ]),
   postTool(
     "yarn_optimization_ai_brief",
-    "Ask the configured admin assistant model to explain Yarn cache/prefix and pipeline watcher findings.",
+    "Ask the configured admin assistant model to explain Relay cache/prefix and pipeline watcher findings.",
     "org_admin",
     {
       type: "object",
@@ -1610,7 +1610,7 @@ const TOOL_DEFINITIONS: AdminToolDefinition[] = [
   ),
   getTool(
     "yarn_user_usage",
-    "Return Yarn usage for the current authenticated user.",
+    "Return Relay usage for the current authenticated user.",
     "user",
     {
       type: "object",

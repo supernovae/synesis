@@ -1,6 +1,6 @@
 # Web Search
 
-Synesis web search is planner-owned and SearXNG-backed. It gives RAG, Yarn, hosted MCP, and Open WebUI flows a single path for fresh external context without letting every service reach the public internet directly.
+Synesis web search is planner-owned and SearXNG-backed. It gives RAG, Relay, hosted MCP, and Open WebUI flows a single path for fresh external context without letting every service reach the public internet directly.
 
 The current implementation is TypeScript-first. There is no runtime source-catalog loader. The active controls are planner configuration, the SearXNG service configuration, strict tool schemas, route authorization, attribution, and Admin observability.
 
@@ -10,11 +10,11 @@ The current implementation is TypeScript-first. There is no runtime source-catal
 flowchart TD
   User["User or agent request"] --> Entry{"Entry point"}
   Entry -->|Planner chat/RAG| Planner["planner-ts"]
-  Entry -->|Yarn server tool| Yarn["yarn-ts"]
+  Entry -->|Relay server tool| Relay["relay-ts"]
   Entry -->|Hosted MCP tool| MCP["synesis-mcp"]
   Entry -->|Open WebUI planner path| OpenWebUI["Open WebUI"]
 
-  Yarn -->|"synesis_web_search / web_search"| SharedTools["@synesis/mcp-tools"]
+  Relay -->|"synesis_web_search / web_search"| SharedTools["@synesis/mcp-tools"]
   MCP -->|"synesis_web_search / web_search"| SharedTools
   OpenWebUI --> Planner
   SharedTools -->|"POST /v1/web/search"| Planner
@@ -29,9 +29,9 @@ flowchart TD
 Planner has two web-search call sites:
 
 - `base/planner-ts/src/retrieval/unified.ts` runs web search beside NornicDB retrieval when web search is enabled, budget allows it, and the request does not opt out.
-- `base/planner-ts/src/app.ts` exposes `POST /v1/web/search` for Yarn, hosted MCP, and other trusted callers.
+- `base/planner-ts/src/app.ts` exposes `POST /v1/web/search` for Relay, hosted MCP, and other trusted callers.
 
-Yarn and hosted MCP use the shared `@synesis/mcp-tools` package for `synesis_web_search`. The `web_search` alias is still accepted at tool dispatch boundaries, but `synesis_web_search` is the canonical Synesis tool name.
+Relay and hosted MCP use the shared `@synesis/mcp-tools` package for `synesis_web_search`. The `web_search` alias is still accepted at tool dispatch boundaries, but `synesis_web_search` is the canonical Synesis tool name.
 
 ## Retrieval Flow
 
@@ -91,7 +91,7 @@ Verified hardening in the current codebase:
 
 - `POST /v1/web/search` requires an internal service token or validated `syn-` PAT before search execution.
 - Planner route bodies are strict Zod objects; unknown fields are rejected with `400`.
-- Shared MCP/Yarn tool input uses `packages/synesis-mcp-tools/src/web-search-schemas.ts`, which bounds `query`, `top_k`, `fetch_pages`, `max_fetch_pages`, `min_relevance`, and `preferred_domains`.
+- Shared MCP/Relay tool input uses `packages/synesis-mcp-tools/src/web-search-schemas.ts`, which bounds `query`, `top_k`, `fetch_pages`, `max_fetch_pages`, `min_relevance`, and `preferred_domains`.
 - Server attribution is validated in `packages/synesis-mcp-tools/src/search-contract.ts`; unsafe request IDs, session keys, or unknown `source_surface` values fail before the planner call.
 - Search requests use timeouts. Planner-to-SearXNG calls default to 5 seconds; MCP-to-planner calls use a 30 second timeout.
 - Page fetching is bounded by `max_fetch_pages`, a per-page timeout, content type checks, and a 4,000 character content cap.

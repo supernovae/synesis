@@ -18,7 +18,7 @@ This runbook is for operators rolling out capability-matrix policy controls.
 - Override rows:
   - enable specific capabilities for `family_prefix`, `model_path_prefix`, or `exact_model`.
 
-Common Yarn capability toggles:
+Common Relay capability toggles:
 
 - `yarn.phase_execution_policy_enabled`
 - `yarn.reducers_enabled`
@@ -36,8 +36,8 @@ Common Yarn capability toggles:
 2. Keep `global_optimizations_enabled=false`.
 3. Add candidate overrides for models under evaluation.
 4. Validate telemetry:
-   - Yarn session events: `capability_matrix_resolution_v1`
-   - Yarn request forensics: `request_forensics_v1.metadataJson.capabilityMatrix`
+   - Relay session events: `capability_matrix_resolution_v1`
+   - Relay request forensics: `request_forensics_v1.metadataJson.capabilityMatrix`
    - Planner traces: `trace_context.capability_matrix_*`
    - WebUI logs: `capability_matrix_resolution_v1`
 
@@ -88,7 +88,7 @@ No service redeploy is required; services poll admin and refresh automatically.
 
 Matrix policy is primary control. Existing env flags remain emergency hard-kill switches.
 
-- Yarn reducers: `SYNESIS_YARN_REDUCERS_ENABLED=false`
-- Yarn governance bypass: `SYNESIS_YARN_GOVERNANCE_DISABLED=true`
+- Relay reducers: `SYNESIS_RELAY_REDUCERS_ENABLED=false`
+- Relay governance bypass: `SYNESIS_RELAY_GOVERNANCE_DISABLED=true`
 
 Use env overrides only for incident response, then reconcile matrix policy after stabilization.

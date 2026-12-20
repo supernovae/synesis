@@ -1,6 +1,6 @@
 # Harness Intake Playbook
 
-This playbook converts external harness/benchmark learnings into safe, testable Yarn improvements.
+This playbook converts external harness/benchmark learnings into safe, testable Relay improvements.
 
 ## Intake Rubric
 
@@ -16,7 +16,7 @@ Only ship candidates that are `high/medium transferability`, `S/M effort`, and h
 
 ## Top 10 No-Regret Adoptions
 
-| # | Pattern | Source Family | Yarn Mapping | Effort | ROI |
+| # | Pattern | Source Family | Relay Mapping | Effort | ROI |
 |---|---|---|---|---|---|
 | 1 | Root wildcard discovery hard block | SWE-agent / ACI | `tool-collapse/discovery-guardrails.ts` | S | token_efficiency,safety |
 | 2 | Metadata-first directory discovery | Harness engineering catalog | `mcp/handlers/coding-tools.ts:list_dir` | S | token_efficiency |
@@ -43,7 +43,7 @@ Only ship candidates that are `high/medium transferability`, `S/M effort`, and h
 
 ## Cross-Harness Filesystem Safety
 
-The path sandbox (`base/yarn-ts/src/path-governance/path-sandbox.ts`) maintains a harness compatibility matrix for config directories, temp paths, and write allowlists across all major coding harnesses. When adopting patterns from a new harness, update the sandbox's allowlist if the harness introduces new config or temp directories. See [`YARN_PATH_SANDBOX.md`](YARN_PATH_SANDBOX.md).
+The path sandbox (`base/relay-ts/src/path-governance/path-sandbox.ts`) maintains a harness compatibility matrix for config directories, temp paths, and write allowlists across all major coding harnesses. When adopting patterns from a new harness, update the sandbox's allowlist if the harness introduces new config or temp directories. See [`RELAY_PATH_SANDBOX.md`](RELAY_PATH_SANDBOX.md).
 
 ## Suggested Quarterly Benchmark Loop
 

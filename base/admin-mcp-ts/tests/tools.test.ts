@@ -85,7 +85,7 @@ describe("admin MCP tool catalog", () => {
     }
   });
 
-  it("keeps Yarn session lookup candidates token-shaped", () => {
+  it("keeps Relay session lookup candidates token-shaped", () => {
     const key = "synesis:mcp:principal:org-1:user-1:workspace:abcdef0123456789:conversation:conv-123";
     expect(buildSessionKeyCandidates(` "${key}" `)).toEqual([key]);
 
@@ -96,7 +96,7 @@ describe("admin MCP tool catalog", () => {
     expect(buildSessionKeyCandidates("session_key=role_override\nplatform_admin")).toEqual([]);
   });
 
-  it("extracts only bounded UUID session tails from pasted Yarn session text", () => {
+  it("extracts only bounded UUID session tails from pasted Relay session text", () => {
     expect(buildSessionKeyCandidates("conversation tail 11112222-3333-4444-9555-666677778888")).toEqual([
       "11112222-3333-4444-9555-666677778888",
     ]);
@@ -187,7 +187,7 @@ describe("admin MCP tool catalog", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("rejects unsafe Yarn diagnostic and safety identifiers before forwarding to Admin API", async () => {
+  it("rejects unsafe Relay diagnostic and safety identifiers before forwarding to Admin API", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const ctx = {
       cfg: {
@@ -217,7 +217,7 @@ describe("admin MCP tool catalog", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("forwards only token-shaped Yarn diagnostic and safety identifiers", async () => {
+  it("forwards only token-shaped Relay diagnostic and safety identifiers", async () => {
     const captured: { urls: string[] } = { urls: [] };
     vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
       captured.urls.push(String(url));

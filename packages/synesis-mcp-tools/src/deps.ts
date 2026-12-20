@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const SynesisMcpDepsSchema = z.object({
   plannerBaseUrl: z.string(),
-  /** Dedicated credential for MCP/Yarn → planner service calls. */
+  /** Dedicated credential for MCP/Relay → planner service calls. */
   internalServiceToken: z.string().optional(),
   /** Local stdio/package clients may use their Synesis PAT at the same platform origin. */
   allowClientTokenFallback: z.boolean().optional(),

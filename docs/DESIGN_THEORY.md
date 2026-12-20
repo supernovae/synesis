@@ -12,9 +12,9 @@ This document captures the guiding hypotheses behind the platform. The canonical
 | Complexity should change the workflow. | Clear tasks can be direct; complicated and complex tasks need planning, retrieval, critique, and sometimes user input. | `entry-classifier.ts`, `domain-profile.ts`, `llm-planner.ts`, planner pipeline |
 | Retrieval is a governance mechanism, not just search. | Evidence carries provenance, authority, freshness, authorization, and review metadata. | NornicDB graph RAG, SynPacks, `retrieveUnified()`, Admin review |
 | Trust has to be structural. | Trust envelopes and scanning attach provenance and policy signals at integrated content boundaries; they do not make untrusted content safe. | `TrustPacketV1`, strict Zod schemas, scanner packages, security events |
-| Quality improves through feedback loops. | Critic checks, eval lanes, scorecards, and telemetry become part of the platform, not separate scripts. | Planner critic, Yarn Eval Gym, request forensics, feedback sync |
-| Model fleets need architecture-aware mediation. | Separate documented model behavior from endpoint capabilities; use measured overrides for context and compaction limits. | Planner/Yarn architecture mediation, model registry, provider diagnostics |
-| Coding agents need operational governance. | Tool loops, verification churn, path drift, and context growth are controlled by runtime policy. | Yarn execution governor, transcript pruning, tool collapse, MCP allowlists |
+| Quality improves through feedback loops. | Critic checks, eval lanes, scorecards, and telemetry become part of the platform, not separate scripts. | Planner critic, Relay Eval Gym, request forensics, feedback sync |
+| Model fleets need architecture-aware mediation. | Separate documented model behavior from endpoint capabilities; use measured overrides for context and compaction limits. | Planner/Relay architecture mediation, model registry, provider diagnostics |
+| Coding agents need operational governance. | Tool loops, verification churn, path drift, and context growth are controlled by runtime policy. | Relay execution governor, transcript pruning, tool collapse, MCP allowlists |
 | Operators need visible controls. | Model routing, provider keys, security events, RAG review, traces, and scaling are first-class UI/API concerns. | Admin UI, Helm chart, observability docs, security posture docs |
 
 These hypotheses are intentionally practical. They are not claims that Synesis has solved AI reliability. They are the engineering bets that shape where controls live and what the platform tries to make observable.
@@ -99,15 +99,15 @@ Implementation anchors:
 
 - `packages/synesis-context-trust/src/trust-packet.ts`
 - `packages/synesis-context-trust/src/scanner.ts`
-- `base/yarn-ts/src/security/transcript-trust.ts`
+- `base/relay-ts/src/security/transcript-trust.ts`
 - `packages/synesis-mcp-tools/src/knowledge-schemas.ts`
 - `packages/synesis-mcp-tools/src/web-search-schemas.ts`
 
-Related docs: [Security](SECURITY.md), [Yarn Context Trust](coder/YARN_TS_CONTEXT_TRUST.md).
+Related docs: [Security](SECURITY.md), [Relay Context Trust](coder/RELAY_TS_CONTEXT_TRUST.md).
 
 ### 4. Critic And Evaluation As Feedback Loops
 
-Synesis uses critics and evals to make quality observable. The planner critic checks grounding and evidence use; Yarn Eval Gym turns agent behavior into repeatable scenarios, scorecards, and training material.
+Synesis uses critics and evals to make quality observable. The planner critic checks grounding and evidence use; Relay Eval Gym turns agent behavior into repeatable scenarios, scorecards, and training material.
 
 ```mermaid
 flowchart TD
@@ -123,33 +123,33 @@ Implementation anchors:
 
 - `base/planner-ts/src/nodes/critic-evaluator.ts`
 - `base/planner-ts/src/nodes/critic-routing.ts`
-- `base/yarn-ts/src/eval/`
-- `base/yarn-ts/src/eval/harness-scorecard.ts`
+- `base/relay-ts/src/eval/`
+- `base/relay-ts/src/eval/harness-scorecard.ts`
 - `docs/coder/EVAL_GYM.md`
 
 The design is deliberately not “trust the judge blindly.” LLM-as-judge output is paired with deterministic contracts, scorecards, scenario replay, and human review.
 
 ### 5. Governed Coding Agents
 
-Yarn exists because coding-agent traffic has different failure modes than ordinary chat: repeated tool loops, accidental broad edits, context bloat, path drift, and false completion claims. The runtime mediates those behaviors without requiring every client to implement the same safeguards.
+Relay exists because coding-agent traffic has different failure modes than ordinary chat: repeated tool loops, accidental broad edits, context bloat, path drift, and false completion claims. The runtime mediates those behaviors without requiring every client to implement the same safeguards.
 
 ```mermaid
 flowchart LR
-  Client["IDE / agent client"] --> Yarn["Yarn runtime"]
-  Yarn --> Normalize["Schema + transcript normalization"]
+  Client["IDE / agent client"] --> Relay["Relay runtime"]
+  Relay --> Normalize["Schema + transcript normalization"]
   Normalize --> Govern["Execution governor\nphase policy + tool loop checks"]
   Govern --> Context["Context budget\npruning + compaction"]
   Context --> Provider["Model provider"]
-  Yarn --> MCP["Synesis MCP tools"]
+  Relay --> MCP["Synesis MCP tools"]
 ```
 
 Implementation anchors:
 
-- `base/yarn-ts/src/governance/execution-governor.ts`
-- `base/yarn-ts/src/pipeline/route-context-admission.ts`
-- `base/yarn-ts/src/security/transcript-trust.ts`
-- `base/yarn-ts/src/mcp/index.ts`
-- `base/yarn-ts/src/state/session-store.ts`
+- `base/relay-ts/src/governance/execution-governor.ts`
+- `base/relay-ts/src/pipeline/route-context-admission.ts`
+- `base/relay-ts/src/security/transcript-trust.ts`
+- `base/relay-ts/src/mcp/index.ts`
+- `base/relay-ts/src/state/session-store.ts`
 
 Related docs: [Coder Runtime](coder/README.md), [Execution Governor](coder/GOVERNOR_HARNESS.md), [Eval Gym](coder/EVAL_GYM.md).
 
@@ -160,9 +160,9 @@ Synesis does not assume every model uses context the same way. Long-context, MoE
 Implementation anchors:
 
 - `packages/synesis-upper-harness/src/architecture-profile.ts`
-- `base/yarn-ts/src/providers/model-architecture-profile.ts`
+- `base/relay-ts/src/providers/model-architecture-profile.ts`
 - `base/planner-ts/src/context/architecture-mediation.ts`
-- `base/yarn-ts/src/routes/diagnostics-routes.ts`
+- `base/relay-ts/src/routes/diagnostics-routes.ts`
 
 Related docs: [Model Architecture Awareness](model-architecture-awareness.md), [Planner Architecture Mediation](chat/PLANNER_ARCHITECTURE_MEDIATION.md), [Public Model Offerings](chat/PUBLIC_MODEL_OFFERINGS.md).
 
@@ -185,11 +185,11 @@ In short: Synesis is built for teams that want AI behavior to be inspectable, go
 | Complexity-aware routing | `base/planner-ts/src/nodes/entry-classifier.ts`, `domain-profile.ts`, `pipeline.ts` | [Planner Workflow](chat/WORKFLOW_PLANNER.MD), [Systems Theory](SYSTEMS_THEORY.md) |
 | Clarify-first behavior | `base/planner-ts/src/nodes/llm-planner.ts` | [Planner Workflow](chat/WORKFLOW_PLANNER.MD) |
 | Graph-native retrieval | `base/planner-ts/src/retrieval/`, `base/rag/indexer/` | [RAG](RAG.md), [SynPacks](SYNPACKS.md) |
-| Trust envelopes | `packages/synesis-context-trust/`, `base/yarn-ts/src/security/` | [Security](SECURITY.md), [Yarn Context Trust](coder/YARN_TS_CONTEXT_TRUST.md) |
-| Strict tool schemas | `packages/synesis-mcp-tools/src/*schemas.ts`, `base/yarn-ts/src/schemas.ts` | [Security](SECURITY.md), [MCP Quickstart](clients/MCP_QUICKSTART.md) |
+| Trust envelopes | `packages/synesis-context-trust/`, `base/relay-ts/src/security/` | [Security](SECURITY.md), [Relay Context Trust](coder/RELAY_TS_CONTEXT_TRUST.md) |
+| Strict tool schemas | `packages/synesis-mcp-tools/src/*schemas.ts`, `base/relay-ts/src/schemas.ts` | [Security](SECURITY.md), [MCP Quickstart](clients/MCP_QUICKSTART.md) |
 | Planner critic | `base/planner-ts/src/nodes/critic-evaluator.ts`, `critic-routing.ts` | [Critic Research](CRITIC_RESEARCH.md) |
-| Coder governance | `base/yarn-ts/src/governance/`, `base/yarn-ts/src/pipeline/` | [Coder Runtime](coder/README.md), [Eval Gym](coder/EVAL_GYM.md) |
-| Model mediation | `packages/synesis-upper-harness/`, `base/planner-ts/src/context/architecture-mediation.ts`, `base/yarn-ts/src/providers/` | [Model Architecture Awareness](model-architecture-awareness.md) |
+| Coder governance | `base/relay-ts/src/governance/`, `base/relay-ts/src/pipeline/` | [Coder Runtime](coder/README.md), [Eval Gym](coder/EVAL_GYM.md) |
+| Model mediation | `packages/synesis-upper-harness/`, `base/planner-ts/src/context/architecture-mediation.ts`, `base/relay-ts/src/providers/` | [Model Architecture Awareness](model-architecture-awareness.md) |
 | Operator visibility | `base/admin/`, telemetry packages, Helm chart | [Observability](OBSERVABILITY.md), [Helm Install](HELM_INSTALL.md), [Scaling](SCALING.md) |
 
 ## Guardrails For Future Design

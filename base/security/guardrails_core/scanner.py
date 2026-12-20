@@ -1,4 +1,4 @@
-"""Unified pattern scanner — merged from Planner and Yarn injection scanners.
+"""Unified pattern scanner — merged from Planner and Relay injection scanners.
 
 Three tiers of compiled patterns:
   Tier 1 (core): instruction override, jailbreak, template injection

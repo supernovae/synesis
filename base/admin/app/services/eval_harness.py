@@ -1,6 +1,6 @@
-"""Golden-prompt eval harness for Yarn decision quality regression detection.
+"""Golden-prompt eval harness for Relay decision quality regression detection.
 
-Runs curated prompt suites against Yarn's OpenAI-compatible API, fetches
+Runs curated prompt suites against Relay's OpenAI-compatible API, fetches
 resulting traces, and compares actual decision paths, recall routing, and
 verification outcomes against expected values.
 """
@@ -369,7 +369,7 @@ async def run_eval_suite(
     suite: EvalSuite,
     yarn_url: str,
 ) -> EvalResult:
-    """Execute an eval suite against Yarn and compare results with expectations."""
+    """Execute an eval suite against Relay and compare results with expectations."""
     t0 = time.time()
     results: list[CaseResult] = []
 
@@ -399,7 +399,7 @@ async def _run_single_case(
     model: str,
     yarn_url: str,
 ) -> CaseResult:
-    """Run a single eval case: call Yarn, fetch trace, compare expectations."""
+    """Run a single eval case: call Relay, fetch trace, compare expectations."""
     snippet = case.prompt[:80]
     t0 = time.time()
 
@@ -428,7 +428,7 @@ async def _run_single_case(
                     category=case.category,
                     passed=False,
                     latency_ms=latency,
-                    error=f"Yarn returned HTTP {resp.status_code}",
+                    error=f"Relay returned HTTP {resp.status_code}",
                 )
 
             data = resp.json()

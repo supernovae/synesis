@@ -1,6 +1,6 @@
 # Scaling
 
-Synesis scales through Kubernetes Deployments rendered by the Helm chart plus service-specific state handling. The two latency-sensitive application services, `planner-ts` and `yarn-ts`, externalize durable session state to Redis so rolling updates, HPA events, and pod rescheduling do not lose active conversations.
+Synesis scales through Kubernetes Deployments rendered by the Helm chart plus service-specific state handling. The two latency-sensitive application services, `planner-ts` and `relay-ts`, externalize durable session state to Redis so rolling updates, HPA events, and pod rescheduling do not lose active conversations.
 
 This document describes the current chart model and the runtime behavior that matters when increasing replicas.
 
@@ -10,16 +10,16 @@ This document describes the current chart model and the runtime behavior that ma
 flowchart TD
   Ingress["Ingress / Route / Cloudflared"] --> WebUI["Open WebUI"]
   Ingress --> Admin["Admin API"]
-  Ingress --> Yarn["yarn-ts"]
+  Ingress --> Relay["relay-ts"]
 
   WebUI --> Planner["planner-ts"]
-  Yarn --> Planner
+  Relay --> Planner
   MCP["synesis-mcp"] --> Planner
 
   Planner --> Redis["Redis\nplanner sessions"]
-  Yarn --> Redis
+  Relay --> Redis
   Planner --> AdminDb["Admin Postgres\ntraces + web_search_log"]
-  Yarn --> AdminDb
+  Relay --> AdminDb
   Admin --> AdminDb
   Planner --> Nornic["NornicDB\nRAG graph/vector store"]
   Planner --> Search["SearXNG"]
@@ -28,8 +28,8 @@ flowchart TD
 | Service | Default chart replicas | Durable state | Multi-replica safe? | Affinity |
 | --- | ---: | --- | --- | --- |
 | `planner-ts` | 2 | Redis `SessionData`, Admin DB logs | Yes, when `SYNESIS_PLANNER_TS_REDIS_URL` is set | Not required |
-| `yarn-ts` | 1 | Redis sessions, snapshots, event/history stores, Admin DB usage/traces | Yes, when `SYNESIS_YARN_SESSION_REDIS_URL` is set | Recommended |
-| `synesis-mcp` | 1 | Mostly stateless, delegates to Planner/Yarn/Admin | Yes | Not required |
+| `relay-ts` | 1 | Redis sessions, snapshots, event/history stores, Admin DB usage/traces | Yes, when `SYNESIS_RELAY_SESSION_REDIS_URL` is set | Recommended |
+| `synesis-mcp` | 1 | Mostly stateless, delegates to Planner/Relay/Admin | Yes | Not required |
 | `admin` | 1 | Postgres | Horizontally possible, but keep DB migrations/startup behavior in mind | Not required |
 | `open-webui` | 1 | Open WebUI DB/PVC depending on deployment | Treat as stateful unless externalized | Usually keep 1 |
 | `nornicdb`, Redis, Postgres | 1 | Primary data stores | Do not scale with Deployment replicas unless the backing product supports clustering | N/A |
@@ -76,7 +76,7 @@ Notes:
 - HPA is CPU-utilization based today and requires CPU requests.
 - `autoscaling.behavior` is supported and passed through to the HPA when set.
 - PDBs are opt-in per workload.
-- `sessionAffinity` is rendered on the Service when present. Yarn defaults to `ClientIP` affinity in both base manifests and chart values.
+- `sessionAffinity` is rendered on the Service when present. Relay defaults to `ClientIP` affinity in both base manifests and chart values.
 
 ## Planner
 
@@ -127,9 +127,9 @@ planner replicas * SYNESIS_PLANNER_TS_STREAM_MAX_CONCURRENT
 
 Use ingress or Cloudflare rate limits for strict global request limits. Planner application rate limits are intentionally per-process.
 
-## Yarn
+## Relay
 
-Yarn persists core state to Redis and keeps derived optimization caches in memory.
+Relay persists core state to Redis and keeps derived optimization caches in memory.
 
 ```mermaid
 flowchart TD
@@ -165,17 +165,17 @@ Current chart defaults:
 | CPU/memory request | `500m` / `1Gi` in chart, `100m` / `768Mi` in base manifest |
 | CPU/memory limit | `2` / `2Gi` |
 | Service affinity | `ClientIP`, `10800` seconds |
-| `SYNESIS_YARN_MAX_CONCURRENT_STREAMS` | `50` per pod |
-| `SYNESIS_YARN_STREAM_QUEUE_MAX_DEPTH` | `100` per pod |
-| `SYNESIS_YARN_STREAM_QUEUE_WAIT_TIMEOUT_MS` | `30000` |
-| `SYNESIS_YARN_RATE_LIMIT_MAX_REQUESTS` | `30` |
-| `SYNESIS_YARN_RATE_LIMIT_WINDOW_MS` | `60000` |
+| `SYNESIS_RELAY_MAX_CONCURRENT_STREAMS` | `50` per pod |
+| `SYNESIS_RELAY_STREAM_QUEUE_MAX_DEPTH` | `100` per pod |
+| `SYNESIS_RELAY_STREAM_QUEUE_WAIT_TIMEOUT_MS` | `30000` |
+| `SYNESIS_RELAY_RATE_LIMIT_MAX_REQUESTS` | `30` |
+| `SYNESIS_RELAY_RATE_LIMIT_WINDOW_MS` | `60000` |
 
-Yarn request rate limiting uses Redis sorted sets when Redis is available and falls back to in-memory limits if Redis operations fail. Check `/health/telemetry` for the active limiter backend.
+Relay request rate limiting uses Redis sorted sets when Redis is available and falls back to in-memory limits if Redis operations fail. Check `/health/telemetry` for the active limiter backend.
 
 ## MCP
 
-`synesis-mcp` is designed to be horizontally scalable because it delegates durable work to Planner, Yarn, Admin, and shared stores. The base manifests include an HPA/PDB example:
+`synesis-mcp` is designed to be horizontally scalable because it delegates durable work to Planner, Relay, Admin, and shared stores. The base manifests include an HPA/PDB example:
 
 | Manifest | Default |
 | --- | --- |
@@ -224,7 +224,7 @@ sequenceDiagram
   K->>Old: remove after grace period
 ```
 
-Chart defaults for planner and Yarn:
+Chart defaults for planner and Relay:
 
 - `terminationGracePeriodSeconds: 60`
 - `preStop: sleep 5`
@@ -232,13 +232,13 @@ Chart defaults for planner and Yarn:
 - readiness probes on `/health/readiness`
 - liveness probes on `/health`
 
-Planner readiness checks Redis only when Redis is configured. Yarn readiness checks Redis through its session store and returns `503` when Redis is unreachable.
+Planner readiness checks Redis only when Redis is configured. Relay readiness checks Redis through its session store and returns `503` when Redis is unreachable.
 
 ## Capacity Planning
 
 Use these as starting points, then tune from metrics:
 
-| Capacity item | Planner | Yarn |
+| Capacity item | Planner | Relay |
 | --- | --- | --- |
 | Primary bottleneck | LLM/provider latency, retrieval, stream slots | Long-running streams, tool loops, transcript size |
 | Safe first scale target | 2-4 replicas | 1-3 replicas with affinity |
@@ -254,7 +254,7 @@ Redis sizing estimate:
 + 20% overhead
 ```
 
-Because Yarn stores richer snapshots, size Yarn sessions conservatively and monitor Redis memory after load tests.
+Because Relay stores richer snapshots, size Relay sessions conservatively and monitor Redis memory after load tests.
 
 ## Operations
 
@@ -282,7 +282,7 @@ workloads:
       minAvailable: 1
 ```
 
-Enable Yarn HPA with affinity:
+Enable Relay HPA with affinity:
 
 ```yaml
 workloads:
@@ -313,9 +313,9 @@ kubectl -n synesis-yarn get deploy/synesis-mcp hpa pdb
 
 ### Session state is missing after pod migration
 
-1. Confirm Redis URLs are set: `SYNESIS_PLANNER_TS_REDIS_URL` and `SYNESIS_YARN_SESSION_REDIS_URL`.
+1. Confirm Redis URLs are set: `SYNESIS_PLANNER_TS_REDIS_URL` and `SYNESIS_RELAY_SESSION_REDIS_URL`.
 2. Check readiness: `kubectl describe pod ...` and look for Redis readiness failures.
-3. Inspect planner `/debug/retrieval-config` and Yarn `/health/telemetry` where available.
+3. Inspect planner `/debug/retrieval-config` and Relay `/health/telemetry` where available.
 4. Check TTLs and whether the session naturally expired.
 
 ### HPA is not scaling
@@ -329,7 +329,7 @@ kubectl -n synesis-yarn get deploy/synesis-mcp hpa pdb
 ### Rate limits look higher than expected
 
 - Planner limits are per pod; use ingress/Cloudflare limits for strict global request caps.
-- Yarn limits should be Redis-backed. If `/health/telemetry` reports memory backend, investigate Redis connectivity.
+- Relay limits should be Redis-backed. If `/health/telemetry` reports memory backend, investigate Redis connectivity.
 
 ### Streams queue or time out
 
@@ -341,5 +341,5 @@ kubectl -n synesis-yarn get deploy/synesis-mcp hpa pdb
 
 1. Check whether the pod exceeded `terminationGracePeriodSeconds`.
 2. Look for stuck Redis/Admin DB flushes.
-3. For Yarn, inspect usage writer and session event queue metrics.
+3. For Relay, inspect usage writer and session event queue metrics.
 4. For workers, confirm idempotent queue claim/retry behavior rather than relying on pod lifetime.

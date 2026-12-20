@@ -2,7 +2,7 @@
 /**
  * Minimal local reverse proxy: merges Synesis session context from
  * .claude/synesis-context.json (written by synesis-context-hook.sh) into
- * POST /v1/messages and /v1/chat/completions body.metadata, then forwards to Yarn.
+ * POST /v1/messages and /v1/chat/completions body.metadata, then forwards to Relay.
  *
  * Env:
  *   SYNESIS_UPSTREAM   — required, e.g. https://coder.example.com (no /v1 suffix)
@@ -27,7 +27,7 @@ const CONTEXT_FILE =
   process.env.SYNESIS_CONTEXT_FILE || join(process.cwd(), ".claude", "synesis-context.json");
 
 if (!UPSTREAM) {
-  console.error("synesis-anthropic-proxy: set SYNESIS_UPSTREAM to your Yarn base URL (no /v1 suffix).");
+  console.error("synesis-anthropic-proxy: set SYNESIS_UPSTREAM to your Relay base URL (no /v1 suffix).");
   process.exit(1);
 }
 
@@ -110,7 +110,7 @@ function forwardRequest(req, res, bodyBuf) {
         const body = Buffer.concat(chunks).toString("utf8");
         const msg =
           "Upstream error (edge or origin) returned an HTML error page. " +
-          "This is usually a Cloudflare 502/504 to Yarn or a misconfigured load balancer, not a bad `synesis-*` model id. " +
+          "This is usually a Cloudflare 502/504 to Relay or a misconfigured load balancer, not a bad `synesis-*` model id. " +
           "Check SYNESIS_UPSTREAM, synesis-yarn health, and Admin tier endpoints. " +
           (body.includes("cf-error-details") || body.includes("cloudflare")
             ? "Body indicated Cloudflare; see docs/clients/CLAUDECODE.md (502 troubleshooting)."
