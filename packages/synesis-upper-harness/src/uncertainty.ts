@@ -1,10 +1,9 @@
 /** Relay shares detection. Each arm decides whether to ask or proceed. */
 function normalizeGapText(value: string): string {
-  return value
-    .replace(/^[-*]\s*/, "")
-    .replace(/^whether\s+/i, "")
-    .replace(/[?.]+$/g, "")
-    .trim();
+  const text = value.replace(/^[-*]\s*/, "").replace(/^whether\s+/i, "");
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === "?" || text[end - 1] === ".")) end--;
+  return text.slice(0, end).trim();
 }
 
 export function explicitUnknowns(text: string): string[] {

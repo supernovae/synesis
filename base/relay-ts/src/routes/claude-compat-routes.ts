@@ -13,8 +13,7 @@ import {
 } from "../schemas.js";
 import type { SessionIdentity } from "../session/session-key.js";
 import {
-  authorizeClaudeCompatRequest,
-  authorizeModelCatalogRequest,
+  withUserRateLimit,
   type PlatformRouteDependencies,
 } from "./platform-route-support.js";
 
@@ -30,14 +29,7 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
     recordSessionEvent,
   } = deps;
 
-  // lgtm[js/missing-rate-limiting] rate-limited inside authorizeClaudeCompatRequest
-  app.get("/v1/claude/bootstrap", async (req, reply) => {
-    const auth = await authorizeClaudeCompatRequest(deps, req.headers.authorization);
-    if (!auth.ok) {
-      if (auth.retryAfter != null) reply.header("Retry-After", String(auth.retryAfter));
-      return reply.code(auth.statusCode).send(auth.body);
-    }
-
+  app.get("/v1/claude/bootstrap", withUserRateLimit(deps, "claude", async (req, reply) => {
     const parsedQuery = ClaudeBootstrapQuerySchema.safeParse(req.query);
     if (!parsedQuery.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedQuery.error.message } });
@@ -48,16 +40,9 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
       object: "claude_bootstrap",
       template,
     };
-  });
+  }));
 
-  // lgtm[js/missing-rate-limiting] rate-limited inside authorizeClaudeCompatRequest
-  app.get("/v1/claude/model-resolution", async (req, reply) => {
-    const auth = await authorizeClaudeCompatRequest(deps, req.headers.authorization);
-    if (!auth.ok) {
-      if (auth.retryAfter != null) reply.header("Retry-After", String(auth.retryAfter));
-      return reply.code(auth.statusCode).send(auth.body);
-    }
-
+  app.get("/v1/claude/model-resolution", withUserRateLimit(deps, "claude", async (req, reply) => {
     const parsedQuery = ClaudeModelResolutionQuerySchema.safeParse(req.query);
     if (!parsedQuery.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedQuery.error.message } });
@@ -78,16 +63,9 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
         },
       });
     }
-  });
+  }));
 
-  // lgtm[js/missing-rate-limiting] rate-limited inside authorizeClaudeCompatRequest
-  app.post("/v1/claude/commands/execute", async (req, reply) => {
-    const auth = await authorizeClaudeCompatRequest(deps, req.headers.authorization);
-    if (!auth.ok) {
-      if (auth.retryAfter != null) reply.header("Retry-After", String(auth.retryAfter));
-      return reply.code(auth.statusCode).send(auth.body);
-    }
-
+  app.post("/v1/claude/commands/execute", withUserRateLimit(deps, "claude", async (req, reply, user) => {
     const parsedBody = ClaudeCommandExecuteRequestSchema.safeParse(req.body);
     if (!parsedBody.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedBody.error.message } });
@@ -97,11 +75,11 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
     const clientKind = String((req.headers["x-synesis-client"] as string | undefined) ?? "claude-code");
     const conversationId = (body.conversation_id ?? body.session_id ?? "").trim();
     const identity: SessionIdentity = {
-      userId: auth.authUser.userId,
-      orgId: auth.authUser.orgId,
+      userId: user.userId,
+      orgId: user.orgId,
       conversationId,
       clientKind,
-      displayName: auth.authUser.displayName,
+      displayName: user.displayName,
     };
     const sessionKey = await getSessionKey(identity);
 
@@ -178,16 +156,11 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
         },
       });
     }
-  });
+  }));
 
-  app.get("/v1/adapter-packs", async (req, reply) => {
-    const auth = await authorizeModelCatalogRequest(deps, req.headers.authorization);
-    if (!auth.ok) {
-      if (auth.retryAfter != null) reply.header("Retry-After", String(auth.retryAfter));
-      return reply.code(auth.statusCode).send(auth.body);
-    }
+  app.get("/v1/adapter-packs", withUserRateLimit(deps, "catalog", async () => {
     return {
       catalog: deps.clientAdapterPacks.getCatalog(),
     };
-  });
+  }));
 }

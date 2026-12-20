@@ -78,6 +78,38 @@ describe("model and catalog routes", () => {
     await Promise.all(apps.splice(0).map((app) => app.close()));
   });
 
+  it.each([
+    "/v1/models", "/v1/models/synesis-core", "/v1/adapter-packs",
+    "/v1/claude/bootstrap", "/v1/claude/model-resolution", "/v1/claude/commands/execute",
+  ])("applies the user quota exactly once before handling %s", async (url) => {
+    const deps = makeDeps();
+    apps.push(deps.app);
+    registerModelRoutes(deps);
+    registerClaudeCompatRoutes(deps);
+    vi.mocked(deps.userRateLimiter.check).mockResolvedValue({ allowed: false, retryAfterSeconds: 12 });
+    const response = await deps.app.inject({
+      method: url.endsWith("/execute") ? "POST" : "GET",
+      url,
+      headers: { authorization: "Bearer syn-test" },
+    });
+    expect(response.statusCode).toBe(429);
+    expect(response.headers["retry-after"]).toBe("12");
+    expect(response.json().error.type).toBe("rate_limit_error");
+    expect(deps.userRateLimiter.check).toHaveBeenCalledExactlyOnceWith("user-1");
+    expect(deps.fgaCheck).toHaveBeenCalledTimes(url.includes("/claude/") ? 1 : 0);
+    expect(deps.tierRegistry.getAvailableModels).not.toHaveBeenCalled();
+  });
+
+  it("rejects Claude policy denials before executing a command", async () => {
+    const deps = makeDeps({ fgaCheck: vi.fn(async () => ({ allowed: false })) });
+    apps.push(deps.app);
+    registerClaudeCompatRoutes(deps);
+    const response = await deps.app.inject({ method: "POST", url: "/v1/claude/commands/execute" });
+    expect(response.statusCode).toBe(403);
+    expect(deps.authResolver.requireCoderScope).toHaveBeenCalledOnce();
+    expect(deps.userRateLimiter.check).not.toHaveBeenCalled();
+  });
+
   it("keeps /v1 public while requiring auth for /v1/models", async () => {
     const deps = makeDeps();
     apps.push(deps.app);

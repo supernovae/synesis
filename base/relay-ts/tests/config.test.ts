@@ -98,3 +98,11 @@ it("accepts legacy deployment settings and gives explicit Relay settings precede
   expect(config.SYNESIS_RELAY_DEFAULT_TIER).toBe("new");
   expect(config.SYNESIS_RELAY_OPENAI_COMPAT_API_KEY).toBe("");
 });
+
+it("reads only declared configuration keys", () => {
+  const env = Object.defineProperty({}, "UNRELATED_SECRET", {
+    enumerable: true,
+    get() { throw new Error("unexpected environment read"); },
+  });
+  expect(loadConfig(env).SYNESIS_RELAY_DEFAULT_TIER).toBe("synesis-core");
+});

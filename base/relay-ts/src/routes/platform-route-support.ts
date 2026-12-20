@@ -1,4 +1,4 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Registry } from "prom-client";
 
 import type { AuthResolver } from "../auth.js";
@@ -270,80 +270,44 @@ export function computeEfficiencyIndex(toolResultReduction: ToolResultReductionL
   };
 }
 
-export async function authorizeClaudeCompatRequest(
-  deps: Pick<PlatformRouteDependencies, "app" | "authResolver" | "fgaCheck" | "userRateLimiter">,
-  authorization: string | undefined,
-): Promise<
-  | { ok: true; authUser: Awaited<ReturnType<AuthResolver["resolve"]>> }
-  | { ok: false; statusCode: number; retryAfter?: number; body: Record<string, unknown> }
-> {
-  let authUser: Awaited<ReturnType<AuthResolver["resolve"]>>;
-  try {
-    authUser = await deps.authResolver.resolve(authorization);
-  } catch (err) {
-    deps.app.log.warn(authRejectionLogFields(err, authorization, "/v1/claude/*"), "auth_request_rejected");
-    return { ok: false, statusCode: 401, body: { error: { type: "auth_error", message: "Authentication required" } } };
-  }
-  try {
-    deps.authResolver.requireCoderScope(authUser);
-  } catch {
-    return { ok: false, statusCode: 403, body: { error: { type: "authz_error", message: "Insufficient scope for coder access" } } };
-  }
-  const fgaResult = await deps.fgaCheck(`user:${authUser.userId}`, "can_invoke", "yarn_endpoint", "messages");
-  if (!fgaResult.allowed) {
-    return { ok: false, statusCode: 403, body: { error: { type: "authz_error", message: "Authorization denied by policy" } } };
-  }
-  const rateResult = await deps.userRateLimiter.check(authUser.userId);
-  if (!rateResult.allowed) {
-    const retryAfterSeconds = rateResult.retryAfterSeconds ?? 0;
-    return {
-      ok: false,
-      statusCode: 429,
-      retryAfter: retryAfterSeconds,
-      body: {
-        error: {
-          type: "rate_limit_error",
-          message: `Rate limit exceeded. Retry after ${retryAfterSeconds} seconds.`,
-        },
-      },
-    };
-  }
-  return { ok: true, authUser };
-}
+type RouteUser = Awaited<ReturnType<AuthResolver["resolve"]>>;
 
-export async function authorizeModelCatalogRequest(
-  deps: Pick<PlatformRouteDependencies, "app" | "authResolver" | "userRateLimiter">,
-  authorization: string | undefined,
-): Promise<
-  | { ok: true; authUser: Awaited<ReturnType<AuthResolver["resolve"]>> }
-  | { ok: false; statusCode: number; retryAfter?: number; body: Record<string, unknown> }
-> {
-  let authUser: Awaited<ReturnType<AuthResolver["resolve"]>>;
-  try {
-    authUser = await deps.authResolver.resolve(authorization);
-  } catch (err) {
-    deps.app.log.warn(authRejectionLogFields(err, authorization, "/v1/model-catalog"), "auth_request_rejected");
-    return { ok: false, statusCode: 401, body: { error: { type: "auth_error", message: "Authentication required" } } };
-  }
-  try {
-    deps.authResolver.requireModelReadScope(authUser);
-  } catch {
-    return { ok: false, statusCode: 403, body: { error: { type: "authz_error", message: "Insufficient scope for model catalog access" } } };
-  }
-  const rateResult = await deps.userRateLimiter.check(authUser.userId);
-  if (!rateResult.allowed) {
-    const retryAfterSeconds = rateResult.retryAfterSeconds ?? 0;
-    return {
-      ok: false,
-      statusCode: 429,
-      retryAfter: retryAfterSeconds,
-      body: {
-        error: {
-          type: "rate_limit_error",
-          message: `Rate limit exceeded. Retry after ${retryAfterSeconds} seconds.`,
-        },
-      },
-    };
-  }
-  return { ok: true, authUser };
+/** Enforce the route scope and per-user quota before parsing or executing commands. */
+export function withUserRateLimit(
+  deps: PlatformRouteDependencies,
+  access: "claude" | "catalog",
+  handler: (req: FastifyRequest, reply: FastifyReply, user: RouteUser) => Promise<unknown>,
+) {
+  return async (req: FastifyRequest, reply: FastifyReply) => {
+    const { authorization } = req.headers;
+    let user: RouteUser;
+    try {
+      user = await deps.authResolver.resolve(authorization);
+    } catch (err) {
+      const path = access === "claude" ? "/v1/claude/*" : "/v1/model-catalog";
+      deps.app.log.warn(authRejectionLogFields(err, authorization, path), "auth_request_rejected");
+      return reply.code(401).send({ error: { type: "auth_error", message: "Authentication required" } });
+    }
+    try {
+      if (access === "claude") deps.authResolver.requireCoderScope(user);
+      else deps.authResolver.requireModelReadScope(user);
+    } catch {
+      const target = access === "claude" ? "coder" : "model catalog";
+      return reply.code(403).send({ error: { type: "authz_error", message: `Insufficient scope for ${target} access` } });
+    }
+    if (access === "claude") {
+      const policy = await deps.fgaCheck(`user:${user.userId}`, "can_invoke", "yarn_endpoint", "messages");
+      if (!policy.allowed) {
+        return reply.code(403).send({ error: { type: "authz_error", message: "Authorization denied by policy" } });
+      }
+    }
+    const rate = await deps.userRateLimiter.check(user.userId);
+    if (!rate.allowed) {
+      const seconds = rate.retryAfterSeconds ?? 0;
+      return reply.header("Retry-After", String(seconds)).code(429).send({
+        error: { type: "rate_limit_error", message: `Rate limit exceeded. Retry after ${seconds} seconds.` },
+      });
+    }
+    return handler(req, reply, user);
+  };
 }

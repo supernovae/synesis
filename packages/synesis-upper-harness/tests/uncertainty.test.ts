@@ -7,6 +7,11 @@ describe("Relay uncertainty detection", () => {
       .toEqual(["to support v2", "retry behavior"]);
   });
 
+  it("preserves long internal punctuation runs and strips only the suffix", () => {
+    const gap = `version${".".repeat(100_000)}range`;
+    expect(explicitUnknowns(`Unknowns:\n- whether ${gap}?.?.`)).toEqual([gap]);
+  });
+
   it("ignores ordinary lists and unrelated later bullets", () => {
     expect(explicitUnknowns("Create files\n- config.json")).toEqual([]);
     expect(explicitUnknowns("Open questions:\nNone.\nTasks:\n- implement auth")).toEqual([]);

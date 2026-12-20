@@ -802,9 +802,11 @@ export type AppConfig = z.infer<typeof EnvSchema>;
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   // Keep existing deployments working. An explicit Relay value (even empty) wins.
-  const normalized = { ...env };
+  const normalized: NodeJS.ProcessEnv = {};
   for (const key of Object.keys(EnvSchema.shape)) {
-    if (key.startsWith("SYNESIS_RELAY_")) normalized[key] = relayEnv(key.slice("SYNESIS_RELAY_".length), env);
+    normalized[key] = key.startsWith("SYNESIS_RELAY_")
+      ? relayEnv(key.slice("SYNESIS_RELAY_".length), env)
+      : env[key];
   }
   const config = EnvSchema.parse(normalized);
   validatePatPepperRequirement({
