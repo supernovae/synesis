@@ -100,6 +100,20 @@ describe("model and catalog routes", () => {
     expect(deps.tierRegistry.getAvailableModels).not.toHaveBeenCalled();
   });
 
+  it("limits commands before Fastify parses the request body", async () => {
+    const deps = makeDeps();
+    apps.push(deps.app);
+    registerClaudeCompatRoutes(deps);
+    vi.mocked(deps.userRateLimiter.check).mockResolvedValue({ allowed: false, retryAfterSeconds: 2 });
+    const response = await deps.app.inject({
+      method: "POST",
+      url: "/v1/claude/commands/execute",
+      headers: { "content-type": "application/json" },
+      payload: "{",
+    });
+    expect(response.statusCode).toBe(429);
+  });
+
   it("rejects Claude policy denials before executing a command", async () => {
     const deps = makeDeps({ fgaCheck: vi.fn(async () => ({ allowed: false })) });
     apps.push(deps.app);

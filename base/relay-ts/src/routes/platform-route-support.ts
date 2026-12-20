@@ -272,11 +272,18 @@ export function computeEfficiencyIndex(toolResultReduction: ToolResultReductionL
 
 type RouteUser = Awaited<ReturnType<AuthResolver["resolve"]>>;
 
+const routeUsers = new WeakMap<FastifyRequest, RouteUser>();
+
+export function requireRouteUser(req: FastifyRequest): RouteUser {
+  const user = routeUsers.get(req);
+  if (!user) throw new Error("Missing authenticated route user");
+  return user;
+}
+
 /** Enforce the route scope and per-user quota before parsing or executing commands. */
-export function withUserRateLimit(
+export function userRateLimitHook(
   deps: PlatformRouteDependencies,
   access: "claude" | "catalog",
-  handler: (req: FastifyRequest, reply: FastifyReply, user: RouteUser) => Promise<unknown>,
 ) {
   return async (req: FastifyRequest, reply: FastifyReply) => {
     const { authorization } = req.headers;
@@ -308,6 +315,6 @@ export function withUserRateLimit(
         error: { type: "rate_limit_error", message: `Rate limit exceeded. Retry after ${seconds} seconds.` },
       });
     }
-    return handler(req, reply, user);
+    routeUsers.set(req, user);
   };
 }

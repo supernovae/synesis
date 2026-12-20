@@ -1,5 +1,5 @@
 import type { PlatformRouteDependencies } from "./platform-route-support.js";
-import { withUserRateLimit } from "./platform-route-support.js";
+import { userRateLimitHook } from "./platform-route-support.js";
 
 export function registerModelRoutes(deps: PlatformRouteDependencies): void {
   const { app, tierRegistry } = deps;
@@ -11,14 +11,14 @@ export function registerModelRoutes(deps: PlatformRouteDependencies): void {
     endpoints: ["/v1/models", "/v1/models/{model}", "/v1/chat/completions", "/v1/responses", "/v1/messages"],
   }));
 
-  app.get("/v1/models", withUserRateLimit(deps, "catalog", async () => {
+  app.get("/v1/models", { onRequest: userRateLimitHook(deps, "catalog") }, async () => {
     return {
       object: "list",
       data: tierRegistry.getAvailableModels(),
     };
-  }));
+  });
 
-  app.get("/v1/models/:model", withUserRateLimit(deps, "catalog", async (req, reply) => {
+  app.get("/v1/models/:model", { onRequest: userRateLimitHook(deps, "catalog") }, async (req, reply) => {
     const { model } = req.params as { model: string };
     const found = tierRegistry.getAvailableModels().find((entry) => entry.id === model);
     if (!found) {
@@ -27,5 +27,5 @@ export function registerModelRoutes(deps: PlatformRouteDependencies): void {
       });
     }
     return found;
-  }));
+  });
 }

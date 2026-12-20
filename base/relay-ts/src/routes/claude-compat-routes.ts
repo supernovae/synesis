@@ -13,7 +13,8 @@ import {
 } from "../schemas.js";
 import type { SessionIdentity } from "../session/session-key.js";
 import {
-  withUserRateLimit,
+  requireRouteUser,
+  userRateLimitHook,
   type PlatformRouteDependencies,
 } from "./platform-route-support.js";
 
@@ -29,7 +30,7 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
     recordSessionEvent,
   } = deps;
 
-  app.get("/v1/claude/bootstrap", withUserRateLimit(deps, "claude", async (req, reply) => {
+  app.get("/v1/claude/bootstrap", { onRequest: userRateLimitHook(deps, "claude") }, async (req, reply) => {
     const parsedQuery = ClaudeBootstrapQuerySchema.safeParse(req.query);
     if (!parsedQuery.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedQuery.error.message } });
@@ -40,9 +41,9 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
       object: "claude_bootstrap",
       template,
     };
-  }));
+  });
 
-  app.get("/v1/claude/model-resolution", withUserRateLimit(deps, "claude", async (req, reply) => {
+  app.get("/v1/claude/model-resolution", { onRequest: userRateLimitHook(deps, "claude") }, async (req, reply) => {
     const parsedQuery = ClaudeModelResolutionQuerySchema.safeParse(req.query);
     if (!parsedQuery.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedQuery.error.message } });
@@ -63,9 +64,10 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
         },
       });
     }
-  }));
+  });
 
-  app.post("/v1/claude/commands/execute", withUserRateLimit(deps, "claude", async (req, reply, user) => {
+  app.post("/v1/claude/commands/execute", { onRequest: userRateLimitHook(deps, "claude") }, async (req, reply) => {
+    const user = requireRouteUser(req);
     const parsedBody = ClaudeCommandExecuteRequestSchema.safeParse(req.body);
     if (!parsedBody.success) {
       return reply.code(400).send({ error: { type: "invalid_request_error", message: parsedBody.error.message } });
@@ -156,11 +158,11 @@ export function registerClaudeCompatRoutes(deps: PlatformRouteDependencies): voi
         },
       });
     }
-  }));
+  });
 
-  app.get("/v1/adapter-packs", withUserRateLimit(deps, "catalog", async () => {
+  app.get("/v1/adapter-packs", { onRequest: userRateLimitHook(deps, "catalog") }, async () => {
     return {
       catalog: deps.clientAdapterPacks.getCatalog(),
     };
-  }));
+  });
 }
