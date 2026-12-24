@@ -5,7 +5,7 @@
     "lint": "eslint packages base/relay-ts base/planner-ts base/synesis-mcp base/admin-mcp-ts base/vision-worker"
   },
   "optionalDependencies": {
-    "@rolldown/binding-linux-x64-gnu": "1.5.0"
+    "@rolldown/binding-linux-x64-gnu": "1.5.1"
   },
   "workspaces": [
     "packages/*",
