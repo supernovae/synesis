@@ -51,7 +51,7 @@
     "governor:loop": "tsx scripts/dual-agent-loop.ts"
   },
   "dependencies": {
-    "@agentclientprotocol/sdk": "^1.4.0",
+    "@agentclientprotocol/sdk": "^2.15.0",
     "@ai-sdk/openai": "^4.0.52",
     "@ai-sdk/openai-compatible": "^3.0.45",
     "@fastify/rate-limit": "^11.2.0",
