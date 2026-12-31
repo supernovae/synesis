@@ -5,7 +5,7 @@
     "lint": "eslint packages base/relay-ts base/planner-ts base/synesis-mcp base/admin-mcp-ts base/vision-worker"
   },
   "optionalDependencies": {
-    "@rolldown/binding-linux-x64-gnu": "1.5.0"
+    "@rolldown/binding-linux-x64-gnu": "1.6.0"
   },
   "workspaces": [
     "packages/*",
@@ -34,8 +34,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.9.0",
-    "globals": "^17.11.0",
-    "typescript-eslint": "^8.67.0"
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.77.0"
   },
   "packageManager": "npm@12.2.3"
 }
